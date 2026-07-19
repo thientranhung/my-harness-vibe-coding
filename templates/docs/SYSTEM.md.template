@@ -1,0 +1,61 @@
+# {{PROJECT_NAME}} — System Truth
+
+Single-file MAP for AI agents. Read this first, then load only the doc for your task via
+[INDEX.md](./INDEX.md). Keep this file SHORT and current — it is the one thing every
+session loads.
+
+## What This System Does
+
+<!-- 3–6 bullets: what the product is, who uses it, the main flow end-to-end. -->
+
+- TODO
+
+## Runtime Components
+
+| Component | Tech | Responsibility |
+|---|---|---|
+| TODO | TODO | TODO |
+
+## Service / Module Map
+
+Every row is 1–2 sentences; link each row to its own doc under `docs/modules/` for the
+deep behavioral prose.
+
+| Module | File | What it owns | Doc |
+|---|---|---|---|
+| TODO | `TODO` | TODO | [modules/TODO.md](./modules/TODO.md) |
+
+## Non-Negotiable Rules
+
+<!-- The product-level invariants every agent must respect (source-of-truth store,
+single-writer state rules, auth boundaries, scoping keys). Keep each to 1–2 lines. -->
+
+- TODO
+
+## State Machines
+
+<!-- If the domain has status/lifecycle columns, summarize them here and link the full
+FSM doc. Single-writer per state column is strongly recommended. -->
+
+## Auth
+
+<!-- Who can call what, with which credential class. -->
+
+## When to Update Which Doc
+
+Docs-sync rule (which docs to update when code changes, in the same slice) →
+`docs/governance/rules.md` §2. After verifying a doc against code, bump its
+`<!-- verified: ... -->` header.
+
+## Read Next
+
+Task → doc router → [INDEX.md](./INDEX.md).
+
+## How to Operate
+
+Communication, build discipline, product cycle, review gates (Codex = end-of-phase only),
+delegation, long-running work → `docs/governance/working-method.md`. Project rules +
+gates + framework changes → `docs/governance/rules.md`. Doc authority →
+`docs/governance/truth-model.md`. Persona role contracts (Thomas / Dan / Rin) →
+`.claude/agents/thomas-leader.md` / `dan-implementor.md` / `rin-pr-reviewer.md`; role
+resolution → `.claude/rules/role-thomas.md`.

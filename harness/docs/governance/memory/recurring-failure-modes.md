@@ -1,0 +1,188 @@
+# Recurring Failure Modes
+
+Status: current
+Owner: workspace-maintainers
+Last reviewed: 2026-07-16
+
+Practical AI-agent failure modes seen while operating this harness (incidents recorded from
+the origin project; the lessons bind in any project running the harness). Advisory memory;
+code, docs, and ADRs
+remain stronger truth — if an entry conflicts with a current doc/ADR/code, the
+source-of-truth wins. This is the **ledger** for framework changes
+([`../rules.md`](../rules.md) §7 — capture → smallest proposal → ONE Codex pass + human
+accept → promote to a binding surface).
+
+**Compact format (Bước 3–4 surgery, 2026-07-16):** each entry = the lesson + its binding
+surface, a few lines. Full incident narratives live in git history (`git log -p` this file,
+pre-2026-07-16). IDs never reused. `FM-*` = product class, `FW-*` = framework class.
+Status: `open → proposed → promoted → closed`, or `superseded` / `reverted`.
+
+---
+
+## Product failure modes (FM-*)
+
+> None recorded yet. First one: class `product`, promote the guardrail into `docs/SYSTEM.md`.
+
+---
+
+## Framework failure modes (FW-*)
+
+### FW-001 — Gate wired to a fix tool, not a review tool · promoted 2026-06-28
+Review ≠ rescue: the gate runs a real diff **review**, never `/codex:rescue`.
+Bound: working-method §4, rules §3.
+
+### FW-002 — A prose link does not guarantee load · promoted 2026-06-28
+Always-required context must be a bare `@`-import in `CLAUDE.md` (loads by construction);
+task docs stay router-loaded (`docs/INDEX.md`). Bound: CLAUDE.md structure.
+
+### FW-003 — No lessons ledger existed · promoted 2026-06-28
+This file + the framework-change loop (now rules §7). Bound: rules §7.
+
+### FW-004 — Process decisions routed to ADRs · promoted 2026-06-29
+Durable process/framework decisions live in the owning governance doc; ADRs stay
+product/architecture. Bound: rules §2.
+
+### FW-005 — Entry-doc rewrite silently dropped unique content · promoted 2026-06-29
+When rewriting an always-loaded entry-doc shorter, diff old vs new for unique lines and
+re-home anything not covered by the imported targets, BEFORE the gate. Bound:
+working-method §2 (navigation freshness).
+
+### FW-006 — `fork` delegation inherited Opus, ignored the model ladder · promoted 2026-06-29
+Implementation delegation = fresh subagent + explicit `model: sonnet` + self-contained
+brief; `fork` (parent model) only when context inheritance is the bottleneck. Bound:
+working-method §5.
+
+### FW-007 — Long-lived branch + oversized PR outran the gate · promoted 2026-07-01
+9 non-converging review passes over a 255-file diff. One slice → one short-lived branch →
+one PR sized to converge in one/few passes; a non-converging gate = too-big diff, split —
+not a backlog to grind. Bound: working-method §2, rules §3.
+
+### FW-008 — Docs cited a retired skill collection · promoted 2026-07-02
+Cite only routes that actually run; verify a path exists before citing. Bound: rules §2.
+
+### FW-009 — No UI-prototype phase before Build · promoted 2026-07-02
+Customer-facing surfaces get a cheap mockup + stakeholder review before build spend.
+Bound: working-method §3 (Prototype row).
+
+### FW-010 — Worktree delegation hygiene undocumented · promoted 2026-07-02
+Superseded in scope by FW-016 (isolation became unconditional). Committed base, one agent
+per worktree. Bound: `.claude/rules/agent-worktree-isolation.md`.
+
+### FW-011 — Gate was per-PR only, not per-step · promoted 2026-07-02 · **superseded 2026-07-16**
+Its fix ("gate every step") over-corrected into continuous Codex loops that stalled
+delivery. Superseded by the **Codex end-of-phase rule** (rules §3, owner 2026-07-16): ONE
+adversarial pass at plan END + ONE review at review END; Claude carries the in-loop review.
+The surviving core: no plan goes to build ungated.
+
+### FW-012 — Two review rounds not stated as both-mandatory · promoted 2026-07-02 · **superseded 2026-07-16**
+Its "re-gate both lenses to clean" loop is superseded by the Codex end-of-phase rule
+(rules §3). The surviving core: cross-vendor and same-vendor lenses catch DIFFERENT defect
+classes (proven by FW-015) — both still exist, once each, at the right points: Claude
+in-loop (Dan self-gate + Rin independent) + ONE Codex at review END.
+
+### FW-013 — Ad-hoc build delegation; false tooling-gap assumed · superseded by FW-019/FW-026
+Surviving lesson: **verify tooling by inspecting the filesystem before claiming a
+capability gap** — never scope down a port on an assumption.
+
+### FW-014 — Multi-slice rebuild needs a gated integration branch · promoted 2026-07-11 · epic-specific
+Pre-launch rebuild whose slices individually break `main`: gated integration branch,
+per-slice gates + one holistic train gate (hub-v2 pattern). Historical; propose CLOSE.
+
+### FW-015 — Export step committed live secrets + buyer PII · promoted 2026-07-11
+Same-vendor correctness review PASSED it; cross-vendor caught it (P1) — the two lenses
+catch different classes. A value that touched a tracked file is burned — rotate it.
+Bound: `.claude/rules/no-secrets-in-exports.md` (always-on). CI secret-scan still TODO.
+
+### FW-016 — Agents sharing one checkout moved HEAD under each other · promoted 2026-07-11
+Includes a READ-ONLY reviewer that `git switch`ed the PM's HEAD. Worktree isolation is
+UNCONDITIONAL for every spawned agent that can run state-changing git; PM re-asserts its
+branch each turn + verifies reflog after each agent. Bound:
+`.claude/rules/agent-worktree-isolation.md` (always-on).
+
+### FW-017 — Per-package typecheck missed a cross-package break · promoted 2026-07-11
+Gate evidence = repo-root `pnpm -r typecheck` + `pnpm -r test`; per-package green is not
+whole-repo green. Bound (machine): `.github/workflows/ci.yml`.
+
+### FW-018 — Dispatch emitted as text, never executed; no liveness signal · promoted 2026-07-11
+Dispatch-is-not-done-until-observed: verify every delegation by its observable effect
+(agent appears in `herdr agent list` / branch moves) in the same turn; narrating a tool
+call is not calling it. Bound: `.claude/agents/thomas-leader.md` (orchestration §) +
+`scripts/herdr-watch-terminal.sh` (FW-022 watcher).
+
+### FW-019 — Implementer subagent retired; independence moved to the PR · promoted 2026-07-12 · dispatch superseded by FW-026
+The in-session build subagent cost more than it returned. Surviving core: branch → PR →
+review always; plan gate before build; `/simplify` before PR. Bound:
+`.claude/rules/build-loop-gates.md`.
+
+### FW-020 — Plugin review commands invisible → rescue used as review; raw exec hung · promoted 2026-07-12
+`disable-model-invocation` commands don't appear in the skill list — absence there is NOT
+evidence of absence; inspect the plugin cache. Gates run the plugin runtime
+(`codex-companion.mjs`); raw `codex exec` fallback-only; review ≠ rescue. Bound:
+working-method §4, build-loop-gates.
+
+### FW-021 — Gate workflows blocked on owner presence · promoted 2026-07-13
+grilling/to-spec/to-tickets/wayfinder are agent-operated (owner-proxy), escalate only
+genuine owner-scale decisions; a skill's own "this decision is mine" marker = escalate
+signal; decisions recorded in the issue/ADR for after-the-fact veto. Bound:
+working-method §3a.
+
+### FW-022 — A filesystem-only tool was invisible to agents · promoted 2026-07-13
+A shared operational tool needs a pointer in a doc an agent is GUARANTEED to load
+(`AGENTS.md` @-import or `.claude/rules/`), with full path/args/exit codes; tool + every
+doc pointer change in the same commit. Bound: `AGENTS.md` (watcher bullet) +
+`.claude/agents/thomas-leader.md` (full herdr-watch doctrine; ex-`THOMAS.md`, folded
+2026-07-16). Watcher semantics: bell not verdict — verify by artifact; `done` mis-fires
+when the worker spawns sub-agents; real end-signal = artifact progress.
+
+### FW-023 — "Main session builds directly" conflated two mechanisms · promoted 2026-07-15 · dispatch superseded by FW-026
+The orchestrator does NOT hand-write product slices; the build runs in an isolated
+dev-role session. Gate-independence guarantee UNCHANGED across supersessions. The
+"Worker" name survives only in this ledger — the dev role is `dan-implementor.md`.
+
+### FW-024 — Role rule auto-loads into every session → role-bleed (Worker acted as Thomas) · promoted 2026-07-16
+"Auto-loaded" ≠ "I am Thomas". Role adoption is gated by an explicit, exhaustive,
+ordered self-check keyed on **spawn designation** (system prompt / subagent_type), never
+prompt content, never `HERDR_ENV` (diagnostic only); fail-closed STOP on mislaunch.
+Bound: `.claude/rules/role-thomas.md`.
+
+### FW-025 — Gate-able conventions parked in the always-on rule tier tax every loop · proposed 2026-07-16 (PARKED debt)
+The always-on `.claude/rules/` tier is for un-gate-able safety invariants; a convention a
+PR gate can catch lives in its SoT doc + the gate rubric. Retirement precondition: every
+invariant the rule carried must be live in the wired gate FIRST, same commit
+(`dashboard-tables.md` → rubric §A.6/§B.5/§B.6 with L1/L2 wiring; `seller-visual-first.md`
+additionally waits for Phase-2 Extension coverage — it spans both surfaces). Owner PARKED
+the gate-wiring work — do not retire either rule until it lands. Target binding when
+promoted: rules §7 (promote ladder note).
+
+### FW-026 — Named-persona harness: Thomas / Dan / Rin · promoted 2026-07-17 (merged to main)
+Owner brief: way-of-working as named employees; a name routes work + loads the right
+contract without role-bleed. **Verified facts (do NOT re-verify):** `claude --agent <name>`
+= that agent file as system prompt, but CLAUDE.md/rules STILL load additively (NOT
+isolated) → Dan needs the self-check; an Agent-tool subagent IS isolated → Rin needs none;
+no built-in env var exposes the agent name; Agent Teams = experimental, parked.
+Identity = observable spawn designation (fail-closed STOP); dispatch-mechanism changes
+re-bind EVERY governance surface in the same slice (see
+`.scratch/harness/personas/BINDING-INVENTORY.md`). ACCEPTED RESIDUAL RISK (owner, option
+B): forgot-`--agent` mislaunch is soft-guarded only (fixed launch script + self-check
+STOP). Bound: `.claude/agents/thomas-leader.md` / `dan-implementor.md` /
+`rin-pr-reviewer.md`, `.claude/rules/role-thomas.md` / `build-loop-gates.md` /
+`agent-worktree-isolation.md`, working-method §3–§5, rules §3, `AGENTS.md`, truth-model §2.
+actual-outcome: _pending — at next self-audit confirm: a Dan pane resolves to Dan (no
+re-dispatch), Rin resolves to Rin, Thomas verifies by artifact, no doc still mandates the
+old worker dispatch._
+
+### FW-027 — TWO ROOT sessions shared the main checkout; one switched branches under the other · promoted 2026-07-17
+Live incident: the product-Thomas session (epic 55) ran `git switch plan/…` in the shared
+main checkout while the harness-builder session was committing — three harness commits
+landed on the OTHER session's plan branch, then vanished from `main` when it switched back
+and pulled (also polluting that plan branch's gate diff). FW-016 only bound SPAWNED agents;
+two ROOT sessions in one checkout were unregulated. Lesson: **one checkout, one driver —
+at any moment at most ONE root session treats the main checkout as its working copy; any
+concurrent second root session (e.g. harness maintenance beside a product Thomas) works in
+its OWN worktree/branch and merges via the normal flow.** Also: EVERY session re-verifies
+`git branch --show-current` before each commit (a switch can happen between turns).
+Recovery pattern proven: lost commits stay in the object store — `git reflog` +
+`git branch --contains <sha>` find them; re-apply on current main. Second live incident
+same day: a detached-SHA checkout by the other session made `.claude/agents/*` files
+vanish mid-turn. Bound: `.claude/rules/agent-worktree-isolation.md` (owner delegated the
+promote decision to Thomas 2026-07-17).

@@ -1,0 +1,16 @@
+# Doc Router — {{PROJECT_NAME}}
+
+Task → doc. Load ONLY what your task needs; `docs/SYSTEM.md` is always loaded already.
+
+| If your task touches… | Load |
+|---|---|
+| Governance / how to operate | `docs/governance/working-method.md`, `docs/governance/rules.md` |
+| Doc authority / conflicts | `docs/governance/truth-model.md` |
+| Past incidents / lessons | `docs/governance/memory/` |
+| TODO: your first module | `docs/modules/TODO.md` |
+
+Rules for this file:
+
+- One row per task-area, single owning doc per truth (no duplicate routing).
+- When you add a module doc, add its row here in the same slice (docs-sync,
+  `rules.md` §2).

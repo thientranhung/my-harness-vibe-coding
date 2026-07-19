@@ -1,0 +1,160 @@
+---
+doc: rules
+status: stable
+owner: workspace-maintainers
+last-reviewed: 2026-07-16
+applies-to: workspace
+lang: en
+---
+
+# Project Rules — Docs Sync
+
+Terse by design (working-method §1): fragments OK, paths/commands verbatim. Project-specific
+rules only. Generic process (phases, review, TDD) → [`working-method.md`](working-method.md).
+Doc ownership/authority → [`truth-model.md`](truth-model.md).
+
+## 1. Status classes (check before touching anything)
+
+| Class | Paths | Rule |
+| :--- | :--- | :--- |
+| **Shipped** | the project's production source trees (e.g. `apps/*/`, `packages/*/`) | Production code; load the owning `docs/*.md` first (see `docs/SYSTEM.md` routing) |
+| **Target design** | not-yet-existing folders / proposed docs: redesigns under `docs/architecture/`; UI/UX under `docs/stakeholder/design-guidelines/` (`DESIGN.md` + `wireframes/`) | Design only — never write as shipped. Authoritative for the *target*: load before building UI |
+| **Stakeholder input** | `docs/stakeholder/` **except `design-guidelines/`** | Immutable input; not implementation truth |
+| **Temporary** | `.scratch/` | Not canonical; feature-slug folders, date-prefixed |
+| **Reference (historical)** | `docs/references/`, `docs/archive/` | Never source of truth; root `docs/*.md` wins |
+
+## 2. Docs sync (core rule)
+
+Concept change updates docs in the **same slice**. Loop: classify truth type →
+find owner doc → check invariants → update docs → link tests/evidence.
+
+| Change | Docs to update |
+| :--- | :--- |
+| Stakeholder requirement | `docs/stakeholder/` (never edit input meaning silently) |
+| System scope / rule / status enum | `docs/SYSTEM.md` + ADR if durable |
+| Architecture boundary | `docs/architecture/` + `docs/adr/01-architecture-decisions.md` if durable |
+| API endpoint shape | `docs/api-contract.md` |
+| DB schema / state machine | `docs/state-machine.md` |
+| Core domain logic | the owning domain doc under `docs/` (per `docs/INDEX.md`) |
+| External-provider integration | the provider's external-API doc under `docs/` |
+| Client/surface behavior (extension, app UI) | the owning surface-design doc under `docs/` |
+| App source structure (file added/moved/renamed, seam or entrypoint changed) | `apps/<app>/CODE-MAP.md` (WHERE-layer codemap; skeleton via `scripts/gen-code-map.sh`, prose curated) |
+| Env var / secret | `.env.example` + `docs/env-setup.md` |
+| Deploy / infra provisioning | `docs/deploy.md` |
+| Process / governance | this file (or the owning governance doc / agent file) — **not** an ADR |
+
+**ADR when:** architecture boundary, core domain/data-model, major stack/runtime,
+orchestration/deployment. Durable **process/framework** decisions live in the owning
+governance doc, not an ADR — ADRs stay product/architecture. **Not for:** typos,
+formatting, local refactors, tests-only.
+
+**Mechanism:** author the doc/ADR edits in the same slice (orchestrator, or a delegated
+Sonnet subagent — [`working-method.md`](working-method.md) §5); the PR gate (§3) reviews
+them (reviewer ≠ author, §5). Run docs-sync in the same slice, then the gates before merge.
+
+**Links:** cite only docs that **exist**. Verify path with `rg` + read before
+citing.
+
+## 3. Gates (plan gate before build; PR gate before merge to `main`)
+
+**Flow per slice: branch off `main` → build → `/simplify` (product-code slices; doc-only/test-only
+may skip, named in the PR) → docs-sync (§2) → PR → gates → merge.**
+Never commit product code straight to `main`.
+
+**Upstream of Build:** which workflow feeds the branch (`grilling`/`to-spec`/`to-tickets`/
+`wayfinder` vs straight-to-issue) is now agent-operated, not owner-typed — the agent runs the
+workflow and answers as owner-proxy, escalating only genuine owner-scale decisions. Full
+convention + entry ladder → `working-method.md` §3a. This does **not** change the gates below —
+Plan gate and PR gate still apply to whatever the workflow produces, unweakened.
+
+**Gate ownership (FW-026).** Role contracts live in the agent files
+(`.claude/agents/thomas-leader.md` / `dan-implementor.md` / `rin-pr-reviewer.md`) — summary:
+**Dan** runs its own full loop with Claude-only self-checks (`/tdd`, `/simplify`,
+`/code-review` on its own diff), fixes to green, pushes. **Rin** independently reviews the
+explicit `<base>...<branch>` diff (fresh-context Claude review + PR checklist).
+**Thomas** authors + runs the plan gate, verifies the artifact independently, runs the ONE
+end-of-review Codex pass, and owns the merge — never rubber-stamping 'green'. Reviewer ≠
+author holds because Rin is a separate isolated agent AND the final Codex pass is a
+different vendor (§5).
+
+**Codex frequency — end-of-phase only, ONE pass, never inside an iteration loop**
+(owner 2026-07-16: continuous Codex loops stalled delivery; Claude Code carries the
+in-loop review). The slice pipeline has three phase ends; Codex runs at most TWICE:
+
+1. **End of plan:** ONE `/codex:adversarial-review` on the finalized plan (commit the plan
+   first, `--base <ref>`; focus text advisory, not scope). Resolve findings once (fix or
+   wontfix-with-reason under `## Plan gate` in the plan file) → build. No plan re-gate loop.
+2. **Dev loop (Dan): NO Codex.** Dan's in-loop quality is Claude-only.
+3. **End of review:** after Rin's Claude review converges, ONE `/codex:review --base <ref>`
+   on the final SHA before merge (review ≠ rescue; raw `codex exec` fallback only). Fix
+   findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a loop.
+
+**Keep the PR diff small enough to converge in one (or few) review passes** (memory
+`FW-007`). A gate surfacing *different* pre-existing findings every pass = too-big diff —
+split the branch rather than grind.
+
+## 4. Evidence
+
+- Self-reported "it works" = **not** evidence. Ground in source, tests, or a
+  real-run artifact — not summaries.
+- Browser-backed evidence is **agent-browser-owned**: browser-backed flows (third-party
+  sites, extensions, the app UI) run only through the user's `agent-browser` Chrome
+  session (per `AGENTS.md`), never a separate browser context. Re-snapshot after every
+  navigation / SPA transition / modal change.
+- Backend / client behavior: verify against a real run (local dev server / loaded
+  client), console-errors == 0, real responses — **before** "done".
+- Regression ratchet: a finding is not closed until a regression test covers it.
+
+## 5. Review independence
+
+Reviewer ≠ author: review never runs in the authoring context. For product code the
+independent review is **Rin's fresh-context Claude review + the ONE end-of-review Codex
+pass** (§3; canonical runtime `codex-companion.mjs review --wait --base <ref>`, raw
+`codex exec review` fallback-only) — any additional subagent review is advisory, never a
+substitute. Reviewer gets diff + spec, not the self-report. **Exception — governance/docs-only
+changes:** gated by ONE `/codex:review` on the diff + explicit human accept (§7);
+`/code-review` is not required for doc-only diffs.
+
+## 6. Security
+
+(Plain language — not compressed.)
+
+- **The production database is LIVE and is never wiped (fail-closed).** It holds real
+  customer data. No destructive operation (recreate, drop, delete-and-reseed) ever runs
+  against it; schema changes are incremental migrations only; anything that cannot apply
+  incrementally escalates to the owner. Any wipe instruction in an older doc/ADR/blueprint
+  is launch-day history — superseded (see `docs/deploy.md`).
+- Never commit secrets, filled env files, browser session artifacts (Chrome
+  profiles, cookies, tokens), database dumps, or private account material.
+- Third-party credentials and platform secrets (runtime bindings, API tokens)
+  are account-sensitive: keep them in `.env` / the platform's secret store, never in
+  tracked files. `.env.example` holds names only, never values.
+- Browser/session automation runs against a real logged-in third-party account —
+  a bad automation can trip account protections. Do not run risky session
+  automation without an explicit step and owner approval. Pattern: `AGENTS.md`.
+
+## 7. Framework changes (the frame fixing the frame)
+
+(Replaces the retired `evolution-loop.md` + `governance-maturity.md`, Bước 3 2026-07-16 —
+the loop's essence, none of its ceremony.)
+
+- **Capture** real friction concretely in
+  [`memory/recurring-failure-modes.md`](memory/recurring-failure-modes.md) (FM-* product /
+  FW-* framework) — don't silently absorb. The ledger is advisory memory, never primary
+  truth (truth-model wins).
+- **Propose the smallest change** that removes the friction — prefer deleting/clarifying
+  over adding.
+- **Gate:** governance diffs get ONE `/codex:review` + explicit human accept (§5 doc-only
+  exception). Never self-commit a rule change.
+- **Promote to a surface that BINDS at work-time** — strongest that fits: CI/machine check
+  → `.claude/rules/*.md` (auto-loaded; path-scoped when possible) → agent file
+  (`.claude/agents/*.md`) → auto-loaded doc (`AGENTS.md`/`SYSTEM.md`). A lesson living only
+  in the ledger is decoration.
+- **Measure / self-audit driver: `scripts/docs-staleness-audit.sh`** — one command, three
+  axes (old tracked \*.md · fossils of retired names in live docs · dead router links).
+  Run it at each feature close and after any retire/rename; **when you retire or rename
+  anything, APPEND its old name to the script's fossil list in the same commit** — that
+  append is what keeps the audit total.
+- **Stop conditions — owner required** before any change that would: weaken a gate (§3),
+  weaken review independence (§5), change the truth hierarchy (`truth-model.md`), or touch
+  the security rules (§6). The frame may refine itself; it may not quietly lower its floor.

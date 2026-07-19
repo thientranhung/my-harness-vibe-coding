@@ -75,7 +75,7 @@ echo "Installing harness v$VERSION into $TARGET (project: $PROJECT_NAME)"
 echo "-- payload (.claude, docs/governance, scripts)"
 while IFS= read -r -d '' src; do
   copy_file "$src" "$TARGET/${src#"$PAYLOAD"/}"
-done < <(find "$PAYLOAD" -type f -print0)
+done < <(find "$PAYLOAD" -type f ! -name '.DS_Store' -print0)
 
 echo "-- templates (created only if absent)"
 render_template() { # $1 = template path, $2 = dst

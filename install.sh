@@ -77,6 +77,24 @@ while IFS= read -r -d '' src; do
   copy_file "$src" "$TARGET/${src#"$PAYLOAD"/}"
 done < <(find "$PAYLOAD" -type f ! -name '.DS_Store' -print0)
 
+# Expose the bundled skill pack (.agents/skills/*) as project skills via symlinks in
+# .claude/skills — same layout the origin project uses. Relative links so the repo moves.
+if [ -d "$PAYLOAD/.agents/skills" ]; then
+  echo "-- skill-pack symlinks (.claude/skills -> ../../.agents/skills)"
+  mkdir -p "$TARGET/.claude/skills"
+  for d in "$PAYLOAD/.agents/skills"/*/; do
+    name="$(basename "$d")"
+    link="$TARGET/.claude/skills/$name"
+    if [ -e "$link" ] || [ -L "$link" ]; then
+      skipped=$((skipped+1))
+      echo "  skipped    .claude/skills/$name (exists)"
+    else
+      ln -s "../../.agents/skills/$name" "$link"; installed=$((installed+1))
+      echo "  linked     .claude/skills/$name"
+    fi
+  done
+fi
+
 echo "-- templates (created only if absent)"
 render_template() { # $1 = template path, $2 = dst
   local src="$1" dst="$2"

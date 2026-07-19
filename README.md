@@ -16,6 +16,8 @@ Extracted from a production project where it ran the full build → review → d
 | `harness/.claude/skills/` | Operational recipes: `/dispatch-dan`, `/review-with-rin`, `/codex-gate`, `/code-scout` |
 | `harness/docs/governance/` | `working-method.md` (how to operate), `rules.md` (project rules + gates), `truth-model.md` (doc authority), `memory/` (lessons ledger — FW-xxx failure modes learned the hard way) |
 | `harness/scripts/` | `herdr-watch-terminal.sh` (watch a dispatched pane for terminal state), `docs-staleness-audit.sh`, `gen-code-map.sh` |
+| `harness/.agents/skills/` | Bundled method skill pack (Matt Pocock skills: `/tdd`, `/grilling`, `/to-spec`, `/to-tickets`, `/wayfinder`, `/prototype`, `/diagnosing-bugs`, …) — the installer symlinks each into `.claude/skills/` so the harness loop (Dan's TDD, Thomas's gate workflows) actually has its tools |
+| `harness/.claude/settings.json` | Per-repo plugin enablement (Codex plugin on) — installed only if the target has none |
 | `templates/` | Project entry docs rendered on install: `CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`, `docs/INDEX.md` |
 
 ## Core ideas

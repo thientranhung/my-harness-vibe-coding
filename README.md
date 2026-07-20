@@ -73,14 +73,34 @@ cd astraler-harness-vibe-coding
 
 The installer:
 
-1. Copies `harness/` payload (`.claude/`, `docs/governance/`, `scripts/`) into the target,
-   **never overwriting existing files** unless `--force` — safe to re-run for upgrades.
-2. Renders the four entry templates (`CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`,
+1. Runs `check-requirements.sh` and **aborts if a required item is missing**
+   (`--skip-checks` bypasses, not recommended).
+2. Copies `harness/` payload (`.claude/`, `.agents/skills/`, `docs/governance/`,
+   `scripts/`) into the target, **never overwriting existing files** unless `--force` —
+   safe to re-run for upgrades.
+3. Symlinks every bundled skill-pack entry into `.claude/skills/` (relative links,
+   skip-if-exists).
+4. Renders the four entry templates (`CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`,
    `docs/INDEX.md`) only where absent, substituting `{{PROJECT_NAME}}`.
-3. Stamps `.claude/harness-version` so you can tell which harness version a project runs.
+5. Stamps `.claude/harness-version` and syncs `herdr-watch-terminal.sh` to its canonical
+   machine path `~/.claude/scripts/` (warns if the two copies differ).
 
-Then fill in the `TODO`s in `docs/SYSTEM.md` / `docs/INDEX.md` — the harness carries the
-method; the project carries its own truth.
+If the target already had its own `CLAUDE.md`, the installer leaves it alone — add the
+`@AGENTS.md` and `@docs/SYSTEM.md` import lines to it yourself (see
+`templates/CLAUDE.md.template` for the exact block).
+
+## First session in the target (adapt the harness to the project)
+
+The install delivers a GENERIC harness; a first Claude Code session in the target
+project adapts it. Open `claude` at the target repo root (it resolves to the Thomas
+role) and ask it to:
+
+1. Fill `docs/SYSTEM.md` (What/Components/Rules/State/Auth) and `docs/INDEX.md` from the
+   actual codebase — the harness carries the method; the project carries its own truth.
+2. Write the project's ops skills (`/run-local-dev`-style, deploy, browser-test) as
+   `.claude/skills/<name>/SKILL.md`.
+3. Add project-specific always-on rules beside the harness ones in `.claude/rules/`.
+4. Commit the harness install as its own commit, separate from any pending product work.
 
 ## Per-project additions (not in the harness)
 

@@ -102,6 +102,58 @@ role) and ask it to:
 3. Add project-specific always-on rules beside the harness ones in `.claude/rules/`.
 4. Commit the harness install as its own commit, separate from any pending product work.
 
+### Master prompt — paste this into the first session
+
+Open `claude` at the target repo root (it resolves to the **Thomas** role) and paste the
+prompt below verbatim. It works against any pre-existing project, greenfield or
+mid-flight — it reads the actual code first and adapts the generic harness to what it
+finds, without inventing facts.
+
+```text
+You are running the freshly-installed generic vibe-coding harness in THIS repo (Thomas
+role). The harness carries the METHOD; this project carries its own TRUTH. Adapt one to
+the other. Do not touch product code — this is a harness-adaptation session only.
+
+STEP 0 — Understand before writing.
+- Read the harness you were given: CLAUDE.md, AGENTS.md, docs/SYSTEM.md, docs/INDEX.md,
+  everything under .claude/rules/ and .claude/skills/, and .claude/harness-version.
+- Then map the actual project: entry points, build/test/run commands, dependency
+  manifests, env/secrets shape, data stores, auth, deploy path, CI. Read code and config
+  to confirm — never guess. If something is genuinely undiscoverable, list it as an open
+  question at the end instead of inventing it.
+
+STEP 1 — Fill the truth docs from the real codebase.
+- docs/SYSTEM.md: What the product is · Components (real module names/paths) · Rules
+  (real invariants) · State (data stores, migrations) · Auth (real mechanism). No
+  placeholders left behind.
+- docs/INDEX.md: a router pointing each concern to the file/dir that owns it.
+- Keep every claim backed by a file you actually read; cite paths.
+
+STEP 2 — Write the project's ops skills (these are NOT shipped by the harness).
+  For each real command the project already has, author .claude/skills/<name>/SKILL.md:
+  a local-dev runner, a deploy recipe, a test/verify recipe, and — only if the project
+  is browser-tested through a real logged-in session — a browser-test recipe. Derive
+  commands from package scripts / Makefile / CI, don't fabricate them.
+
+STEP 3 — Project-specific always-on rules.
+  Add domain invariants (never-commit paths, forbidden actions, env boundaries) as
+  .claude/rules/<name>.md beside the harness rules. Only rules the code actually implies.
+
+STEP 4 — Wire imports & browser config.
+- If the repo already had its own CLAUDE.md, add the `@AGENTS.md` and `@docs/SYSTEM.md`
+  import lines to it (see templates/CLAUDE.md.template for the exact block); do not
+  clobber the existing file.
+- If browser-testing applies, fill the commented session-name / profile / CDP-port block
+  in AGENTS.md with this project's real values.
+
+STEP 5 — Land it cleanly.
+  Commit the harness install + this adaptation as ONE commit, separate from any pending
+  product work. Then print: (a) what you filled in, (b) which ops skills you created,
+  (c) any open questions you could not resolve from the code.
+
+Start with STEP 0 and show me your map of the project before writing any file.
+```
+
 ## Per-project additions (not in the harness)
 
 - **Ops skills** — local-dev, deploy, browser-test recipes are project-specific; write

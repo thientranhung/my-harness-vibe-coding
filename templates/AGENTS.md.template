@@ -1,45 +1,14 @@
 # Project Instructions — {{PROJECT_NAME}}
 
-Read `docs/SYSTEM.md` first. It is the single source of truth for system context, rules,
-and doc pointers.
+<!-- astraler:start -->
+Read `.astraler/AGENTS.harness.md` before operating in this repository.
+<!-- astraler:end -->
 
-## How to Operate
+## Project-Specific Guidance
 
-- **Personas — three roles, one harness.** Role contracts are single-owned by the agent
-  files: `.claude/agents/thomas-leader.md` (leader/PM/orchestrator — root session) /
-  `dan-implementor.md` (dev build — herdr pane `claude --agent dan-implementor` + own
-  worktree, NAMED workspace/pane) / `rin-pr-reviewer.md` (independent PR review —
-  Agent-tool subagent + `isolation: "worktree"`). Resolve WHICH you are FIRST →
-  `.claude/rules/role-thomas.md` (spawn designation, not prompt content).
-- **Operational recipes = project skills** (`.claude/skills/`, load on demand — docs carry
-  the What, skills carry the How + point back to the owning doc): harness —
-  `/dispatch-dan` (worktree + named pane + watcher + cleanup) · `/review-with-rin`
-  (context brief + fix loop) · `/codex-gate` (the two end-of-phase Codex passes).
-  Add your project's own ops skills (local dev, deploy, browser test) beside them.
-- Operating method (communication, build discipline, product cycle, review gates —
-  **Codex = end-of-phase only, never in an iteration loop** — delegation + model ladder,
-  long-running work) → `docs/governance/working-method.md`
-- Project rules (status classes, docs-sync, gate ownership + Codex frequency, evidence,
-  review independence, security, framework changes) → `docs/governance/rules.md`;
-  lessons ledger → `docs/governance/memory/`
-- Doc authority / which doc owns which truth / conflict resolution →
-  `docs/governance/truth-model.md`
-- **Always-on invariants** → `.claude/rules/*.md` (role self-check, build loop + gates,
-  agent/worktree isolation, no secrets/PII in exports). Claude Code auto-loads them;
-  **any other agent reading this file must read them too** — they bind regardless of
-  vendor — every agent enforces the branch → PR → review rule itself.
-- **Watching a dispatched agent/pane for terminal state** → don't hand-roll a
-  status-polling loop; use `scripts/herdr-watch-terminal.sh <pane_id> [interval_s]
-  [max_s] [start_max_s]`. Exit codes: `0 TERMINAL:<state>` / `1 TIMEOUT` / `2 NO_START`.
-
-## Where Things Live (single owners)
-
-- **Task → doc router** (which doc to load): `docs/INDEX.md`
-- **Docs-sync** (which docs to update when code changes, same slice):
-  `docs/governance/rules.md` §2
-- **Doc authority** (conflict resolution): `docs/governance/truth-model.md`
-
-Do not re-list per-doc routing here — `docs/INDEX.md` is the one router.
+Document this project's real build, test, deploy, architecture, security, and review
+requirements here. The Astraler reference block is a bootstrap shape for the adaptation
+agent; the staging script never edits this file.
 
 <!-- Optional: if this project uses a real logged-in Chrome session for browser-backed
 testing, add a "## Browser Automation Rule" + "## Agent Browser" section here declaring

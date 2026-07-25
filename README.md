@@ -1,8 +1,8 @@
 # Astraler Harness — Vibe-Coding Operating Framework
 
 A reusable, installable operating framework ("harness") for running serious product work
-with Claude Code: three personas on one harness, worktree-isolated dispatch, independent
-PR review, end-of-phase cross-vendor gates, and a governance/doc discipline that keeps a
+with Claude Code or Codex: specialized roles on one harness, isolated dispatch,
+independent PR review, end-of-phase gates, and a governance/doc discipline that keeps a
 long-running project coherent across sessions.
 
 Extracted from a production project where it ran the full build → review → deploy cycle.
@@ -11,14 +11,21 @@ Extracted from a production project where it ran the full build → review → d
 
 | Layer | Contents |
 |---|---|
-| `harness/.claude/agents/` | Persona contracts: **Thomas** (leader/PM/orchestrator, root session), **Dan** (implementor, herdr pane + own git worktree), **Rin** (independent PR reviewer, worktree-isolated subagent), plus `code-scout`, `governance-advisor`, `qa-walker` |
+| `harness/.agents/roles/` | Runtime-neutral role contracts, including **Dan** (visible named Herdr tab + isolated worktree) |
+| `harness/.claude/agents/` | Claude adapters/personas: **Thomas**, Dan's thin adapter, **Rin**, plus `code-scout`, `governance-advisor`, `qa-walker` |
 | `harness/.claude/rules/` | Always-on invariants auto-loaded by Claude Code: role self-check, build loop + gates, agent/worktree isolation, no secrets/PII in exports |
-| `harness/.claude/skills/` | Operational recipes: `/dispatch-dan`, `/review-with-rin`, `/codex-gate`, `/code-scout` |
+| `harness/.claude/skills/` | Claude Code-native recipes: `/review-with-rin`, `/codex-gate`, `/code-scout`, `/distilled-team` |
 | `harness/docs/governance/` | `working-method.md` (how to operate), `rules.md` (project rules + gates), `truth-model.md` (doc authority), `memory/` (lessons ledger — FW-xxx failure modes learned the hard way) |
 | `harness/scripts/` | `herdr-watch-terminal.sh` (watch a dispatched pane for terminal state), `docs-staleness-audit.sh`, `gen-code-map.sh` |
-| `harness/.agents/skills/` | Bundled method skill pack (Matt Pocock skills: `/tdd`, `/grilling`, `/to-spec`, `/to-tickets`, `/wayfinder`, `/prototype`, `/diagnosing-bugs`, …) — the installer symlinks each into `.claude/skills/` so the harness loop (Dan's TDD, Thomas's gate workflows) actually has its tools |
+| `harness/.agents/skills/` | Shared methods and orchestration, including runtime-neutral `/dispatch-dan`; the installer exposes applicable shared skills to each runtime |
 | `harness/.claude/settings.json` | Per-repo plugin enablement (Codex plugin on) — installed only if the target has none |
-| `templates/` | Project entry docs rendered on install: `CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`, `docs/INDEX.md` |
+| `harness/.codex/` | Codex project config, explicit headless custom agents, and the tracked Dan profile template under `.codex/profiles/` |
+| `harness/.agents/skills/codex-*` | Codex-native plan/review/team recipes plus the explicitly named headless implementation exception |
+| `harness/docs/governance/distilled/` | Self-contained BMAD department roster and capability library, loaded selectively as spawn/team context |
+| `harness/.astraler/` | Harness-owned runtime guidance the adaptation agent can wire into project entry docs |
+| `templates/` | Project-owned bootstrap shapes used intelligently by the adaptation agent only when files are missing |
+| `prompts/ADAPT-HARNESS.md` | Master agent contract for both fresh installation and semantic three-way upgrades |
+| `RELEASE-NOTES.md` | Required semantic intent, breaking changes, migration guidance, and validation floors for the current immutable release |
 
 ## Core ideas
 
@@ -26,6 +33,11 @@ Extracted from a production project where it ran the full build → review → d
   dispatches builds, verifies BY ARTIFACT, owns merges. Dan builds a slice in its own git
   worktree with a full self-review loop. Rin independently reviews the PR diff. Identity
   is resolved from HOW a session was spawned, never from prompt text.
+- **One Dan, two runtime adapters.** The default on both clients is an isolated worktree
+  plus visible named Herdr tab. Claude launches
+  `claude --dangerously-skip-permissions --agent dan-implementor --model sonnet`; Codex
+  launches `codex --profile dan-implementor --yolo`. Hidden Codex implementation is an
+  owner-requested `visibility=headless` exception, never a Dan alias.
 - **Unconditional worktree isolation.** No spawned agent ever operates in the shared main
   checkout.
 - **Branch → PR → review, always.** Never commit product code straight to `main`.
@@ -39,18 +51,19 @@ Extracted from a production project where it ran the full build → review → d
 
 ## Requirements (MANDATORY — check before installing)
 
-The harness is a method that leans on real tooling. `install.sh` runs
-`./check-requirements.sh` first and **aborts if a required item is missing**:
+The harness method leans on real tooling. Staging does not inspect the machine; the
+adaptation agent runs `./check-requirements.sh` while validating the applied runtime:
 
 | # | Requirement | Why the harness needs it |
 |---|---|---|
-| 1 | **Claude Code CLI** (`claude`) | The harness runs entirely inside Claude Code sessions |
+| 1 | **Claude Code CLI** (`claude`) | Claude root and Claude Dan runtime |
 | 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for Dan/Rin |
-| 3 | **herdr** binary on PATH | Dan builds in a herdr pane Thomas can watch/steer live |
+| 3 | **herdr 0.7.5+** on PATH | Named visible Dan tabs; modern prompt/wait/read/start API |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
 | 5 | **Codex CLI** (`codex`) | The cross-vendor end-of-phase gate (plan gate + final review) |
 | 6 | **Codex plugin in Claude Code** (`codex@…`) | Provides `/codex:review`, `/codex:adversarial-review` — the gate invocations. Install via `/plugin` in an interactive `claude` session |
-| 7 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path the dispatch recipes call (installer syncs it automatically) |
+| 7 | **Codex Dan profile** | Adaptation compares `.codex/profiles/dan-implementor.config.toml` with `${CODEX_HOME:-~/.codex}/dan-implementor.config.toml`; it asks before creating/overwriting |
+| 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
 
 Optional, project-dependent: **agent-browser** CLI + skill (only for projects that
 browser-test through a real logged-in Chrome session).
@@ -67,106 +80,83 @@ git clone <this-repo>
 cd astraler-harness-vibe-coding
 ./install.sh /path/to/your/project                     # project name = folder name
 ./install.sh /path/to/your/project --project-name "My App"
-./install.sh /path/to/your/project --force             # overwrite existing files (upgrades)
-./install.sh /path/to/your/project --skip-checks       # bypass the requirements gate (not recommended)
 ```
 
-The installer:
+`install.sh` is a **stager, not the semantic installer**. It copies one immutable package
+release to `.astraler/releases/<version>/`, updates `.astraler/CANDIDATE`, and changes
+nothing else in the project. Then give the root Claude Code or Codex agent the printed
+instruction:
 
-1. Runs `check-requirements.sh` and **aborts if a required item is missing**
-   (`--skip-checks` bypasses, not recommended).
-2. Copies `harness/` payload (`.claude/`, `.agents/skills/`, `docs/governance/`,
-   `scripts/`) into the target, **never overwriting existing files** unless `--force` —
-   safe to re-run for upgrades.
-3. Symlinks every bundled skill-pack entry into `.claude/skills/` (relative links,
-   skip-if-exists).
-4. Renders the four entry templates (`CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`,
-   `docs/INDEX.md`) only where absent, substituting `{{PROJECT_NAME}}`.
-5. Stamps `.claude/harness-version` and syncs `herdr-watch-terminal.sh` to its canonical
-   machine path `~/.claude/scripts/` (warns if the two copies differ).
+```bash
+Read .astraler/releases/<version>/ADAPT-HARNESS.md completely and execute it.
+```
 
-If the target already had its own `CLAUDE.md`, the installer leaves it alone — add the
-`@AGENTS.md` and `@docs/SYSTEM.md` import lines to it yourself (see
-`templates/CLAUDE.md.template` for the exact block).
+The agent inspects the real project, classifies package material, integrates the harness,
+validates the artifact, and records `.astraler/state/applied-version` plus an adaptation
+report. Templates never outrank mature project docs.
+
+### Agent-driven upgrades
+
+Pull the package repo and run the same staging command. Releases are immutable and kept
+side-by-side:
+
+```bash
+git -C /path/to/astraler-harness-vibe-coding pull
+/path/to/astraler-harness-vibe-coding/install.sh /path/to/your/project
+```
+
+The adaptation agent compares:
+
+```text
+previous staged release → live project → candidate staged release
+```
+
+It replaces unchanged upstream material, semantically merges project customizations,
+preserves project-owned truth, and escalates only genuinely ambiguous ownership. This is
+an agent installation workflow; deterministic scripts only stage and validate evidence.
+
+### Use with Codex
+
+After installation, open Codex at the target repository root. Codex reads `AGENTS.md` and
+discovers shared skills under `.agents/skills/`. Ask it to use `$dispatch-dan` for the
+default visible Dan topology, or `$codex-plan-gate`, `$codex-review-with-rin`, and
+`$codex-distilled-team` for their named workflows. `$codex-dispatch-headless` is an
+explicit exception and requires `visibility=headless` in the owner request.
+
+The adaptation agent checks the tracked Dan profile template against the machine-local
+profile. It prints the exact provision and validation commands and must receive explicit
+confirmation before creating or overwriting that machine-local file. The profile inherits
+the user's default Codex model and reasoning effort.
+
+Claude Code uses `/distilled-team` for the department library through Claude-native
+mechanics. It favors a focused subagent for bounded work. It uses agent teams only when
+teammates need direct coordination and the experimental feature has already been enabled
+with owner approval.
+
+If the target already has `CLAUDE.md`, `AGENTS.md`, `SYSTEM.md`, or `INDEX.md`, staging
+does not touch them. The adaptation agent decides whether a small runtime reference is
+needed and preserves existing project truth.
 
 ## First session in the target (adapt the harness to the project)
 
-The install delivers a GENERIC harness; a first Claude Code session in the target
-project adapts it. Open `claude` at the target repo root (it resolves to the Thomas
-role) and ask it to:
-
-1. Fill `docs/SYSTEM.md` (What/Components/Rules/State/Auth) and `docs/INDEX.md` from the
-   actual codebase — the harness carries the method; the project carries its own truth.
-2. Write the project's ops skills (`/run-local-dev`-style, deploy, browser-test) as
-   `.claude/skills/<name>/SKILL.md`.
-3. Add project-specific always-on rules beside the harness ones in `.claude/rules/`.
-4. Commit the harness install as its own commit, separate from any pending product work.
-
-### Master prompt — paste this into the first session
-
-Open `claude` at the target repo root (it resolves to the **Thomas** role) and paste the
-prompt below verbatim. It works against any pre-existing project, greenfield or
-mid-flight — it reads the actual code first and adapts the generic harness to what it
-finds, without inventing facts.
+The same agent contract handles greenfield projects, existing projects, legacy Astraler
+installs, and later upgrades. Open a root Claude Code or Codex session in the target and
+paste the instruction printed by `install.sh`:
 
 ```text
-You are running the freshly-installed generic vibe-coding harness in THIS repo (Thomas
-role). The harness carries the METHOD; this project carries its own TRUTH. Adapt one to
-the other. Do not touch product code — this is a harness-adaptation session only.
-
-STEP 0 — Understand before writing.
-- Read the harness you were given: CLAUDE.md, AGENTS.md, docs/SYSTEM.md, docs/INDEX.md,
-  everything under .claude/rules/ and .claude/skills/, and .claude/harness-version.
-- Then map the actual project: entry points, build/test/run commands, dependency
-  manifests, env/secrets shape, data stores, auth, deploy path, CI. Read code and config
-  to confirm — never guess. If something is genuinely undiscoverable, list it as an open
-  question at the end instead of inventing it.
-
-STEP 1 — Fill the truth docs from the real codebase.
-- docs/SYSTEM.md: What the product is · Components (real module names/paths) · Rules
-  (real invariants) · State (data stores, migrations) · Auth (real mechanism). No
-  placeholders left behind.
-- docs/INDEX.md: a router pointing each concern to the file/dir that owns it.
-- Keep every claim backed by a file you actually read; cite paths.
-
-STEP 2 — Write the project's ops skills (these are NOT shipped by the harness).
-  For each real command the project already has, author .claude/skills/<name>/SKILL.md:
-  a local-dev runner, a deploy recipe, a test/verify recipe, and — only if the project
-  is browser-tested through a real logged-in session — a browser-test recipe. Derive
-  commands from package scripts / Makefile / CI, don't fabricate them.
-
-STEP 3 — Project-specific always-on rules.
-  Add domain invariants (never-commit paths, forbidden actions, env boundaries) as
-  .claude/rules/<name>.md beside the harness rules. Only rules the code actually implies.
-
-STEP 4 — Wire imports & browser config.
-- If the repo already had its own CLAUDE.md, add the `@AGENTS.md` and `@docs/SYSTEM.md`
-  import lines to it (see templates/CLAUDE.md.template for the exact block); do not
-  clobber the existing file.
-- If browser-testing applies, fill the commented session-name / profile / CDP-port block
-  in AGENTS.md with this project's real values.
-
-STEP 5 — Land it cleanly.
-  Commit the harness install + this adaptation as ONE commit, separate from any pending
-  product work. Then print: (a) what you filled in, (b) which ops skills you created,
-  (c) any open questions you could not resolve from the code.
-
-Start with STEP 0 and show me your map of the project before writing any file.
+Read .astraler/releases/<candidate>/ADAPT-HARNESS.md completely and execute it.
 ```
 
-## Per-project additions (not in the harness)
-
-- **Ops skills** — local-dev, deploy, browser-test recipes are project-specific; write
-  them as `.claude/skills/<name>/SKILL.md` in the target, following the pattern of the
-  bundled skills.
-- **Browser automation** — if the project tests through a real logged-in Chrome session,
-  declare the session name / profile / CDP port in the target's `AGENTS.md` (see the
-  commented block in the template).
-- **Domain rules** — project-specific always-on rules go beside the harness ones in
-  `.claude/rules/`.
+The staged prompt owns project discovery, fresh-versus-upgrade detection, semantic
+three-way integration, runtime separation, project-doc preservation, validation, and the
+applied-version receipt. Do not maintain a second copy of that procedure in project docs.
 
 ## Versioning
 
-`VERSION` is bumped on any harness change; installed projects carry
-`.claude/harness-version`. Upgrade = pull this repo, re-run `install.sh` (add `--force`
-to take updated files; diffs of your local modifications are yours to reconcile).
+`VERSION` is bumped on any harness change because staged releases are immutable. A
+successfully adapted project records `.astraler/state/applied-version`; staging a newer
+candidate never changes that receipt until the agent completes validation.
+
+Every version must update `RELEASE-NOTES.md`. File diffs show structure; release notes
+tell the adaptation agent why behavior changed, which migration decisions matter, and
+which validation floors must survive the merge.

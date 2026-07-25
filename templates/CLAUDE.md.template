@@ -1,15 +1,10 @@
-# CLAUDE.md
+# CLAUDE.md — {{PROJECT_NAME}}
 
-Claude Code auto-loads this file every session. The bare `@` lines below import the
-**always-required** guide at context-load time — they make `AGENTS.md` and the system
-truth actually load, not just link. Never wrap them in backticks; that disables the import.
+<!-- astraler:start -->
+@.astraler/CLAUDE.harness.md
+<!-- astraler:end -->
 
-@AGENTS.md
+## Project-Specific Claude Code Guidance
 
-@docs/SYSTEM.md
-
-`AGENTS.md` is authoritative for how to operate; `docs/SYSTEM.md` is the single source of
-system truth for {{PROJECT_NAME}}. Task-specific docs are intentionally **not** imported —
-load them per task via the router (`docs/INDEX.md`), and read governance
-(`docs/governance/`) per the rules. If anything conflicts, `AGENTS.md` / `SYSTEM.md`
-win over this file.
+Add only guidance specific to this project. The Astraler reference block is a bootstrap
+shape for the adaptation agent; the staging script never edits this file.

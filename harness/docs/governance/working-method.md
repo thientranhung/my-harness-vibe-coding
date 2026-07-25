@@ -12,9 +12,9 @@ lang: en
 The operating playbook: communication, build discipline, the product workflow, the review
 gates, delegation, long-running work. Technique only — project rules live in
 [`rules.md`](rules.md); doc authority in [`truth-model.md`](truth-model.md). **Role
-contracts (who does what) live in the agent files — `.claude/agents/thomas-leader.md` /
-`dan-implementor.md` / `rin-pr-reviewer.md` — this doc points at them and does not restate
-them.**
+contracts (who does what) live in the agent files — neutral Dan in
+`.agents/roles/dan-implementor.md`, Thomas and Rin in `.claude/agents/` — this doc points
+at them and does not restate them.**
 
 ## 1. Communication — concise, substance verbatim
 
@@ -59,11 +59,11 @@ Bare-name skills (the shared `.agents/skills/` set) drive product work from the 
 | **Plan gate** | ONE Codex adversarial pass at plan END (§4), run by Thomas | **EVERY plan/spec/design before build — no plan goes to build ungated; resolve findings once, no re-gate loop** |
 | **Triage** | `triage` | label state machine (`docs/agents/triage-labels.md`) |
 | **Prototype (customer UI)** | party-mode · `design-an-interface` · `prototype` | customer-facing surfaces, between to-tickets and Build; review with stakeholder before Build |
-| **Build** | **Dan** — contract in `.claude/agents/dan-implementor.md` | Thomas dispatches; Dan owns the full loop, **Claude-only (NO Codex in the dev loop)**: tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → `/simplify` → docs-sync → author self-check + `/code-review` on own diff → push artifact |
+| **Build** | **Dan** — contract in `.agents/roles/dan-implementor.md` | Thomas dispatches a visible named Herdr Dan through the current runtime adapter; Dan owns the full loop: tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → runtime-native simplify → docs-sync → Standards/Spec author self-review → push artifact |
 | | `diagnosing-bugs` · `qa` | reproduce→minimize→fix / conversational bug report → issues |
 | **Design** | `domain-modeling` · `ubiquitous-language` · `codebase-design` | language + domain model (`docs/agents/domain.md`) |
 | **Simplify** | `/simplify` on the slice diff | after Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
-| **Review** | **Rin** (contract in `.claude/agents/rin-pr-reviewer.md`) + Thomas | Rin reviews independently (fresh-context Claude review of the explicit `<base>...<branch>` diff + PR checklist); fix loop Rin↔Dan is Claude-only; when it converges, Thomas runs **ONE `codex review` on the final SHA** (end-of-review, §4), verifies by artifact, owns merge |
+| **Review** | **Rin** (contract in `.claude/agents/rin-pr-reviewer.md`) + Thomas | Rin reviews independently from the author on the explicit `<base>...<branch>` diff + PR checklist; Dan fixes findings without approving its own work; when it converges, Thomas runs **ONE cross-runtime/cross-vendor final review on the final SHA** (end-of-review, §4), verifies by artifact, owns merge |
 | **Browser-verify (UI slices)** | `agent-browser` on the dev server | **MANDATORY before declaring a UI slice done.** Green tests don't prove rendering — open the actual page in the `<profile>` session, exercise the changed surface, screenshot/measure (`getBoundingClientRect`) before merge |
 
 Skills own the generic process; `rules.md` owns only project-specific rules.
@@ -108,9 +108,10 @@ own review carries the in-loop work. Per slice pipeline Codex runs at most 2×:
    advisory, NOT a scope filter. Record the outcome **in the plan file** under
    `## Plan gate` (date, verdict, each finding fix/wontfix-with-reason) — resolve once,
    then build. No plan re-gate loop.
-2. **PR gate (end of review, every slice).** The in-loop lenses are Claude: Dan's
-   `/code-review` self-check, then Rin's independent fresh-context review (fix loop
-   Rin↔Dan, Claude-only). When that converges, **ONE `/codex:review --base <ref>`** on the
+2. **PR gate (end of review, every slice).** Dan performs a runtime-native Standards/Spec
+   author self-review, then Rin performs an independent fresh-context review (fix loop
+   Rin↔Dan; author never approves its own work). When that converges, **ONE
+   `/codex:review --base <ref>`** on the
    final SHA before merge. Fix findings → merge; re-gate only for a structural fix
    (Thomas's judgment, not a loop). Doc-only governance diffs: ONE Codex pass + human
    accept, `/code-review` not required (rules §5/§7).
@@ -136,16 +137,16 @@ deliberately not symlinked (its two-axes philosophy lives on as Dan's author sel
 
 - **Thomas** (`.claude/agents/thomas-leader.md`) — root leader/PM: align → plan → plan gate
   → dispatch → watch/steer via herdr → verify by artifact → merge + worktree cleanup.
-- **Dan** (`.claude/agents/dan-implementor.md`) — dev-team: builds the slice in a **herdr
-  pane** (`claude --dangerously-skip-permissions --agent dan-implementor --model sonnet`) in its own
-  worktree; owns the full build loop incl. gates on its own diff.
+- **Dan** (`.agents/roles/dan-implementor.md`) — runtime-neutral dev-team role: builds the
+  slice in a visible named **Herdr tab** in its own worktree; the Claude and Codex launchers
+  are adapters of this one contract. Dan owns the build loop and author self-review, never
+  the independent approval.
 - **Rin** (`.claude/agents/rin-pr-reviewer.md`) — independent PR review: Agent-tool
   subagent, `subagent_type: "rin-pr-reviewer"` + always `isolation: "worktree"`.
 
 **Dispatch mechanics live in the project skills** (single owners of the HOW):
 `/dispatch-dan` (worktree + NAMED workspace/tab — workspace = project/epic, tab = role
-`dan-implementor`, agent name unset (sidebar shows the tool), no anonymous tabs — + watcher
-+ cleanup), `/review-with-rin` (context brief +
+`dan-implementor`, no anonymous tabs — + watcher + cleanup), `/review-with-rin` (context brief +
 fix loop), `/codex-gate` (§4). Ops recipes: `/run-local-dev` · `/browser-test` ·
 `/deploy-prod` (never-wipe-prod-DB floor; runbook truth stays in `docs/local-dev.md` /
 `docs/deploy.md`).
@@ -180,7 +181,7 @@ a broad from-scratch survey re-buys what the module docs already paid for.
 
 | Work | Model |
 | :--- | :--- |
-| Dan — dev-team build | **Sonnet** (Opus only for a genuinely hard/architectural slice) |
+| Dan — dev-team build | Claude adapter: **Sonnet**; Codex adapter: inherit configured default |
 | Rin — PR review | **Sonnet** |
 | General delegated tasks (search+synthesis, doc edits) | **Sonnet** |
 | Light read/locate/mechanical | **Haiku** |

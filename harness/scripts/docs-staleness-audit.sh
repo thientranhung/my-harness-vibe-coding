@@ -6,7 +6,8 @@
 #
 # Three axes:
 #   1. AGE       — harness-surface *.md not committed in >age_days (old = suspect).
-#                  Scope = root entry docs + docs/ + .claude/ only (owner 2026-07-17);
+#                  Scope = root entry docs + docs/ + .claude/ + shared .agents role/skill
+#                  surfaces (owner 2026-07-17);
 #                  history classes excluded (archive, *.vi.md, references, stakeholder,
 #                  distilled).
 #   2. FOSSILS   — live docs mentioning RETIRED names. Maintain the marker list below:
@@ -20,11 +21,13 @@ set -uo pipefail
 
 AGE_DAYS="${1:-21}"
 # Scope = ONLY the surfaces that run the harness (owner 2026-07-17): the root entry docs,
-# docs/, and .claude/. Product code folders (apps/, packages/), prototypes, .scratch are
+# docs/, .claude/, and shared .agents roles/skills. Product code folders
+# (apps/, packages/), prototypes, .scratch are
 # out of scope. Within scope, history classes are excluded.
 scoped_md() {
   git ls-files 'CLAUDE.md' 'AGENTS.md' 'CONTEXT.md' 'docs/**/*.md' 'docs/*.md' \
-               '.claude/**/*.md' '.claude/*.md' \
+               '.claude/**/*.md' '.claude/*.md' '.agents/roles/*.md' \
+               '.agents/skills/*/SKILL.md' \
   | grep -v -e 'archive' -e '\.vi\.md$' -e '^docs/references/' -e '^docs/stakeholder/' \
             -e '^docs/governance/distilled/' -e 'worktrees'
 }
@@ -44,9 +47,9 @@ if [[ -n "$AGE_HITS" ]]; then echo "$AGE_HITS"; FOUND=1; fi
 echo
 echo "=== AXIS 2: fossils of retired names in LIVE docs ==="
 # Marker list — APPEND the old name whenever something is retired/renamed:
-FOSSILS='worker\.md|subagent_type:? ?"worker"|Worker Herdr|THOMAS\.md|evolution-loop|governance-maturity|4-lens|/agent-skills:|both PR lenses|implementer\.md|agents/dan\.md|agents/rin\.md|--agent dan[^-]|docs/superpowers|memory/README'
+FOSSILS='worker\.md|subagent_type:? ?"worker"|Worker Herdr|THOMAS\.md|evolution-loop|governance-maturity|4-lens|/agent-skills:|both PR lenses|implementer\.md|agents/dan\.md|agents/rin\.md|--agent dan[^-]|docs/superpowers|memory/README|herdr agent send|codex-dispatch-dan|\.codex/agents/dan-implementor\.toml'
 # Lines that legitimately mention a retired name (tombstones) are filtered:
-TOMBSTONES='retired|folded|superseded|relic|history|archive|demolished|Replaces the'
+TOMBSTONES='retired|Retire|folded|superseded|relic|history|archive|migration|demolished|Replaces the'
 # Same scope as axis 1 (harness surfaces only), minus the ledger (history may name names).
 if scoped_md | grep -v 'recurring-failure-modes' \
    | xargs grep -n -E "$FOSSILS" 2>/dev/null \

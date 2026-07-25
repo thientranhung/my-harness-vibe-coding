@@ -68,9 +68,10 @@ convention + entry ladder → `working-method.md` §3a. This does **not** change
 Plan gate and PR gate still apply to whatever the workflow produces, unweakened.
 
 **Gate ownership (FW-026).** Role contracts live in the agent files
-(`.claude/agents/thomas-leader.md` / `dan-implementor.md` / `rin-pr-reviewer.md`) — summary:
-**Dan** runs its own full loop with Claude-only self-checks (`/tdd`, `/simplify`,
-`/code-review` on its own diff), fixes to green, pushes. **Rin** independently reviews the
+(`.claude/agents/thomas-leader.md`, `.agents/roles/dan-implementor.md`,
+`.claude/agents/rin-pr-reviewer.md`) — summary: **Dan** runs its own full loop with
+runtime-native TDD, simplify, repo tests, and Standards/Spec author self-review, fixes to
+green, pushes. **Rin** independently reviews the
 explicit `<base>...<branch>` diff (fresh-context Claude review + PR checklist).
 **Thomas** authors + runs the plan gate, verifies the artifact independently, runs the ONE
 end-of-review Codex pass, and owns the merge — never rubber-stamping 'green'. Reviewer ≠
@@ -84,7 +85,8 @@ in-loop review). The slice pipeline has three phase ends; Codex runs at most TWI
 1. **End of plan:** ONE `/codex:adversarial-review` on the finalized plan (commit the plan
    first, `--base <ref>`; focus text advisory, not scope). Resolve findings once (fix or
    wontfix-with-reason under `## Plan gate` in the plan file) → build. No plan re-gate loop.
-2. **Dev loop (Dan): NO Codex.** Dan's in-loop quality is Claude-only.
+2. **Dev loop (Dan): author runtime only.** Dan uses the selected Claude or Codex runtime
+   for implementation and author self-review; it does not count as independent approval.
 3. **End of review:** after Rin's Claude review converges, ONE `/codex:review --base <ref>`
    on the final SHA before merge (review ≠ rescue; raw `codex exec` fallback only). Fix
    findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a loop.

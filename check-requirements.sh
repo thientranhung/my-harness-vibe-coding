@@ -32,9 +32,17 @@ else
   miss "git with worktree support" "install/upgrade git >= 2.5"
 fi
 
-# 3. herdr binary — Dan dispatch panes run inside herdr
+# 3. herdr 0.7.5 command surface — Dan dispatch runs in visible named Herdr tabs
 if command -v herdr >/dev/null 2>&1; then
-  ok "herdr binary ($(command -v herdr))"
+  HERDR_VERSION="$(herdr --version 2>/dev/null | awk '{print $NF}')"
+  if herdr agent prompt --help >/dev/null 2>&1 &&
+     herdr agent wait --help >/dev/null 2>&1 &&
+     herdr agent read --help >/dev/null 2>&1 &&
+     herdr agent start --help >/dev/null 2>&1; then
+    ok "herdr modern agent API ($HERDR_VERSION; prompt/wait/read/start)"
+  else
+    miss "herdr lacks the required 0.7.5 agent API" "upgrade herdr; dispatch requires agent prompt, wait, read, and start"
+  fi
 else
   miss "herdr not on PATH" "install herdr (terminal multiplexer for coding agents), e.g. brew install herdr"
 fi
@@ -61,11 +69,30 @@ else
   miss "Codex plugin not installed in Claude Code" "in an interactive claude session: /plugin → install 'codex' (marketplace: openai-codex)"
 fi
 
-# 7. Canonical watcher script location used by dispatch recipes
+# 7. Codex Dan profile — machine-local, never silently provisioned
+if [ -f ".codex/profiles/dan-implementor.config.toml" ]; then
+  CODEX_PROFILE_TEMPLATE=".codex/profiles/dan-implementor.config.toml"
+else
+  CODEX_PROFILE_TEMPLATE="harness/.codex/profiles/dan-implementor.config.toml"
+fi
+CODEX_PROFILE_DEST="${CODEX_HOME:-$HOME/.codex}/dan-implementor.config.toml"
+if [ -f "$CODEX_PROFILE_TEMPLATE" ]; then
+  if [ -f "$CODEX_PROFILE_DEST" ] && cmp -s "$CODEX_PROFILE_TEMPLATE" "$CODEX_PROFILE_DEST"; then
+    ok "Codex Dan profile installed and matches tracked template"
+  elif [ -f "$CODEX_PROFILE_DEST" ]; then
+    warn "Codex Dan profile drift detected" "compare $CODEX_PROFILE_TEMPLATE with $CODEX_PROFILE_DEST; adaptation needs explicit confirmation before overwrite"
+  else
+    warn "Codex Dan profile not provisioned" "adaptation needs explicit confirmation before copying $CODEX_PROFILE_TEMPLATE to $CODEX_PROFILE_DEST"
+  fi
+else
+  warn "Codex Dan profile template not found in current directory" "run this check from the package or an adapted project root"
+fi
+
+# 8. Canonical watcher script location used by dispatch recipes
 if [ -f "$HOME/.claude/scripts/herdr-watch-terminal.sh" ]; then
   ok "~/.claude/scripts/herdr-watch-terminal.sh present"
 else
-  warn "~/.claude/scripts/herdr-watch-terminal.sh missing" "install.sh will offer to copy it; or copy harness/scripts/herdr-watch-terminal.sh there yourself"
+  warn "~/.claude/scripts/herdr-watch-terminal.sh missing" "the adaptation agent must sync harness/scripts/herdr-watch-terminal.sh after inspecting local drift"
 fi
 
 if [ "$CHECK_OPTIONAL" -eq 1 ]; then

@@ -43,7 +43,7 @@ They explain what happened; they do not define current behavior.
 | Stakeholder intent / raw input | `docs/stakeholder/` **except `design-guidelines/`** | Immutable input; not implementation truth |
 | Operating technique / workflow | `docs/governance/working-method.md` | |
 | Project rules / docs-sync / framework changes | `docs/governance/rules.md` | |
-| Persona role contracts (Thomas/Dan/Rin) | `.claude/agents/thomas-leader.md` / `dan-implementor.md` / `rin-pr-reviewer.md` | Single owners — governance docs point, never restate |
+| Persona role contracts (Thomas/Dan/Rin) | `.claude/agents/thomas-leader.md` / `.agents/roles/dan-implementor.md` / `.claude/agents/rin-pr-reviewer.md` | Dan is runtime-neutral; Claude/Codex launch files are adapters. Single owners — governance docs point, never restate |
 
 ## 3. Authority order (highest wins)
 

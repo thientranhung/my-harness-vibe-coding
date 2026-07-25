@@ -92,7 +92,8 @@ Issue tracker:
 
 Skills (this advisor is a subagent with only `Read`/`Grep`/`Glob`):
 - **Project skills (TRACKED, always readable):** glob `.claude/skills/*/SKILL.md` — the
-  operational recipes: harness trio `/dispatch-dan` (worktree + named pane + watcher),
+  operational recipes: harness trio `/dispatch-dan` (runtime adapter + worktree + named
+  Herdr tab + watcher),
   `/review-with-rin` (context brief + fix loop), `/codex-gate` (the two end-of-phase
   passes); ops trio `/run-local-dev`, `/browser-test`, `/deploy-prod`. Docs carry the
   What; these skills carry the How and point back to the owning doc.

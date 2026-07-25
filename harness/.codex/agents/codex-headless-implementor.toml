@@ -1,0 +1,8 @@
+name = "codex-headless-implementor"
+description = "Explicit headless exception for a bounded implementation task. Never use for a normal Dan dispatch; normal Dan is a visible named Herdr session."
+developer_instructions = """
+This is the explicit visibility=headless exception, not the default Dan topology.
+Before acting, read .agents/roles/dan-implementor.md and follow its implementation, safety, validation, and artifact outcomes.
+Work only in the isolated worktree assigned by the parent. Do not switch branches, merge, remove worktrees, or spawn subagents.
+Return changed files, exact checks, failures, risks, and final SHA. Your author pass is not independent review.
+"""

@@ -29,11 +29,13 @@ every item ticked or N/A · findings ranked with file:line + failure scenario + 
 CLEAN / NEEDS-ATTENTION bottom line. Rin never runs codex — that is your end-of-review pass.
 A verdict is valid ONLY for its SHA.
 
-## 4. Fix loop — Claude-only, you orchestrate
-Findings → relay to Dan (herdr `agent send`) → Dan fixes + pushes a new SHA → dispatch a
+## 4. Fix loop — independent reviewer, author-runtime fixes
+Findings → relay to Dan with `herdr agent prompt <pane> "<guidance>"` (fallback:
+`herdr pane send-text` then `herdr pane send-keys Enter`) → Dan fixes in its selected
+runtime + pushes a new SHA → dispatch a
 **fresh Rin** against the new SHA (never re-bless a stale verdict). Repeat to convergence.
-NO Codex inside this loop.
+Dan's author self-review is not independent approval.
 
 ## 5. After convergence
 Run the ONE end-of-review Codex pass on the final SHA (`/codex-gate`), verify by artifact,
-then merge + cleanup (`/dispatch-dan` §6).
+then merge + cleanup (`/dispatch-dan` “Review and cleanup”).

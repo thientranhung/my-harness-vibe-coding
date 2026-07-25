@@ -9,10 +9,11 @@ how to WORK ON the package itself.
 
 | Path | Owns |
 |---|---|
-| `harness/` | The PAYLOAD — everything `install.sh` copies into a target project verbatim. `.claude/agents|rules|skills`, `.agents/skills` (bundled Matt Pocock method pack), `docs/governance/`, `scripts/`, `.claude/settings.json` |
-| `templates/` | The four entry docs rendered per-project with `{{PROJECT_NAME}}`: `CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`, `docs/INDEX.md` |
-| `install.sh` | Requirements gate → payload copy (skip-if-exists; `--force` to overwrite) → skill-pack symlinks → template render → version stamp + watcher sync |
-| `check-requirements.sh` | Machine doctor — the 7 REQUIRED items (claude CLI, git worktree, herdr binary + skill, codex CLI + Claude plugin, canonical watcher path) |
+| `harness/` | The PAYLOAD — everything `install.sh` stages verbatim. Runtime-neutral roles + shared skills under `.agents/`, Claude adapters under `.claude/`, Codex agents/profile templates under `.codex/`, governance, scripts, and distilled context |
+| `templates/` | Bootstrap shapes the adaptation agent may use when project-owned `CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`, or `docs/INDEX.md` is missing |
+| `install.sh` | Mechanical staging only: copy one immutable release under `.astraler/releases/<version>/`, set `CANDIDATE`, and print the agent adaptation instruction; never edit project files |
+| `RELEASE-NOTES.md` | Semantic intent for the current immutable release; adaptation reads it before structural diffs |
+| `check-requirements.sh` | Machine doctor — the 8 REQUIRED surfaces (Claude, git worktree, Herdr 0.7.5 API + skill, Codex CLI + Claude plugin, Codex Dan profile status, canonical watcher path) |
 | `VERSION` | Package version; installed targets carry it as `.claude/harness-version` |
 
 ## Invariants when editing this repo
@@ -23,19 +24,20 @@ how to WORK ON the package itself.
    incident narratives are the ONE exception and must be marked
    "(incident from the origin project)". Gate before commit:
    `grep -ri 'etsy\|gelato\|nizzy\|thien-auto\|49222\|alafriday\|8787\|5174' harness/ templates/` → zero hits.
-2. **Installer is idempotent and non-destructive.** Re-running against an installed
-   target must never clobber existing files without `--force`, and must report
-   installed/overwritten/skipped honestly. Any installer change gets a smoke test:
-   install into a scratch git repo, re-run to confirm skips, check symlinks resolve
-   (`find .claude/skills -type l ! -exec test -e {} \; -print` → empty).
-3. **Bump `VERSION` on ANY payload/installer/template change**, in the same commit.
-   `bash -n install.sh check-requirements.sh` before committing.
+2. **Staging is idempotent and project-blind by design.** `install.sh` may write only
+   under target `.astraler/`; it must never edit project files. Same-version staged
+   content is immutable: identical reruns succeed, changed content requires a `VERSION`
+   bump. Semantic install/upgrade belongs to `prompts/ADAPT-HARNESS.md` and the agent.
+3. **Bump `VERSION` on ANY payload/installer/template change** and update
+   `RELEASE-NOTES.md` in the same commit. `bash -n install.sh check-requirements.sh`
+   before committing.
 4. **README stays in sync** — the "What you get" table, Requirements table, and "The
    installer:" step list must match reality in the same commit that changes them.
 5. **Two-way sync with live projects.** The harness also runs (as installed copies) in
    real projects. A fix made in a project's copy of an agent/rule/skill/governance doc
-   must be ported back HERE and `VERSION`-bumped; a fix made here reaches projects via
-   `install.sh --force`. Neither side is allowed to silently drift. The origin project
+   must be ported back HERE and `VERSION`-bumped; a fix made here reaches projects by
+   staging a new release and running the adaptation agent. Neither side is allowed to
+   silently drift. The origin project
    (`etsy-fulfillment-thanh`) predates the package and is the most likely drift source.
 6. **The harness's own discipline applies to its source.** The payload preaches
    branch → PR → review for product repos; for THIS small doc/script package, direct
@@ -51,10 +53,11 @@ how to WORK ON the package itself.
   same commit (docs-sync applies inside the payload too).
 - **`harness/docs/governance/memory/recurring-failure-modes.md`** is an append-mostly
   ledger — never rewrite or shorten existing FW entries.
-- **Scripts** (`harness/scripts/`): `herdr-watch-terminal.sh` also exists at the
-  canonical machine path `~/.claude/scripts/`; keep both in sync in the same change.
-- **Templates**: keep `{{PROJECT_NAME}}` as the only substitution token (install.sh `sed`
-  depends on it).
+- **Scripts** (`harness/scripts/`): `herdr-watch-terminal.sh` may also exist at the
+  canonical machine path `~/.claude/scripts/`; adaptation compares and syncs it rather
+  than package development mutating machine-local state.
+- **Templates**: keep `{{PROJECT_NAME}}` as the only substitution token so the adaptation
+  agent can render missing project-owned bootstrap docs consistently.
 
 ## Testing an installer/payload change
 
@@ -62,9 +65,9 @@ how to WORK ON the package itself.
 bash -n install.sh check-requirements.sh
 ./check-requirements.sh --optional-too
 D=$(mktemp -d)/demo && mkdir -p "$D" && git -C "$D" init -q -b main
-./install.sh "$D" --project-name "Demo App"   # fresh install
-./install.sh "$D"                              # re-run → all skips
-grep -rn "{{PROJECT_NAME}}" "$D" || echo clean # no unrendered tokens
+./install.sh "$D" --project-name "Demo App"   # stage candidate
+./install.sh "$D"                              # identical rerun
+git -C "$D" status --short                     # only .astraler/ is new
 ```
 
 ## Known deployments

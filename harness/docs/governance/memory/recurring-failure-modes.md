@@ -186,3 +186,22 @@ Recovery pattern proven: lost commits stay in the object store — `git reflog` 
 same day: a detached-SHA checkout by the other session made `.claude/agents/*` files
 vanish mid-turn. Bound: `.claude/rules/agent-worktree-isolation.md` (owner delegated the
 promote decision to Thomas 2026-07-17).
+
+### FW-028 — Relative worktree path + unverified pane cwd → worktree born in the wrong place, hour-long misdiagnosis · promoted 2026-07-30
+Live incident (in a deployed project, 2026-07-30): the dispatching session's shell was
+still standing in an app subdirectory (left over from an earlier export step), so a
+RELATIVE `git worktree add ../<name>-worktrees/…` resolved against that stale cwd and
+created the worktree INSIDE the repo — while the path handed to the Herdr pane did not
+exist. Domino: `cd` in the pane failed → `claude` started from `$HOME` → agent definition
+not found → the session concluded "input isn't reaching the pane / Herdr is hung" and
+misdiagnosed for an hour. Two aggravators: briefs were pushed via split
+`send-text`+`send-keys` (drops input; `pane run`/`agent prompt` are the standard), and an
+outdated local herdr CLI lacked a documented subcommand, reinforcing the false "app is
+broken" theory. Root cause was ONE error: no path/cwd verification floor. Lesson:
+**worktree paths are absolute and convention-bound
+(`<repo-parent>/<repo-dir-name>.worktrees/<branch-slug>`), `git worktree list` verifies
+every add, and no agent is launched or briefed in a pane whose `foreground_cwd` was not
+verified against the worktree — a mismatch is STOP, and a "missing" herdr subcommand
+means check `herdr --version` first.** Bound:
+`.claude/rules/agent-worktree-isolation.md` (Location & naming + verification floor),
+`.agents/skills/dispatch-dan/SKILL.md`.

@@ -40,13 +40,30 @@ request explicit owner confirmation.
 
 ## Worktree and named tab
 
+`<worktree-path>` is NOT free-form (`.claude/rules/agent-worktree-isolation.md`, FW-028):
+it is the ABSOLUTE path `<repo-parent>/<repo-dir-name>.worktrees/<branch-slug>`
+(branch name with `/` → `-`), never a relative path (a stale shell cwd once resolved
+`../…` INSIDE the repo), never inside the repo checkout, never system tmp. Check
+`git worktree list` first (reuse/repair strays), and verify it again after `add` before
+anything else uses the path.
+
 ```bash
-git worktree add -b <slice-branch> <worktree-path> <base>
+git worktree list
+git worktree add -b <slice-branch> <worktree-path> <base>   # <worktree-path> ABSOLUTE
+git worktree list   # verify the new entry is exactly <worktree-path>
 herdr workspace list
 herdr workspace create --label "<workspace-label>" --cwd <repo-root> --no-focus
 herdr tab create --workspace <workspace-id> --label dan-implementor \
   --cwd <worktree-path> --no-focus
 ```
+
+**Mandatory cwd gate before launch:** `--cwd` on tab/workspace create is not guaranteed
+to stick, and `claude --agent <name>` resolves the agent definition FROM the cwd
+(launched from `$HOME` it errors "agent not found" — or runs an unintended default).
+Verify the pane's `foreground_cwd` equals `<worktree-path>` via
+`herdr pane get <pane-id>`; a mismatch is STOP (fix the cwd, e.g.
+`herdr pane run <pane-id> "cd <worktree-path>"`, and re-verify) — never launch or send a
+brief into an unverified pane.
 
 Before launch, print:
 
@@ -94,12 +111,18 @@ If it returns `agent_prompt_stalled` or the TUI is blocked by a modal, inspect f
 herdr agent read <pane-id> --source recent-unwrapped --lines 80
 ```
 
-After resolving any auth/permission modal, use the low-level submission fallback:
+After resolving any auth/permission modal, use the low-level submission fallback
+(last resort — split `send-text` + `send-keys` can drop input; prefer `agent prompt`,
+and for shell commands always `pane run`):
 
 ```bash
 herdr pane send-text <pane-id> "<brief>"
 herdr pane send-keys <pane-id> Enter
 ```
+
+If a documented `herdr` subcommand appears to be missing, check `herdr --version`
+against the required 0.7.5 before diagnosing the app: an outdated local CLI has
+already burned an hour of misdirected debugging in a deployed project.
 
 Wait for any settled state with OR semantics:
 

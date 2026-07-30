@@ -1,6 +1,6 @@
 # Agent / worktree isolation (dispatch invariant)
 
-Always-on invariant (FW-016 + FW-027,
+Always-on invariant (FW-016 + FW-027 + FW-028,
 `docs/governance/memory/recurring-failure-modes.md`). Real incidents: parallel agents
 sharing one checkout carried edits across branches; a build agent `cd`-ed to the MAIN
 checkout and ran `git reset --hard`, nearly dropping uncommitted work.
@@ -44,3 +44,32 @@ branch, not a file writer):
   `git branch -D` ONLY on an explicit owner-approved abandon. A **running** Dan/Rin must NOT remove its
   own active worktree or run `branch -D` (that is the destructive-git ban above). Periodic hygiene:
   `git worktree prune`.
+
+## Location & naming — worktrees never land "wherever"
+
+- **Canonical worktree root: ONE sibling directory next to the repo checkout** —
+  `<repo-parent>/<repo-dir-name>.worktrees/`. Every manually created worktree (Dan's, a
+  second root session's) lives at `<repo-dir-name>.worktrees/<branch-slug>`, where
+  `<branch-slug>` is the branch name with `/` replaced by `-`
+  (e.g. branch `feat/checkout-flow` → `<repo-dir-name>.worktrees/feat-checkout-flow`).
+- NEVER inside the repo checkout (pollutes `git status`/grep/build tooling and nests a
+  checkout inside itself), never under system tmp (evaporates with uncommitted work),
+  never a path invented per-dispatch. Runtime-managed worktrees (Agent-tool
+  `isolation: "worktree"`) are the one exception — the runtime places and cleans them.
+- Before any `git worktree add`, run `git worktree list`: reuse or repair an existing
+  entry instead of adding a duplicate, and treat any listed path outside the canonical
+  root as drift to clean up.
+
+## Path + cwd verification floor (FW-028, incident 2026-07-30 in a deployed project — both MANDATORY)
+
+1. `<worktree-path>` is ALWAYS an ABSOLUTE path, and the `git worktree add` result is
+   verified via `git worktree list` before anything else uses the path. (Incident: a
+   relative `../…` path resolved against a stale shell cwd — left behind by an earlier
+   step — and silently created the worktree INSIDE the repo under an app subdirectory;
+   every downstream step then failed confusingly.)
+2. Before launching ANY agent in a pane, VERIFY the pane's `foreground_cwd` equals the
+   worktree (`herdr pane get <pane>`), and treat a mismatch as STOP — `--cwd` on
+   tab/workspace create is not guaranteed to stick, and `claude --agent <name>` resolves
+   the agent definition FROM the cwd: launched from `$HOME` it errors "agent not found"
+   (or worse, runs an unintended default in the user's home). Never send a brief into a
+   pane whose cwd was not verified.

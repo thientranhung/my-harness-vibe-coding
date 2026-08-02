@@ -35,6 +35,25 @@ row — and the dispatch REPORTS the degradation (which roles re-routed, why) to
 Never fall back silently, and never write the degradation back to the file; it is
 per-session (single-provider mode).
 
+**Row resolution is by TABLE and by dispatch path (FW-030).** Each role has exactly one
+real dispatch path per root, and a row is executable only through it:
+
+```text
+dan-senior / james-dev → the pane launchers below (claude | codex | opencode)
+rin-reviewer           → Claude root: Agent tool subagent (`model` accepts Claude models
+                         only) · Codex root: .codex/agents/rin-reviewer.toml ·
+                         opencode root: .opencode/agents/rin-reviewer.md — Rin's Runtime
+                         matches the ROOT runtime; its cross-vendor coverage is the gate
+                         arm, never this cell
+thomas                 → launched by the owner (row records the intended root model)
+```
+
+A row — Active or Fallback — naming a runtime with no dispatch path for its role, or a
+fallback duplicating the active runtime, is not a choice: that role has NO fallback.
+STOP and ask the owner; never invent a model ID or silently substitute. Moving a role to
+another runtime is a role-contract change (new dispatch path + adapter/profile), not a
+row tune.
+
 `visibility=headless` is legal only when explicitly requested and James's resolved
 runtime is codex; route to `codex-dispatch-headless`. Claude headless implementation is
 unsupported. There is no implicit headless fallback.

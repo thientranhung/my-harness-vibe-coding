@@ -26,7 +26,10 @@ The dispatch prompt MUST carry (a context-starved Rin judges "clean", never "rig
 ## 2. Dispatch
 Agent tool: `subagent_type: "rin-reviewer"` + `isolation: "worktree"` + `model` from the
 `rin-reviewer` row of `.agents/orchestrator.md` — never hardcode it here
-(run_in_background fine; the notification is your bell).
+(run_in_background fine; the notification is your bell). If that row's Runtime does not
+match this root's dispatch path (on a Claude root the Agent tool takes Claude models
+only), STOP and report the misconfigured row to the owner (FW-030) — never silently
+substitute a model.
 
 ## 3. Read the report (Rin's contract)
 Expect: mode + reviewed head SHA + base (or plan path) · verdict over the explicit

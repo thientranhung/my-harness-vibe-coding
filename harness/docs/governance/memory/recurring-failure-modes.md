@@ -226,3 +226,23 @@ Only then does Git cleanup run. Any survivor records owner, reason, and next act
 `.agents/skills/dispatch-dan/SKILL.md`, `.agents/roles/dan-implementor.md`,
 `.astraler/AGENTS.harness.md`, `.claude/rules/agent-worktree-isolation.md`,
 `.claude/agents/thomas-leader.md`, working-method §3/§5/§7, rules §3.
+
+### FW-030 — Orchestrator row named a runtime with no dispatch path for the role; Rin went undispatchable · promoted 2026-08-02
+(incident from the origin project) Rin's Active row was tuned from `claude/opus` to a
+codex model. On a Claude root Rin's ONLY dispatch path is the Agent tool
+(`subagent_type: "rin-reviewer"` + `isolation: "worktree"`), whose `model` parameter
+accepts Claude models only — and no `.codex/profiles/rin-reviewer.config.toml` exists.
+The row was syntactically valid and semantically dead: the sole independent gate could
+not be dispatched at all. The project's end-of-phase Codex gate caught it (its fourth
+catch) and the row was reverted. Lesson: **(a) a role's row is executable only through
+that role's real dispatch path on the current root — Rin's Runtime must match the root
+runtime (Claude root → claude row via the Agent tool; Codex root →
+`.codex/agents/rin-reviewer.toml`; opencode root → `.opencode/agents/rin-reviewer.md`);
+Rin's cross-VENDOR coverage comes from its gate arm, never from the Runtime cell; moving
+a role to another runtime is a role-contract change (new dispatch path +
+adapter/profile), not a row tune. (b) Resolution is by TABLE, not improvisation:
+dispatch always uses the Active row; the Fallback row is consulted only on degradation
+or an explicit `runtime=` override; a fallback naming a runtime with no dispatch path
+(or duplicating the active runtime) means that role has NO fallback — STOP and ask the
+owner, never invent a model ID.** Bound: `.agents/orchestrator.md` (header),
+`.agents/skills/dispatch-slice/SKILL.md`, `.claude/skills/review-with-rin/SKILL.md`.

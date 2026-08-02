@@ -49,7 +49,11 @@ Classify candidate material before editing:
   Claude wrappers and Codex profile templates adapt those contracts to their runtimes; do
   not fork their behavior or route the visible slice through a hidden subagent. Preserve
   an existing project's tuned orchestrator.md values on upgrade — merge new rows/columns,
-  never reset owner tuning.
+  never reset owner tuning. **Structure follows the template:** on upgrade, rewrite the
+  project's orchestrator.md to the candidate's slim shape carrying the tuned row values
+  over; a local note whose law now has an upstream owner (ledger/skill/template header)
+  is superseded — remove it and record that in the receipt; a local note with NO upstream
+  owner becomes a PORT-BACK candidate (kept or ported, never silently dropped).
 - **0.9.0 rename map (upgrades from ≤0.8.1):** role `dan-implementor` split into
   `dan-senior` (lead, formerly the whole build role) + new `james-dev` (executor);
   agent `rin-pr-reviewer` → `rin-reviewer`; skill `dispatch-dan` → `dispatch-slice`; tab convention `dan:<slice-key>` →
@@ -152,6 +156,17 @@ Run checks proportional to what changed:
   when missing), that a mixed-runtime slice (per-role runtimes differing) dispatches
   correctly, and that single-provider mode resolves every role from the fallback table
   with the degradation reported, never silent;
+- confirm every row is executable through its role's real dispatch path on this root
+  (FW-030): Rin's Runtime matches the root runtime, and a rin row mismatching it is
+  refused at dispatch with an FW-030 report, never silently substituted;
+- confirm the upgrade receipt contains the `## PORT-BACK candidates` section (possibly
+  empty);
+- **conformance gate (upgrade is not APPLIED without it):** diff every harness-owned
+  file in the project against its candidate template in `.astraler/releases/<version>/`;
+  every difference must be explained in the receipt (carried local addition, recorded
+  PORT-BACK candidate, or owner-approved deviation). An unexplained difference fails the
+  upgrade — report it instead of declaring APPLIED. (`orchestrator.md` row VALUES are
+  owner-owned and exempt; its structure is not);
 - verify the installed project against the runtime parity map (package README /
   `AGENTS.harness.md`): every role reaches its outcome on every configured runtime
   through the mapped surfaces — including the opencode column — and report any asymmetry
@@ -197,6 +212,11 @@ Only after validation succeeds:
    - release-note requirements applied, superseded, or judged not applicable;
    - files added, replaced, semantically merged, preserved, and removed;
    - project-specific decisions and why;
+   - a **`## PORT-BACK candidates`** section — REQUIRED on every upgrade, possibly
+     empty: for each live project file found semantically AHEAD of the candidate
+     template (a local law, constraint, or fix upstream lacks), name the file, the
+     improvement, and why upstream lacks it. The final report must tell the owner to
+     carry these to the package repo (two-way sync: neither side may silently drift);
    - validation commands and outcomes;
    - unresolved conflicts or follow-up work.
 4. Update `.claude/harness-version` as a compatibility stamp when `.claude/` is part of

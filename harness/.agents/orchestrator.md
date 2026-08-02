@@ -25,10 +25,10 @@ team:
 
 | Role | Runtime | Model | Effort |
 | :--- | :--- | :--- | :--- |
-| thomas | gpt | gpt-5.6-sol | high |
-| dan-senior | gpt | gpt-5.6-sol | medium |
+| thomas | codex | gpt-5.6-sol | high |
+| dan-senior | codex | gpt-5.6-sol | medium |
 | james-dev | claude | claude-sonnet-4-6 | max |
-| rin-reviewer | gpt | gpt-5.6-sol | xhigh |
+| rin-reviewer | codex | gpt-5.6-sol | xhigh |
 
 **Single-provider mode:** when a role's assigned runtime is unavailable (CLI missing,
 auth failed, quota exhausted), Thomas resolves that role from its fallback row and
@@ -63,7 +63,7 @@ Notes:
 - **thomas row:** on a Claude root the owner launches the session themselves and the row
   records the intended root model; on a Codex root launch
   `codex --profile thomas-leader` (tracked template
-  `.codex/profiles/thomas-leader.config.toml`, mirroring the thomas gpt row).
+  `.codex/profiles/thomas-leader.config.toml`, mirroring the thomas codex fallback row).
 - **rin-reviewer row is applied by Thomas at dispatch** (the subagent `model` parameter; effort
   where the runtime supports it) — Rin does not read this file.
 - **A Codex role requires its machine profile to match** these values

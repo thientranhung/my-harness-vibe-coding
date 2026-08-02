@@ -123,8 +123,8 @@ whether to remove it.
    ```
 
 4. Provision `thomas-leader.config.toml` the same way (it mirrors the thomas fallback
-   gpt row) so a Codex root can carry the leader contract explicitly.
-5. The profiles mirror `model` and `model_reasoning_effort` from the matching codex/gpt
+   codex fallback row) so a Codex root can carry the leader contract explicitly.
+5. The profiles mirror `model` and `model_reasoning_effort` from the matching codex
    row in `.agents/orchestrator.md` (the single owner of role → runtime/model/effort — a
    profile that drifts from its row is drift to report). A declined or missing
    confirmation leaves the Codex side unprovisioned and must be recorded as `PENDING`
@@ -139,7 +139,7 @@ Run checks proportional to what changed:
 - parse shell scripts and Codex TOML;
 - compare all three Codex role profile templates (thomas-leader, dan-senior, james-dev)
   with their machine-local destinations, verify they match their
-  `.agents/orchestrator.md` codex/gpt rows, and record provisioned, drifted, missing, or
+  `.agents/orchestrator.md` codex rows, and record provisioned, drifted, missing, or
   declined status;
 - confirm `.agents/orchestrator.md` exists with resolvable active AND fallback rows for
   thomas, dan-senior, james-dev, and rin-reviewer (Thomas asks the owner and scaffolds it

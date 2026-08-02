@@ -1,5 +1,5 @@
 # Install to $CODEX_HOME/thomas-leader.config.toml only with explicit owner confirmation.
-# Model/effort mirror the thomas fallback (gpt) row in .agents/orchestrator.md (single owner of role slots).
+# Model/effort mirror the thomas codex fallback row in .agents/orchestrator.md (single owner of role slots).
 model = "gpt-5.6-sol"
 model_reasoning_effort = "high"
 developer_instructions = """

@@ -12,9 +12,10 @@ lang: en
 The operating playbook: communication, build discipline, the product workflow, the review
 gates, delegation, long-running work. Technique only — project rules live in
 [`rules.md`](rules.md); doc authority in [`truth-model.md`](truth-model.md). **Role
-contracts (who does what) live in the agent files — neutral Dan in
-`.agents/roles/dan-implementor.md`, Thomas and Rin in `.claude/agents/` — this doc points
-at them and does not restate them.**
+contracts (who does what) live in the agent files — neutral Dan and James in
+`.agents/roles/dan-senior.md` / `.agents/roles/james-dev.md`, Thomas and Rin in
+`.claude/agents/` — this doc points at them and does not restate them. Role →
+runtime/model/effort lives in the owner-editable `.agents/orchestrator.md`.**
 
 ## 1. Communication — concise, substance verbatim
 
@@ -56,14 +57,14 @@ Bare-name skills (the shared `.agents/skills/` set) drive product work from the 
 | **Align** | `grilling` (agent-operated, §3a) | fuzzy intent / high risk — interrogate till every branch resolves |
 | **Investigate** | `research` | facts missing before Align/Specify |
 | **Specify** | `to-spec` → `to-tickets` (agent-operated, §3a; `request-refactor-plan` for refactors) | feature-scale work → spec → tracer-bullet tickets under `.scratch/<slug>/issues/` |
-| **Plan gate** | ONE Codex adversarial pass at plan END (§4), run by Thomas | **EVERY plan/spec/design before build — no plan goes to build ungated; resolve findings once, no re-gate loop** |
+| **Plan gate** | ONE Rin `mode=adversarial` gate at plan END (§4), dispatched by Thomas | **EVERY plan/spec/design before build — no plan goes to build ungated; resolve findings once, no re-gate loop** |
 | **Triage** | `triage` | label state machine (`docs/agents/triage-labels.md`) |
 | **Prototype (customer UI)** | party-mode · `design-an-interface` · `prototype` | customer-facing surfaces, between to-tickets and Build; review with stakeholder before Build |
-| **Build** | **Dan** — contract in `.agents/roles/dan-implementor.md` | Thomas dispatches one fresh visible `dan:<slice-key>` Herdr session/tab + isolated worktree/branch per slice through the current runtime adapter; Dan owns the full loop: tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → runtime-native simplify → docs-sync → Standards/Spec author self-review → push artifact |
+| **Build** | **Dan + James** — contracts in `.agents/roles/dan-senior.md` / `james-dev.md` | Thomas dispatches one fresh visible slice tab `slice:<slice-key>` (Dan lead pane + James executor pane) + isolated worktree/branch per slice, each role on the runtime/model/effort its `.agents/orchestrator.md` row names (mixing legal); Dan orchestrates: micro-briefs to James (the only writer) → tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → Dan's simplify + code-review findings applied by James → docs-sync → push on Dan's approval |
 | | `diagnosing-bugs` · `qa` | reproduce→minimize→fix / conversational bug report → issues |
 | **Design** | `domain-modeling` · `ubiquitous-language` · `codebase-design` | language + domain model (`docs/agents/domain.md`) |
-| **Simplify** | `/simplify` on the slice diff | after Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
-| **Review** | **Rin** (contract in `.claude/agents/rin-pr-reviewer.md`) + Thomas | Rin reviews independently from the author on the explicit `<base>...<branch>` diff + PR checklist; Dan fixes findings without approving its own work; when it converges, Thomas runs **ONE cross-runtime/cross-vendor final review on the final SHA** (end-of-review, §4), verifies by artifact, owns merge |
+| **Simplify** | Dan's simplify lens on the slice diff (findings; James applies) | inside Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
+| **Review** | **Rin** (contract in `.claude/agents/rin-reviewer.md`) + Thomas | Rin gates independently from the slice team on the explicit `<base>...<branch>` diff + PR checklist (`mode=code-review`), running its cross-vendor arm on the final SHA (end-of-review, §4) and recording which vendor ran; Dan directs James to fix findings without approving their own work; Thomas verifies by artifact, owns merge |
 | **Browser-verify (UI slices)** | `agent-browser` on the dev server | **MANDATORY before declaring a UI slice done.** Green tests don't prove rendering — open the actual page in the `<profile>` session, exercise the changed surface, screenshot/measure (`getBoundingClientRect`) before merge |
 
 Skills own the generic process; `rules.md` owns only project-specific rules.
@@ -93,29 +94,36 @@ this decision supersedes it as default posture; do not edit the vendored files.
 
 The review gates (§4) stay unweakened regardless of who ran the upstream workflow.
 
-## 4. Review gates — Codex (cross-vendor) + fresh-context Claude review
+## 4. Review gates — Rin-owned milestones, cross-vendor by preference
 
-Reviewer ≠ author because review runs **outside the authoring context**: Codex is a
-different vendor; the Claude lens is a fresh context that never sees the author's
-self-report. **Codex frequency rule (owner 2026-07-16): ONE independent Codex pass at the
-END of a phase, never inside an iteration loop** — continuous cross-vendor Codex gates
-stalled delivery; Dan's selected author runtime plus Rin's fresh Claude context carry the
-in-loop work. Per slice pipeline Codex runs at most 2×:
+Reviewer ≠ author because the gate runs **outside the authoring context**: Rin is a fresh
+isolated context that never sees the slice team's self-report, and its cross-vendor arm
+prefers the other vendor's runtime. **Formative vs summative:** Dan's in-loop senior
+review of James's increments is author-side quality control and never counts as a gate;
+Rin fires at milestones only. **Frequency rule (owner 2026-07-16): the cross-vendor arm
+runs ONE pass at the END of a phase, never inside an iteration loop** — continuous
+cross-vendor gates stalled delivery; Dan's formative loop carries the in-loop work. Per
+slice pipeline the cross-vendor arm runs at most 2×:
 
-1. **Plan gate (end of plan, every plan).** Hand the finalized plan/spec/design to Codex
-   for ONE **adversarial** pass — attack it: wrong assumptions, missing cases, simpler
-   design, hidden coupling. Deterministic scoping: **commit the plan file first**
-   (`.scratch` state commits are gate-exempt, §7), run with `--base <ref>`; focus text is
-   advisory, NOT a scope filter. Record the outcome **in the plan file** under
-   `## Plan gate` (date, verdict, each finding fix/wontfix-with-reason) — resolve once,
-   then build. No plan re-gate loop.
-2. **PR gate (end of review, every slice).** Dan performs a runtime-native Standards/Spec
-   author self-review, then Rin performs an independent fresh-context review (fix loop
-   Rin↔Dan; author never approves its own work). When that converges, **ONE
-   `/codex:review --base <ref>`** on the
-   final SHA before merge. Fix findings → merge; re-gate only for a structural fix
-   (Thomas's judgment, not a loop). Doc-only governance diffs: ONE Codex pass + human
-   accept, `/code-review` not required (rules §5/§7).
+1. **Plan gate (end of plan, every plan) — Rin `mode=adversarial`.** Hand the finalized
+   plan/spec/design to Rin for ONE **adversarial** gate — attack it: wrong assumptions,
+   missing cases, simpler design, hidden coupling. Deterministic scoping: **commit the
+   plan file first** (`.scratch` state commits are gate-exempt, §7), run the cross-vendor
+   arm with `--base <ref>`; focus text is advisory, NOT a scope filter. Record the outcome
+   **in the plan file** under `## Plan gate` (date, verdict, vendor that ran, each finding
+   fix/wontfix-with-reason) — resolve once, then build. No plan re-gate loop.
+2. **PR gate (end of review, every slice) — Rin `mode=code-review`.** Dan converges the
+   slice formatively (findings loop with James), then Rin gates the explicit
+   `<base>...<branch>` diff + PR checklist and runs its ONE cross-vendor pass on the
+   final SHA before merge (fix loop Rin → Dan → James; authors never approve their own
+   work). Fix findings → merge; re-gate only for a structural fix (Thomas's judgment, not
+   a loop). Doc-only governance diffs: ONE cross-vendor pass + human accept, no full Rin
+   gate (rules §5/§7).
+
+**Vendor resolution (Rin's arm):** on a Claude Code root, PREFER the codex-in-Claude
+plugin runtime so the gate crosses vendors; on a Codex root, native Codex review is the
+arm and Claude is the other vendor. Preferred vendor unavailable/out of quota → fail over
+to the other vendor's lens and RECORD which vendor actually ran in the gate report.
 
 | Command / tool | Does | Call when |
 | :--- | :--- | :--- |
@@ -129,28 +137,38 @@ in-loop work. Per slice pipeline Codex runs at most 2×:
 **Invocation mechanics (runtime path, argv/quoting gotchas, intent-loaded focus text,
 outcome recording) → the `/codex-gate` project skill** — the single owner of the HOW;
 don't gate from memory. **Review ≠ rescue** — never gate via `/codex:rescue`. Name note:
-`/code-review` = the built-in PR-diff reviewer; the matt-pocock `code-review` skill is
-deliberately not symlinked (its two-axes philosophy lives on as Dan's author self-check).
+`/code-review` = the built-in PR-diff reviewer whose method Rin applies directly; the
+matt-pocock `code-review` skill is deliberately not symlinked (its two-axes philosophy
+lives on in Dan's formative senior review).
 
 ## 5. Delegation — personas + model ladder
 
 **Role contracts live in the agent files** (single owners — do not restate elsewhere):
 
 - **Thomas** (`.claude/agents/thomas-leader.md`) — root leader/PM: align → plan → plan gate
-  → dispatch → watch/steer via herdr → verify by artifact → merge + Herdr/Git cleanup.
-- **Dan** (`.agents/roles/dan-implementor.md`) — runtime-neutral dev-team role: builds the
-  slice in one fresh visible **`dan:<slice-key>` Herdr tab/session** in its own
-  worktree/branch; the Claude and Codex launchers are adapters of this one contract. Dan
-  owns the build loop and author self-review, never the independent approval.
-- **Rin** (`.claude/agents/rin-pr-reviewer.md`) — independent PR review: Agent-tool
-  subagent, `subagent_type: "rin-pr-reviewer"` + always `isolation: "worktree"`.
+  (via Rin) → dispatch → watch/steer via herdr → verify by artifact → merge + Herdr/Git
+  cleanup.
+- **Dan** (`.agents/roles/dan-senior.md`) — runtime-neutral senior slice lead: leads one
+  slice from the pane `dan:<slice-key>` of the visible slice tab **`slice:<slice-key>`**,
+  orchestrating James over one worktree/branch; read-only, delivers simplify/code-review
+  lenses as findings; his approval is formative team confidence, never independent.
+- **James** (`.agents/roles/james-dev.md`) — runtime-neutral executor: the only writer in
+  the slice worktree, pane `james:<slice-key>`; builds micro-briefs, applies Dan's
+  findings, pushes on Dan's approval. Claude and Codex launchers are adapters of these
+  contracts; role → runtime/model/effort in `.agents/orchestrator.md`.
+- **Rin** (`.claude/agents/rin-reviewer.md`) — the sole independent milestone gate:
+  Agent-tool subagent, `subagent_type: "rin-reviewer"` + always
+  `isolation: "worktree"`; `mode=adversarial` for plans, `mode=code-review` for slices/PRs
+  and epic closes.
 
 **Dispatch mechanics live in the project skills** (single owners of the HOW):
-`/dispatch-dan` (one slice/session/worktree/branch; workspace = project/epic, tab =
-`dan:<slice-key>`; watcher + explicit Herdr/Git cleanup), `/review-with-rin` (context brief +
-fix loop), `/codex-gate` (§4). Ops recipes: `/run-local-dev` · `/browser-test` ·
-`/deploy-prod` (never-wipe-prod-DB floor; runbook truth stays in `docs/local-dev.md` /
-`docs/deploy.md`).
+`/dispatch-slice` (one slice/tab/worktree/branch; workspace = project/epic, tab =
+`slice:<slice-key>` with Dan + James panes; per-role runtime/model/effort from
+`.agents/orchestrator.md`; watcher +
+explicit Herdr/Git cleanup), `/review-with-rin` (both gate modes: context brief +
+fix loop), `/codex-gate` (§4 — cross-vendor arm mechanics). Ops recipes: `/run-local-dev`
+· `/browser-test` · `/deploy-prod` (never-wipe-prod-DB floor; runbook truth stays in
+`docs/local-dev.md` / `docs/deploy.md`).
 
 **Worktree isolation is UNCONDITIONAL** for every spawned agent that can run
 state-changing git (`.claude/rules/agent-worktree-isolation.md`, FW-016) — never the
@@ -178,16 +196,19 @@ cross-checking the codemap's claims in passing; (3) write the plan from both, ci
 A plan from the codemap alone inherits doc drift (truth-model §1: code is behavior truth);
 a broad from-scratch survey re-buys what the module docs already paid for.
 
-**Model per dispatch — set explicitly, don't inherit Opus:**
+**Model per dispatch — set explicitly, don't inherit Opus. Orchestrated roles come from
+the owner-editable `.agents/orchestrator.md` (the single owner of role →
+runtime/model/effort — Thomas reads it at session start, asks + scaffolds when missing;
+per-role runtime mixing is legal; swap providers there, not in role contracts):**
 
 | Work | Model |
 | :--- | :--- |
-| Dan — dev-team build | Claude adapter: **Sonnet**; Codex adapter: inherit configured default |
-| Rin — PR review | **Sonnet** |
+| Dan — senior slice lead | `orchestrator.md` dan-senior row (runtime/model/effort) |
+| James — executor build | `orchestrator.md` james-dev row (runtime/model/effort) |
+| Rin — milestone gates | `orchestrator.md` rin row, applied by Thomas at dispatch (+ its cross-vendor arm on the other vendor's runtime, §4) |
 | General delegated tasks (search+synthesis, doc edits) | **Sonnet** |
 | Light read/locate/mechanical | **Haiku** |
 | Brainstorming, planning, hard debugging | **Opus** (reserve) |
-| Review / second-pass defect lens | **Codex** (§4, its own runtime) |
 
 **Deploy** runs from the local checkout via the project's deploy tooling (`/deploy-prod`
 skill → [`docs/deploy.md`](../deploy.md)), on owner instruction, from merged `main` only.
@@ -214,21 +235,23 @@ conditions): **`rules.md` §7**. Ledger:
 2. **Slices are the checkpoints.** A long task is a chain of small branch→PR→merge
    slices; merged PRs are the durable progress. Stopping mid-slice → commit WIP to the
    slice branch + record the exact resume point in `STATUS.md` → Now.
-3. **Context is slice-scoped.** One Dan session handles one slice. Before manual
-   `/compact`, record branch/SHA, acceptance progress, exact checks, blockers, and next
-   action in the configured issue/`STATUS.md`/handoff artifact; after manual or automatic
-   compaction, re-ground from that artifact + `git log` + the current diff. `/clear`
-   starts a fresh chat and is never continuation, worktree rebinding, or cross-slice reuse;
-   Thomas dispatches a fresh Dan session/tab/worktree for the next slice.
+3. **Context is slice-scoped.** One slice team (Dan session + James session) handles one
+   slice. Before manual `/compact` in either session, record branch/SHA, acceptance
+   progress, exact checks, blockers, and next action in the configured
+   issue/`STATUS.md`/handoff artifact; after manual or automatic compaction, re-ground
+   from that artifact + `git log` + the current diff. `/clear` starts a fresh chat and is
+   never continuation, worktree rebinding, or cross-slice reuse; Thomas dispatches a fresh
+   slice tab/worktree for the next slice.
 4. **Terminal cleanup is a checkpoint too.** After artifact verification and verified
    merge or explicit owner-approved abandonment, Thomas inspects the exact returned
-   workspace/tab IDs. Herdr cannot close the last tab: close the Dan tab when another tab
-   remains; when Dan is last, close the exact root-managed workspace only if no owner
-   resource remains; otherwise STOP for an owner decision. Workspace ownership is a durable
-   project/epic record inherited by every parallel slice, not a property of whichever slice
-   finishes last. Verify the Dan pane is gone, then retire the worktree and branch.
-   Sequential slices may share a project/epic workspace, never a Dan session. Any retained
-   Herdr or Git resource records its owner, reason, and next action.
+   workspace/tab IDs. Herdr cannot close the last tab: close the slice tab (retiring both
+   the Dan and James panes) when another tab remains; when the slice tab is last, close
+   the exact root-managed workspace only if no owner resource remains; otherwise STOP for
+   an owner decision. Workspace ownership is a durable project/epic record inherited by
+   every parallel slice, not a property of whichever slice finishes last. Verify both
+   panes are gone, then retire the worktree and branch. Sequential slices may share a
+   project/epic workspace, never a slice session. Any retained Herdr or Git resource
+   records its owner, reason, and next action.
 
 Epic whose SHAPE is unknown → `wayfinder` (agent-operated, §3a): map the unknown as
 investigation tickets, resolve until clear, then the normal to-spec → to-tickets → build

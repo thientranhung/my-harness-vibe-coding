@@ -15,10 +15,13 @@ stranded on another session's plan branch; a detached-SHA checkout made agent fi
 mid-session. Recovery: lost commits stay in the object store — `git reflog` +
 `git branch --contains <sha>`, re-apply on current main.
 
-Under FW-026 (2026-07-16, supersedes FW-023's dispatch mechanism) the product build runs in **Dan
-(dev-team role)** — a herdr pane running `claude --agent dan-implementor` **in its own `git worktree`** — and PR
-review runs in **Rin (PR-review role)**, an Agent-tool subagent **always with `isolation: "worktree"`**.
-Both are worktree-isolated; this is UNCONDITIONAL, not concurrency-gated: the FW-016 incident was a
+Under FW-026 (2026-07-16, supersedes FW-023's dispatch mechanism) the product build runs in the
+**slice team** — **Dan (senior slice lead)** in the herdr pane `dan:<slice-key>` (launched
+`claude --agent dan-senior`) directing **James (executor)** in the sibling pane `james:<slice-key>`
+(launched `claude --agent james-dev`), both **in the slice's own `git worktree`** with **James as the
+only writer** (Dan stays read-only) — and independent review runs in **Rin (review-gate role)**, an
+Agent-tool subagent **always with `isolation: "worktree"`**.
+All are worktree-isolated; this is UNCONDITIONAL, not concurrency-gated: the FW-016 incident was a
 SINGLE agent in the main checkout running `git reset --hard`, so an isolated worktree protects the
 shared checkout even for one agent.
 It binds **any spawned agent that can run state-changing git** (write files OR run
@@ -38,32 +41,36 @@ branch, not a file writer):
 - Worktree base hazard: a worktree branched from session-start HEAD is NOT `main` — rebase +
   re-test each slice before its gate (see `worktree-agents-stale-base`).
 - **Lifecycle / cleanup (FW-026 + FW-029) — sessions and worktrees are temporary; clean
-  them up or they pile up.** One active slice owns one fresh Dan session, one
-  `dan:<slice-key>` tab/pane, one worktree, and one branch. Parallel slices never share any
-  of them; sequential slices may share a project/epic workspace but never a Dan session.
-  Create Dan's worktree at dispatch (`git worktree add -b <branch> <path> <base>`); Rin's is
-  auto-created by `isolation: "worktree"`. **CLEANUP IS THOMAS-ONLY**, done only after the
-  final transcript/artifact is captured and merge (or explicit owner-approved abandonment)
-  is verified. Herdr 0.7.5 cannot close the last tab: close the exact returned Dan tab ID
-  when another tab remains; when Dan is last, close the exact root-managed workspace only
-  if no owner resource remains; otherwise STOP for an owner decision. Root-managed
-  workspace ownership is durable and inherited by every parallel slice that reuses it;
-  never infer it from the slice that finishes last. Verify the Dan pane
-  is gone, then `git worktree remove <path>` + `git branch -d <branch>` (merged) — use
-  `git branch -D` only on an explicit owner-approved abandon. A **running** Dan/Rin must not
-  remove its own active worktree or run `branch -D`. Periodic hygiene: `git worktree prune`.
+  them up or they pile up.** One active slice owns one fresh slice tab `slice:<slice-key>`
+  holding exactly the Dan pane `dan:<slice-key>` and the James pane `james:<slice-key>`,
+  one worktree, and one branch. Parallel slices never share any of them; sequential slices
+  may share a project/epic workspace but never a slice session. Create the slice worktree
+  at dispatch (`git worktree add -b <branch> <path> <base>`); Rin's is auto-created by
+  `isolation: "worktree"`. **CLEANUP IS THOMAS-ONLY**, done only after the final
+  transcript/artifact is captured and merge (or explicit owner-approved abandonment) is
+  verified. Herdr 0.7.5 cannot close the last tab: close the exact returned slice tab ID
+  (retiring BOTH panes) when another tab remains; when the slice tab is last, close the
+  exact root-managed workspace only if no owner resource remains; otherwise STOP for an
+  owner decision. Root-managed workspace ownership is durable and inherited by every
+  parallel slice that reuses it; never infer it from the slice that finishes last. Verify
+  both the Dan and James panes are gone, then `git worktree remove <path>` +
+  `git branch -d <branch>` (merged) — use
+  `git branch -D` only on an explicit owner-approved abandon. A **running** Dan/James/Rin
+  must not remove its own active worktree or run `branch -D`. Periodic hygiene:
+  `git worktree prune`.
   A retained tab/worktree needs an exact recorded owner, reason, and next action.
 
 - **Context boundary (FW-029).** `/compact` is allowed only inside the same slice after a
   durable checkpoint (branch/SHA, acceptance progress, checks, blockers, next action) and
-  requires re-grounding after manual or automatic compaction. `/clear` starts a fresh chat;
+  requires re-grounding after manual or automatic compaction — this binds the Dan and
+  James sessions alike. `/clear` starts a fresh chat;
   it is neither continuation nor cleanup and never authorizes reuse across slice/worktree
-  boundaries. A new slice gets a fresh Dan session/tab/worktree.
+  boundaries. A new slice gets a fresh slice tab (both sessions) and worktree.
 
 ## Location & naming — worktrees never land "wherever"
 
 - **Canonical worktree root: ONE sibling directory next to the repo checkout** —
-  `<repo-parent>/<repo-dir-name>.worktrees/`. Every manually created worktree (Dan's, a
+  `<repo-parent>/<repo-dir-name>.worktrees/`. Every manually created worktree (a slice's, a
   second root session's) lives at `<repo-dir-name>.worktrees/<branch-slug>`, where
   `<branch-slug>` is the branch name with `/` replaced by `-`
   (e.g. branch `feat/checkout-flow` → `<repo-dir-name>.worktrees/feat-checkout-flow`).

@@ -1,19 +1,23 @@
 ---
 name: codex-gate
-description: Thomas-only recipe for the two end-of-phase Codex passes — the adversarial plan gate at plan END and the cross-vendor review at review END. Covers the exact runtime invocation, argv/quoting gotchas, intent-loaded focus text, and where to record the outcome. Codex NEVER runs inside an iteration loop (owner 2026-07-16).
+description: Invocation mechanics for the cross-vendor arm inside Rin's milestone gates — the adversarial pass at plan END and the review pass at review END. Covers the exact runtime invocation, argv/quoting gotchas, intent-loaded focus text, and where to record the outcome. The cross-vendor arm NEVER runs inside an iteration loop (owner 2026-07-16) and is no longer a standalone gate layer: Rin owns the gate, this skill owns only the HOW.
 ---
 
-# Codex gate (end-of-phase only — at most 2× per slice)
+# Codex invocation (the cross-vendor arm of Rin's gates — at most 2× per slice)
 
-Policy owner: `docs/governance/rules.md` §3. This skill is the HOW.
+Policy owner: `docs/governance/rules.md` §3 (Rin's milestone gates). This skill is only
+the HOW of invoking the Codex runtime; it is not an independent gate layer. On a Claude
+root, Rin PREFERS this cross-vendor arm and falls back to the Claude lens when Codex is
+unavailable/out of quota — the gate report records which vendor actually ran.
 
-## The two legal gate points — and nowhere else
-1. **Plan END** — ONE adversarial pass on the finalized, COMMITTED plan. Resolve findings once
-   (fix or wontfix-with-reason) under a `## Plan gate` heading in the plan file → build.
-   No re-gate loop.
-2. **Review END** — ONE review pass on the final SHA after Rin converges → fix → merge.
-   Re-gate only for a structural fix (judgment, not a loop).
-Doc-only governance diff: ONE review pass + owner accept (no Rin, no /code-review).
+## The two legal invocation points — and nowhere else
+1. **Plan END** — ONE adversarial pass on the finalized, COMMITTED plan, inside Rin's
+   `mode=adversarial` gate. Findings resolve once (fix or wontfix-with-reason) under a
+   `## Plan gate` heading in the plan file → build. No re-gate loop.
+2. **Review END** — ONE review pass on the final SHA, inside Rin's `mode=code-review`
+   gate after the slice converges → fix → merge. Re-gate only for a structural fix
+   (judgment, not a loop).
+Doc-only governance diff: ONE review pass + owner accept (no full Rin gate, no /code-review).
 
 ## Invocation (plugin runtime — raw `codex exec` is fallback-only, it has hung)
 ```bash
@@ -32,13 +36,18 @@ Gotchas (each has burned us):
 - Commit the plan/branch FIRST and scope with `--base <ref>` — focus text is advisory
   (prompt steering), NOT a scope filter.
 
-## Focus text carries the OWNER INTENT (the gate is only as good as this)
+## Focus text carries the OWNER INTENT (the pass is only as good as this)
 An intent-blind pass finds internal inconsistencies; an intent-loaded pass finds betrayals of
 what the owner actually wants (proven 2026-07-16, incident from the origin project: a
 prod-database-wipe critical only surfaced with intent packed in). Structure the focus as: (1) the owner goals in plain words, (2) the
 safety floors / must-not-break list, (3) the instruction "attack the diff AGAINST THIS INTENT".
 
+## Failover and recording
+Codex unavailable or out of quota → the gate fails over to the other vendor's lens (on a
+Claude root: Rin's own fresh-context Claude review carries the gate). Failover is recorded
+in the gate report with the reason; never fake a vendor verdict.
+
 ## Record the outcome
-Plan gate → `## Plan gate` section in the plan file (date, verdict, per-finding resolution).
-Review gate → the merge decision trail (PR/commit message). Findings fold ONCE; escalate to
-the owner only a genuine fork.
+Plan gate → `## Plan gate` section in the plan file (date, verdict, per-finding resolution,
+vendor that ran). Review gate → the merge decision trail (PR/commit message). Findings fold
+ONCE; escalate to the owner only a genuine fork.

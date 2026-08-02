@@ -32,7 +32,7 @@ else
   miss "git with worktree support" "install/upgrade git >= 2.5"
 fi
 
-# 3. herdr 0.7.5 command surface — Dan dispatch runs in visible named Herdr tabs
+# 3. herdr 0.7.5 command surface — slice dispatch runs in visible named Herdr tabs
 if command -v herdr >/dev/null 2>&1; then
   HERDR_VERSION="$(herdr --version 2>/dev/null | awk '{print $NF}')"
   if herdr agent prompt --help >/dev/null 2>&1 &&
@@ -58,7 +58,7 @@ fi
 if command -v codex >/dev/null 2>&1; then
   ok "codex CLI ($(command -v codex))"
 else
-  miss "codex CLI not on PATH" "install OpenAI Codex CLI (the harness's end-of-phase gate), e.g. brew install codex"
+  miss "codex CLI not on PATH" "install OpenAI Codex CLI (the preferred cross-vendor arm of Rin gates), e.g. brew install codex"
 fi
 
 # 6. Codex plugin installed in Claude Code (provides /codex:review etc.)
@@ -69,24 +69,26 @@ else
   miss "Codex plugin not installed in Claude Code" "in an interactive claude session: /plugin → install 'codex' (marketplace: openai-codex)"
 fi
 
-# 7. Codex Dan profile — machine-local, never silently provisioned
-if [ -f ".codex/profiles/dan-implementor.config.toml" ]; then
-  CODEX_PROFILE_TEMPLATE=".codex/profiles/dan-implementor.config.toml"
-else
-  CODEX_PROFILE_TEMPLATE="harness/.codex/profiles/dan-implementor.config.toml"
-fi
-CODEX_PROFILE_DEST="${CODEX_HOME:-$HOME/.codex}/dan-implementor.config.toml"
-if [ -f "$CODEX_PROFILE_TEMPLATE" ]; then
-  if [ -f "$CODEX_PROFILE_DEST" ] && cmp -s "$CODEX_PROFILE_TEMPLATE" "$CODEX_PROFILE_DEST"; then
-    ok "Codex Dan profile installed and matches tracked template"
-  elif [ -f "$CODEX_PROFILE_DEST" ]; then
-    warn "Codex Dan profile drift detected" "compare $CODEX_PROFILE_TEMPLATE with $CODEX_PROFILE_DEST; adaptation needs explicit confirmation before overwrite"
+# 7. Codex slice profiles (dan-senior + james-dev) — machine-local, never silently provisioned
+for CODEX_PROFILE_NAME in dan-senior james-dev; do
+  if [ -f ".codex/profiles/${CODEX_PROFILE_NAME}.config.toml" ]; then
+    CODEX_PROFILE_TEMPLATE=".codex/profiles/${CODEX_PROFILE_NAME}.config.toml"
   else
-    warn "Codex Dan profile not provisioned" "adaptation needs explicit confirmation before copying $CODEX_PROFILE_TEMPLATE to $CODEX_PROFILE_DEST"
+    CODEX_PROFILE_TEMPLATE="harness/.codex/profiles/${CODEX_PROFILE_NAME}.config.toml"
   fi
-else
-  warn "Codex Dan profile template not found in current directory" "run this check from the package or an adapted project root"
-fi
+  CODEX_PROFILE_DEST="${CODEX_HOME:-$HOME/.codex}/${CODEX_PROFILE_NAME}.config.toml"
+  if [ -f "$CODEX_PROFILE_TEMPLATE" ]; then
+    if [ -f "$CODEX_PROFILE_DEST" ] && cmp -s "$CODEX_PROFILE_TEMPLATE" "$CODEX_PROFILE_DEST"; then
+      ok "Codex ${CODEX_PROFILE_NAME} profile installed and matches tracked template"
+    elif [ -f "$CODEX_PROFILE_DEST" ]; then
+      warn "Codex ${CODEX_PROFILE_NAME} profile drift detected" "compare $CODEX_PROFILE_TEMPLATE with $CODEX_PROFILE_DEST; adaptation needs explicit confirmation before overwrite"
+    else
+      warn "Codex ${CODEX_PROFILE_NAME} profile not provisioned" "adaptation needs explicit confirmation before copying $CODEX_PROFILE_TEMPLATE to $CODEX_PROFILE_DEST"
+    fi
+  else
+    warn "Codex ${CODEX_PROFILE_NAME} profile template not found in current directory" "run this check from the package or an adapted project root"
+  fi
+done
 
 # 8. Canonical watcher script location used by dispatch recipes
 if [ -f "$HOME/.claude/scripts/herdr-watch-terminal.sh" ]; then

@@ -13,7 +13,7 @@ how to WORK ON the package itself.
 | `templates/` | Bootstrap shapes the adaptation agent may use when project-owned `CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`, or `docs/INDEX.md` is missing |
 | `install.sh` | Mechanical staging only: copy one immutable release under `.astraler/releases/<version>/`, set `CANDIDATE`, and print the agent adaptation instruction; never edit project files |
 | `RELEASE-NOTES.md` | Semantic intent for the current immutable release; adaptation reads it before structural diffs |
-| `check-requirements.sh` | Machine doctor — the 8 REQUIRED surfaces (Claude, git worktree, Herdr 0.7.5 API + skill, Codex CLI + Claude plugin, Codex Dan profile status, canonical watcher path) |
+| `check-requirements.sh` | Machine doctor — the 8 REQUIRED surfaces (Claude, git worktree, Herdr 0.7.5 API + skill, Codex CLI + Claude plugin, Codex slice-profile status (dan-senior, james-dev), canonical watcher path) |
 | `VERSION` | Package version; installed targets carry it as `.claude/harness-version` |
 
 ## Invariants when editing this repo

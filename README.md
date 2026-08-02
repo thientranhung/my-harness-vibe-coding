@@ -11,15 +11,16 @@ Extracted from a production project where it ran the full build → review → d
 
 | Layer | Contents |
 |---|---|
-| `harness/.agents/roles/` | Runtime-neutral role contracts, including **Dan** (visible named Herdr tab + isolated worktree) |
-| `harness/.claude/agents/` | Claude adapters/personas: **Thomas**, Dan's thin adapter, **Rin**, plus `code-scout`, `governance-advisor`, `qa-walker` |
+| `harness/.agents/roles/` | Runtime-neutral role contracts: **Dan** (senior slice lead) + **James** (executor) sharing one visible Herdr slice tab + isolated worktree |
+| `harness/.agents/orchestrator.md` | Owner-editable orchestrator model (role → runtime/model/effort) — the single owner of who runs on what; Thomas reads it at session start and asks + scaffolds when missing; retune cost vs performance here, not in role contracts |
+| `harness/.claude/agents/` | Claude adapters/personas: **Thomas**, Dan's and James's thin adapters, **Rin**, plus `code-scout`, `governance-advisor`, `qa-walker` |
 | `harness/.claude/rules/` | Always-on invariants auto-loaded by Claude Code: role self-check, build loop + gates, agent/worktree isolation, no secrets/PII in exports |
 | `harness/.claude/skills/` | Claude Code-native recipes: `/review-with-rin`, `/codex-gate`, `/code-scout`, `/distilled-team` |
 | `harness/docs/governance/` | `working-method.md` (how to operate), `rules.md` (project rules + gates), `truth-model.md` (doc authority), `memory/` (lessons ledger — FW-xxx failure modes learned the hard way) |
 | `harness/scripts/` | `herdr-watch-terminal.sh` (watch a dispatched pane for terminal state), `docs-staleness-audit.sh`, `gen-code-map.sh` |
-| `harness/.agents/skills/` | Shared methods and orchestration, including runtime-neutral `/dispatch-dan`; the installer exposes applicable shared skills to each runtime |
+| `harness/.agents/skills/` | Shared methods and orchestration, including runtime-neutral `/dispatch-slice`; the installer exposes applicable shared skills to each runtime |
 | `harness/.claude/settings.json` | Per-repo plugin enablement (Codex plugin on) — installed only if the target has none |
-| `harness/.codex/` | Codex project config, explicit headless custom agents, and the tracked Dan profile template under `.codex/profiles/` |
+| `harness/.codex/` | Codex project config, explicit headless custom agents, and the tracked slice-team profile templates under `.codex/profiles/` |
 | `harness/.agents/skills/codex-*` | Codex-native plan/review/team recipes plus the explicitly named headless implementation exception |
 | `harness/docs/governance/distilled/` | Self-contained BMAD department roster and capability library, loaded selectively as spawn/team context |
 | `harness/.astraler/` | Harness-owned runtime guidance the adaptation agent can wire into project entry docs |
@@ -29,27 +30,40 @@ Extracted from a production project where it ran the full build → review → d
 
 ## Core ideas
 
-- **Three personas, one harness.** Thomas aligns with the owner, plans, gates the plan,
-  dispatches builds, verifies BY ARTIFACT, owns merges. Dan builds a slice in its own git
-  worktree with a full self-review loop. Rin independently reviews the PR diff. Identity
-  is resolved from HOW a session was spawned, never from prompt text.
-- **One Dan, two runtime adapters.** The default on both clients is an isolated worktree
-  plus one fresh visible `dan:<slice-key>` Herdr session/tab per active slice. Parallel
-  slices share no session, worktree, or branch; sequential slices may share only their
-  project/epic workspace. Claude launches
-  `claude --dangerously-skip-permissions --agent dan-implementor --model sonnet`; Codex
-  launches `codex --profile dan-implementor --yolo`. Hidden Codex implementation is an
-  owner-requested `visibility=headless` exception, never a Dan alias.
+- **Four personas, one harness.** Thomas aligns with the owner, plans, gates the plan via
+  Rin, dispatches builds, verifies BY ARTIFACT, owns merges. Dan — the senior slice lead —
+  orchestrates the slice read-only: he directs James, the executor and only writer in the
+  slice's git worktree, and reviews every increment formatively (simplify + code-review
+  lenses as findings James applies). Rin is the sole independent gate, at milestones only:
+  an adversarial gate on every finalized plan and a code-review gate on every slice/PR and
+  epic close, with a cross-vendor arm that records which vendor ran. Identity is resolved
+  from HOW a session was spawned, never from prompt text.
+- **One slice team, per-role runtimes, swappable models.** The default on both clients
+  is an isolated worktree plus one fresh visible slice tab `slice:<slice-key>` (Dan pane
+  `dan:<slice-key>` + James pane `james:<slice-key>`) per active slice. Parallel slices
+  share no session, worktree, or branch; sequential slices may share only their
+  project/epic workspace. Runtime/model/effort per role live in the owner-editable
+  `.agents/orchestrator.md` — mixing runtimes inside one slice is supported (e.g. Dan on
+  Claude + James on Codex). Claude roles launch
+  `claude --dangerously-skip-permissions --agent dan-senior|james-dev --model <row Model>`
+  (plus `--effort <row Effort>` when set); Codex roles launch
+  `codex --profile dan-senior|james-dev --yolo` with the profiles mirroring their rows
+  (model + `model_reasoning_effort`). Adding a provider (e.g. an opencode adapter) is an
+  orchestrator.md + dispatch-skill change, never a role-contract change. Hidden Codex
+  implementation is an owner-requested `visibility=headless` exception, never a slice
+  alias.
 - **Unconditional worktree isolation.** No spawned agent ever operates in the shared main
   checkout.
 - **Terminal-state hygiene.** `/compact` continues one long slice only after a durable
-  checkpoint; `/clear` is not cross-slice reuse. After verified merge or approved
-  abandonment, the root leader (Thomas on Claude Code) closes the exact Dan tab when another
-  tab remains, or its root-managed workspace when Dan is last, before retiring the
-  worktree/branch. Workspace ownership persists across parallel slices.
+  checkpoint (both slice sessions); `/clear` is not cross-slice reuse. After verified
+  merge or approved abandonment, the root leader (Thomas on Claude Code) closes the exact
+  slice tab (retiring both panes) when another tab remains, or its root-managed workspace
+  when the slice tab is last, before retiring the worktree/branch. Workspace ownership
+  persists across parallel slices.
 - **Branch → PR → review, always.** Never commit product code straight to `main`.
-- **Codex (cross-vendor) = end-of-phase only.** One adversarial pass at plan end, one
-  review pass at review end. Never inside an iteration loop.
+- **Cross-vendor arm = end-of-phase only, inside Rin's gates.** One adversarial pass at
+  plan end, one review pass at review end — never inside an iteration loop. On a Claude
+  root Rin prefers the codex plugin; on failover the gate records which vendor ran.
 - **Single source of truth per fact.** `SYSTEM.md` is the map, `INDEX.md` is the router,
   each module doc owns its module, governance docs own the method. Docs-sync happens in
   the same slice as the code change.
@@ -63,13 +77,13 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 
 | # | Requirement | Why the harness needs it |
 |---|---|---|
-| 1 | **Claude Code CLI** (`claude`) | Claude root and Claude Dan runtime |
-| 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for Dan/Rin |
-| 3 | **herdr 0.7.5+** on PATH | Named visible Dan tabs; modern prompt/wait/read/start API |
+| 1 | **Claude Code CLI** (`claude`) | Claude root and the Claude slice-team runtime |
+| 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for the slice team/Rin |
+| 3 | **herdr 0.7.5+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
-| 5 | **Codex CLI** (`codex`) | The cross-vendor end-of-phase gate (plan gate + final review) |
-| 6 | **Codex plugin in Claude Code** (`codex@…`) | Provides `/codex:review`, `/codex:adversarial-review` — the gate invocations. Install via `/plugin` in an interactive `claude` session |
-| 7 | **Codex Dan profile** | Adaptation compares `.codex/profiles/dan-implementor.config.toml` with `${CODEX_HOME:-~/.codex}/dan-implementor.config.toml`; it asks before creating/overwriting |
+| 5 | **Codex CLI** (`codex`) | The preferred cross-vendor arm of Rin's milestone gates |
+| 6 | **Codex plugin in Claude Code** (`codex@…`) | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Rin prefers on a Claude root. Install via `/plugin` in an interactive `claude` session |
+| 7 | **Codex slice profiles** | Adaptation compares `.codex/profiles/dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
 
 Optional, project-dependent: **agent-browser** CLI + skill (only for projects that
@@ -125,8 +139,9 @@ an agent installation workflow; deterministic scripts only stage and validate ev
 ### Use with Codex
 
 After installation, open Codex at the target repository root. Codex reads `AGENTS.md` and
-discovers shared skills under `.agents/skills/`. Ask it to use `$dispatch-dan` for the
-default visible Dan topology, or `$codex-plan-gate`, `$codex-review-with-rin`, and
+discovers shared skills under `.agents/skills/`. Ask it to use `$dispatch-slice` for the
+default visible slice topology (Dan lead + James executor), or `$codex-plan-gate`,
+`$codex-review-with-rin`, and
 `$codex-distilled-team` for their named workflows. `$codex-dispatch-headless` is an
 explicit exception and requires `visibility=headless` in the owner request.
 
@@ -135,10 +150,11 @@ routes to `.astraler/AGENTS.harness.md`; `.agents/skills/` supplies the reusable
 detail. Codex `.rules` files control command execution policy and are not the equivalent of
 Claude's behavioral `.claude/rules/*.md`.
 
-The adaptation agent checks the tracked Dan profile template against the machine-local
-profile. It prints the exact provision and validation commands and must receive explicit
-confirmation before creating or overwriting that machine-local file. The profile inherits
-the user's default Codex model and reasoning effort.
+The adaptation agent checks both tracked slice profile templates against the
+machine-local profiles. It prints the exact provision and validation commands and must
+receive explicit confirmation before creating or overwriting those machine-local files.
+The profiles mirror model and reasoning effort from the matching codex rows in
+`.agents/orchestrator.md`.
 
 Claude Code uses `/distilled-team` for the department library through Claude-native
 mechanics. It favors a focused subagent for bounded work. It uses agent teams only when

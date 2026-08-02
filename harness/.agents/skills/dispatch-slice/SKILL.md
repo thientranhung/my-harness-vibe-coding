@@ -1,0 +1,312 @@
+---
+name: dispatch-slice
+description: Shared Claude Code and Codex recipe for dispatching one product slice as a visible Herdr slice tab — Dan (senior slice lead) in the root pane orchestrating James (executor) in a sibling pane over one isolated worktree. Runtime/model/effort resolve PER ROLE from .agents/orchestrator.md (mixed-runtime slices are legal); runtime=claude|codex is an explicit per-dispatch override. Supports visibility=herdr|headless; defaults to visibility=herdr and fails closed when neither orchestrator.md nor an override resolves a role.
+---
+
+# Dispatch Slice — Dan Leads, James Executes
+
+Role sources of truth: `.agents/roles/dan-senior.md` (lead) and `.agents/roles/james-dev.md`
+(executor). Runtime, model, and effort per role: `.agents/orchestrator.md` (owner-editable;
+Thomas reads it at session start; edits take effect at the next dispatch). Runtime changes
+the executables, never the roles, worktree, visible Herdr topology, review floor, or
+artifact contract.
+
+## Inputs and resolution
+
+- per-role runtime/model/effort from `.agents/orchestrator.md` (the default source)
+- `runtime=claude|codex` (optional explicit per-dispatch override, applied to a named
+  role's row for this dispatch only — never written back to the file)
+- `visibility=herdr|headless` (default `herdr`)
+- workspace label (project/epic), stable slice key, slice branch, base, worktree path,
+  spec/issue path, owner intent, acceptance criteria, validation commands, and expected
+  artifact
+
+**Runtime is per role, and mixing runtimes inside one slice is explicitly legal** (e.g.
+Dan on Claude + James on Codex, or any combination) — each pane has its own launcher. If
+`.agents/orchestrator.md` is missing, or a needed role row is absent/ambiguous, and no
+explicit override covers that role, STOP and ask the owner for the orchestrator model
+(role → runtime/model/effort); Thomas scaffolds the file from the answer before
+dispatching. Never infer a role's runtime from installed files, available binaries, prose,
+or the requested task.
+
+`visibility=headless` is legal only when explicitly requested and James's resolved
+runtime is codex; route to `codex-dispatch-headless`. Claude headless implementation is
+unsupported. There is no implicit headless fallback.
+
+Launcher matrix — runtime/model/effort come from the role's `.agents/orchestrator.md`
+row, never from memory:
+
+```text
+claude lead     → claude --dangerously-skip-permissions --agent dan-senior --model <dan-senior row: Model> --effort <dan-senior row: Effort>
+claude executor → claude --dangerously-skip-permissions --agent james-dev --model <james-dev row: Model> --effort <james-dev row: Effort>
+codex lead      → codex --profile dan-senior --yolo
+codex executor  → codex --profile james-dev --yolo
+```
+
+Append `--effort <row: Effort>` on Claude launches only when the role's row sets Effort
+(Claude Code accepts low|medium|high|xhigh|max); blank = runtime default. Codex effort is
+not a CLI flag here: the machine profile TOML pins `model_reasoning_effort`
+(none|minimal|low|medium|high|xhigh|max|ultra).
+
+For every role whose resolved runtime is codex, verify
+`${CODEX_HOME:-$HOME/.codex}/<role>.config.toml` exists, matches the tracked template
+(`.codex/profiles/<role>.config.toml`), and agrees with that role's
+`.agents/orchestrator.md` Model/Effort values. If absent or drifted, do not provision or
+overwrite silently; provide the exact copy/diff/validation actions and request explicit
+owner confirmation.
+
+## One slice, one session set
+
+The binding identity is:
+
+```text
+slice → slice tab (Dan pane + James pane) → worktree → branch → PR
+```
+
+One active slice gets one fresh slice tab labelled `slice:<slice-key>` holding exactly two
+sessions: the lead pane `dan:<slice-key>` and the executor pane `james:<slice-key>`, over
+one worktree and one branch. Herdr is the visible control surface; the branch/worktree is
+the actual isolation boundary. **James is the only writer in the worktree; Dan is
+read-only.** Parallel slices never share a pane, session, worktree, or branch. Sequential
+slices may reuse an existing project/epic workspace, but they still get fresh
+tabs/sessions; `/clear` does not turn an old pane into a new isolated slice.
+
+Record a durable workspace-level entry in the project/epic `STATUS.md` or configured
+dispatch ledger: workspace ID/label, repo/epic identity, and
+`workspace_managed_by_root=true|false`. A workspace created by the root leader is managed
+until it is closed; that ownership transfers to every later slice that reuses it and does
+not disappear when the creating slice finishes. A pre-existing owner workspace is false.
+Missing or ambiguous ownership fails closed to false. Copy this workspace entry plus the
+returned tab and pane IDs into every slice handoff. Treat IDs as opaque; use them for watch,
+steering, and cleanup, never labels, display order, or examples.
+
+## Worktree and named tab (root leader)
+
+`<worktree-path>` is NOT free-form (FW-028):
+it is the ABSOLUTE path `<repo-parent>/<repo-dir-name>.worktrees/<branch-slug>`
+(branch name with `/` → `-`), never a relative path (a stale shell cwd once resolved
+`../…` INSIDE the repo), never inside the repo checkout, never system tmp. Check
+`git worktree list` first (reuse/repair strays), and verify it again after `add` before
+anything else uses the path.
+
+```bash
+git worktree list
+git worktree add -b <slice-branch> <worktree-path> <base>   # <worktree-path> ABSOLUTE
+git worktree list   # verify the new entry is exactly <worktree-path>
+herdr workspace list
+```
+
+Resolve the project/epic workspace from `herdr workspace list`. Reuse an exact existing
+workspace only when it represents the same project/epic and its durable workspace entry
+matches the returned ID. Otherwise create one with the repo-root cwd and immediately record
+`workspace_managed_by_root=true` at workspace level. The workspace is project/epic-scoped
+and outlives any one slice, while a slice's worktree is removed at that slice's cleanup —
+so the workspace's default cwd must stay durable, not bound to the first slice's worktree:
+
+```bash
+herdr workspace create --label "<workspace-label>" --cwd <repo-root> --no-focus
+```
+
+A new workspace already owns an initial tab and root pane. Read the create response, then
+`herdr tab list --workspace <workspace-id>` and `herdr pane list --workspace
+<workspace-id>`; rename and use that initial tab/pane for the first slice instead of
+creating a redundant shell, then direct that pane into the first slice's worktree
+explicitly (the workspace cwd above is repo-root, not the worktree):
+
+```bash
+herdr tab rename <returned-initial-tab-id> "slice:<slice-key>"
+herdr pane rename <returned-root-pane-id> "dan:<slice-key>"
+herdr pane send-text <returned-root-pane-id> "cd <worktree-path>"
+herdr pane send-keys <returned-root-pane-id> Enter
+```
+
+When the exact project/epic workspace already exists, never repurpose one of its existing
+tabs (it may be owner-owned or another active slice). Create exactly one additional tab for
+the new slice and read its returned pane ID:
+
+```bash
+herdr tab create --workspace <workspace-id> --label "slice:<slice-key>" \
+  --cwd <worktree-path> --no-focus
+herdr pane rename <returned-root-pane-id> "dan:<slice-key>"
+```
+
+**Mandatory cwd gate before launch:** `--cwd` on tab/workspace create is not guaranteed
+to stick, and `claude --agent <name>` resolves the agent definition FROM the cwd
+(launched from `$HOME` it errors "agent not found" — or runs an unintended default).
+Verify the pane's `foreground_cwd` equals `<worktree-path>` via
+`herdr pane get <pane-id>`; a mismatch is STOP (fix the cwd, e.g.
+`herdr pane run <pane-id> "cd <worktree-path>"`, and re-verify) — never launch or send a
+brief into an unverified pane.
+
+Before launch, print:
+
+```text
+role=dan-senior (lead) + james-dev (executor)
+lead_runtime=<claude|codex from orchestrator.md (or explicit override)>
+executor_runtime=<claude|codex from orchestrator.md (or explicit override)>
+topology=herdr
+lead_executable=<exact Dan launcher command>
+executor_executable=<exact James launcher command — started later by Dan>
+worktree=<absolute path>
+branch=<slice branch>
+workspace=<returned workspace id>
+workspace_managed_by_root=<true|false inherited from durable workspace record>
+tab=<returned tab id>
+dan_pane=<root pane id>
+james_pane=<pending — recorded after Dan creates it>
+```
+
+Launch Dan in the tab's root pane:
+
+```bash
+herdr agent start "dan:<slice-key>" --kind claude --pane <dan-pane-id> --timeout 60000 \
+  -- --dangerously-skip-permissions --agent dan-senior --model <dan-senior row: Model> \
+  --effort <dan-senior row: Effort>
+
+herdr agent start "dan:<slice-key>" --kind codex --pane <dan-pane-id> --timeout 60000 \
+  -- --profile dan-senior --yolo
+```
+
+Herdr 0.7.5 live smoke verified Codex `agent start` preserves the single-pane topology,
+PATH/CODEX_HOME, and exact argv. If `agent start` fails readiness, inspect with
+`herdr agent read`; the fail-closed fallback is:
+
+```bash
+herdr pane run <pane-id> "<exact launcher command>"
+```
+
+Never launch into the owner's active tab and never substitute a hidden subagent.
+
+## James pane (Dan's sub-recipe)
+
+Dan — not the root leader — creates the executor pane, in the SAME tab, cwd = the SAME
+worktree, then launches James from its `.agents/orchestrator.md` row (James's runtime may
+differ from Dan's — mixed-runtime slices are legal):
+
+```bash
+herdr pane split <dan-pane-id> --cwd <worktree-path> --no-focus
+# read the new pane ID from the split response; cross-check with
+herdr pane list --workspace <workspace-id>
+herdr pane rename <returned-james-pane-id> "james:<slice-key>"
+```
+
+The mandatory cwd gate applies to this pane too: verify `foreground_cwd` equals
+`<worktree-path>` via `herdr pane get <returned-james-pane-id>` before launching
+(`herdr pane run <returned-james-pane-id> "cd <worktree-path>"` to fix). Then:
+
+```bash
+herdr agent start "james:<slice-key>" --kind claude --pane <returned-james-pane-id> \
+  --timeout 60000 \
+  -- --dangerously-skip-permissions --agent james-dev --model <james-dev row: Model> \
+  --effort <james-dev row: Effort>
+
+herdr agent start "james:<slice-key>" --kind codex --pane <returned-james-pane-id> \
+  --timeout 60000 -- --profile james-dev --yolo
+```
+
+Dan records the returned James pane ID into the slice handoff (completing the
+`james_pane=` field) and reports it upward — cleanup needs the exact ID. Exactly one James
+pane per slice; Dan never starts any other agent.
+
+## Brief, watch, and steer
+
+The root leader briefs and steers Dan; Dan briefs and steers James with the same
+mechanics. Submit a complete brief:
+
+```bash
+herdr agent prompt <pane-id> "<brief>" --wait --until working --timeout 30000
+```
+
+If it returns `agent_prompt_stalled` or the TUI is blocked by a modal, inspect first:
+
+```bash
+herdr agent read <pane-id> --source recent-unwrapped --lines 80
+```
+
+After resolving any auth/permission modal, use the low-level submission fallback
+(last resort — split `send-text` + `send-keys` can drop input; prefer `agent prompt`,
+and for shell commands always `pane run`):
+
+```bash
+herdr pane send-text <pane-id> "<brief>"
+herdr pane send-keys <pane-id> Enter
+```
+
+If a documented `herdr` subcommand appears to be missing, check `herdr --version`
+against the required 0.7.5 before diagnosing the app: an outdated local CLI has
+already burned an hour of misdirected debugging in a deployed project.
+
+Wait for any settled state with OR semantics:
+
+```bash
+herdr agent wait <pane-id> \
+  --until done --until blocked --until idle --timeout <milliseconds>
+```
+
+Read progress/result:
+
+```bash
+herdr agent read <pane-id> --source recent-unwrapped --lines <N>
+```
+
+Steering uses the same `agent prompt` first, inspect-on-stall, then low-level fallback.
+Status is a bell, never the verdict; verify branch movement, diff, tests, final SHA, and
+reported artifact directly. The root leader steers the slice through Dan; direct root
+steering of the James pane is reserved for a stalled/orphaned executor, and Dan is told.
+
+## Long slice context
+
+Keep one slice in its assigned Dan and James sessions. When either conversation grows
+long, create a durable checkpoint before `/compact`: current branch and SHA, clean or
+intentional WIP state, completed acceptance criteria, exact validation results, blockers,
+and next action in the configured issue/`STATUS.md`/handoff artifact. Then `/compact` and
+re-ground from that artifact plus `git log`/the current diff. Runtime auto-compaction has
+the same re-grounding requirement.
+
+Do not use `/clear` mid-slice: it starts a fresh chat and discards the working thread. Do
+not use it to cross slice boundaries either; a new slice gets a fresh slice tab (both
+sessions) and worktree. `/clear` is not cwd, branch, worktree, process, or lifecycle
+cleanup.
+
+## Review and cleanup
+
+James pushes on Dan's approval; Dan returns the artifact. The root leader (Thomas on
+Claude Code) reads the real diff, dispatches Rin's independent milestone gate, and alone
+decides merge. A settled Herdr status does not authorize cleanup. The root leader first
+captures the final transcript/artifact and verifies the merge or an explicit
+owner-approved abandonment. Inspect the exact workspace first. Herdr 0.7.5 refuses to
+close the last tab in a workspace, so cleanup must resolve the topology instead of blindly
+calling `tab close`:
+
+```bash
+herdr tab list --workspace <returned-workspace-id>
+herdr pane list --workspace <returned-workspace-id>
+```
+
+- If another tab remains, close the exact slice tab (this retires BOTH the Dan and James
+  panes): `herdr tab close <returned-tab-id>`.
+- If the slice tab is the last tab and the inherited durable
+  `workspace_managed_by_root=true`, and no owner resource or active slice remains, close
+  the exact workspace instead:
+  `herdr workspace close <returned-workspace-id>`.
+- If the slice tab is the last tab and workspace ownership is false, missing, or
+  ambiguous, STOP: do not close an owner-owned workspace or pretend cleanup succeeded.
+  Record the survivor and ask whether to close the workspace or retain it. Never create a
+  dummy shell merely to hide an orphan.
+
+Re-list the workspace (or all workspaces when it was closed) and verify BOTH the Dan and
+James panes are absent before removing the checkout.
+
+After verified merge:
+
+```bash
+git worktree remove <worktree-path>
+git branch -d <slice-branch>
+git worktree prune
+```
+
+Use `-D` only for an explicitly owner-approved abandonment. Never close a workspace, tab,
+or pane the root leader did not create (the James pane, created by Dan inside the
+root-created slice tab, is root-managed through that tab). Cleanup is complete only when
+the Herdr slice tab (both panes) and Git worktree/branch are all retired, or an exact
+retained-state reason is recorded for each survivor.

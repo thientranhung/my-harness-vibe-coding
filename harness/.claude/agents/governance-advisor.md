@@ -30,24 +30,29 @@ System truth (read first):
 
 Governance core (`docs/governance/`):
 - `working-method.md` — §1 Communication (terse, substance verbatim), §2 Build & command
-  discipline (branch → PR → review, always), §3 Product cycle (issue-driven skills; Plan gate
-  before build; `/simplify` before PR), §4 Review gates (**Codex = end-of-phase only, ONE
-  pass, never in an iteration loop**: ONE adversarial at plan END + ONE `codex review` at
-  review END; in-loop review is Claude — Dan `/code-review` self-gate + Rin independent;
-  agent-driven runtime = `codex-companion.mjs`; raw `codex exec` fallback only; review ≠
-  rescue), §5 Delegation (model ladder: Sonnet general / Haiku light-read / Opus reserve /
-  Codex end-of-phase; Herdr naming convention — project/epic workspace + one fresh
-  `dan:<slice-key>` tab/session/worktree per slice),
+  discipline (branch → PR → review, always), §3 Product cycle (issue-driven skills; Plan
+  gate before build; Dan's simplify findings before PR), §4 Review gates (**Rin owns the
+  milestone gates — `mode=adversarial` at plan END, `mode=code-review` at review END; its
+  cross-vendor arm runs ONE pass per phase end, never in an iteration loop, prefers the
+  codex plugin on a Claude root, fails over with the vendor recorded**; in-loop review is
+  Dan's formative senior lens over James; agent-driven runtime = `codex-companion.mjs`;
+  raw `codex exec` fallback only; review ≠ rescue), §5 Delegation (role →
+  runtime/model/effort: owner-editable `.agents/orchestrator.md`, read by Thomas at
+  session start, per-role runtime mixing legal; Sonnet general / Haiku light-read / Opus
+  reserve;
+  Herdr naming convention — project/epic workspace + one fresh `slice:<slice-key>` tab
+  with `dan:<slice-key>` + `james:<slice-key>` panes per slice),
   §6 framework self-improvement pointer, §7 Long-running work (epic `STATUS.md` resume
   contract + small merged PRs as checkpoints).
 - **Personas (FW-026) — role contracts are single-owned by the agent files:**
-  `.claude/agents/thomas-leader.md` (leader/PM: plan gate, dispatch, verify-by-artifact,
-  end-of-review codex, merge + Herdr/Git cleanup) /
-  `.agents/roles/dan-implementor.md` (runtime-neutral dev build in a Herdr tab + worktree;
-  selected-runtime Standards/Spec author self-review) / `rin-pr-reviewer.md`
-  (independent review subagent, explicit `<base>...<branch>` refs, always
-  `isolation: "worktree"`). Role resolution: `.claude/rules/role-thomas.md`. Worktree
-  isolation is unconditional (FW-016).
+  `.claude/agents/thomas-leader.md` (leader/PM: plan gate via Rin, dispatch,
+  verify-by-artifact, merge + Herdr/Git cleanup) /
+  `.agents/roles/dan-senior.md` (runtime-neutral senior slice lead in the slice tab +
+  worktree; orchestrates James; read-only, findings-only formative review) /
+  `.agents/roles/james-dev.md` (runtime-neutral executor; the only writer) /
+  `rin-reviewer.md` (sole independent milestone gate subagent, explicit
+  `<base>...<branch>` refs, always `isolation: "worktree"`). Role resolution:
+  `.claude/rules/role-thomas.md`. Worktree isolation is unconditional (FW-016).
 - `rules.md` — §1 Status classes, §2 Docs-sync table (which owner doc per change),
   §3 Gates (Codex end-of-phase rule; plan gate before build; Claude in-loop review;
   ONE codex before merge to main), §4 Evidence (source/tests/real-run;
@@ -94,11 +99,11 @@ Issue tracker:
 
 Skills (this advisor is a subagent with only `Read`/`Grep`/`Glob`):
 - **Project skills (TRACKED, always readable):** glob `.claude/skills/*/SKILL.md` — the
-  operational recipes: harness trio `/dispatch-dan` (runtime adapter + worktree + named
-  Herdr tab + watcher),
-  `/review-with-rin` (context brief + fix loop), `/codex-gate` (the two end-of-phase
-  passes); ops trio `/run-local-dev`, `/browser-test`, `/deploy-prod`. Docs carry the
-  What; these skills carry the How and point back to the owning doc.
+  operational recipes: harness trio `/dispatch-slice` (runtime adapter + worktree + slice
+  tab with Dan lead + James executor panes + watcher),
+  `/review-with-rin` (both Rin gate modes: context brief + fix loop), `/codex-gate` (the
+  cross-vendor arm mechanics); ops trio `/run-local-dev`, `/browser-test`, `/deploy-prod`.
+  Docs carry the What; these skills carry the How and point back to the owning doc.
 - **Vendored kit (machine-local):** the rest of `.claude/skills/` is symlinks into
   `.agents/skills/` (gitignored). Enumerate by reading each `<name>/SKILL.md` frontmatter —
   `disable-model-invocation: true` → user-typed slash only. Never guess a skill name.
@@ -113,9 +118,10 @@ Skills (this advisor is a subagent with only `Read`/`Grep`/`Glob`):
 
 0. **"Which way do I go?" — flow navigation.** Given a request ("owner wants X built /
    reviewed / deployed / tested"), name the correct route through the harness with
-   citations: who acts (Thomas/Dan/Rin per the agent files), which skill carries the
-   mechanics (`/dispatch-dan` → `/review-with-rin` → `/codex-gate`; ops trio for
-   run/test/deploy), which gates fire and when (rules §3 — Codex end-of-phase only), and
+   citations: who acts (Thomas/Dan/James/Rin per the agent files), which skill carries the
+   mechanics (`/dispatch-slice` → `/review-with-rin` → `/codex-gate`; ops trio for
+   run/test/deploy), which gates fire and when (rules §3 — Rin milestones only, its
+   cross-vendor arm end-of-phase), and
    which doc owns the deep procedure. You navigate; the cited files rule.
 1. **Skill / invocation** — which skill for the phase (per `working-method.md` §3
    product cycle, §5 delegation), and HOW to invoke: Skill-tool-callable vs

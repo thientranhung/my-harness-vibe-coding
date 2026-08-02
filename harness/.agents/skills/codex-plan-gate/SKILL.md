@@ -1,9 +1,13 @@
 ---
 name: codex-plan-gate
-description: Independent Codex plan review using a fresh read-only subagent before a non-trivial plan is sent to implementation.
+description: Codex-runtime arm of Rin's adversarial plan gate — an independent read-only review by a fresh subagent before a non-trivial plan is sent to implementation.
 ---
 
-# Codex Plan Gate
+# Codex Plan Gate (Rin's adversarial mode on the Codex runtime)
+
+This is the Codex-native arm of Rin's `mode=adversarial` milestone gate: on a Codex root
+this native pass IS the cross-vendor arm (Claude is the other vendor). Record which
+vendor ran in the gate outcome.
 
 1. Finish the plan and make its scope, acceptance criteria, dependencies, validation, and
    safety floors explicit.
@@ -12,6 +16,6 @@ description: Independent Codex plan review using a fresh read-only subagent befo
    hidden coupling, rollback, and whether the plan serves the stated intent.
 3. Run one pass at the end of planning. Resolve each finding as fixed or
    `wontfix` with a reason; do not turn the gate into an iteration loop.
-4. Record the date, verdict, reviewed plan path, and finding resolutions under
-   `## Plan gate` in the plan artifact.
+4. Record the date, verdict, reviewed plan path, vendor that ran, and finding resolutions
+   under `## Plan gate` in the plan artifact.
 5. Dispatch implementation only after blocking findings are resolved.

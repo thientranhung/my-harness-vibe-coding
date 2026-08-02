@@ -53,9 +53,10 @@ Task → doc router → [INDEX.md](./INDEX.md).
 
 ## How to Operate
 
-Communication, build discipline, product cycle, review gates (Codex = end-of-phase only),
+Communication, build discipline, product cycle, review gates (Rin milestones; cross-vendor arm end-of-phase only),
 delegation, long-running work → `docs/governance/working-method.md`. Project rules +
 gates + framework changes → `docs/governance/rules.md`. Doc authority →
-`docs/governance/truth-model.md`. Persona role contracts (Thomas / Dan / Rin) →
-`.claude/agents/thomas-leader.md` / `.agents/roles/dan-implementor.md` /
-`.claude/agents/rin-pr-reviewer.md`; role resolution → `.claude/rules/role-thomas.md`.
+`docs/governance/truth-model.md`. Persona role contracts (Thomas / Dan / James / Rin) →
+`.claude/agents/thomas-leader.md` / `.agents/roles/dan-senior.md` /
+`.agents/roles/james-dev.md` /
+`.claude/agents/rin-reviewer.md`; role resolution → `.claude/rules/role-thomas.md`.

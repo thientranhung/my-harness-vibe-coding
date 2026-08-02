@@ -5,16 +5,26 @@ owning documentation for the task.
 
 ## Runtime routing
 
-- **Codex:** the root session is the leader. Dispatch Dan through the shared
-  `.agents/skills/dispatch-dan/` recipe into a visible named Herdr tab. The tracked profile
-  template is `.codex/profiles/dan-implementor.config.toml`; a hidden custom subagent is an
-  explicit `visibility=headless` exception only.
+- **Codex:** the root session is the leader. Dispatch the slice team through the shared
+  `.agents/skills/dispatch-slice/` recipe into a visible Herdr slice tab: Dan (senior
+  lead, profile template `.codex/profiles/dan-senior.config.toml`) orchestrating James
+  (executor, `.codex/profiles/james-dev.config.toml`). Role → runtime/model/effort lives
+  in the owner-editable `.agents/orchestrator.md`; per-role runtime mixing within one
+  slice is legal. A hidden custom subagent is an explicit `visibility=headless`
+  exception only.
 - **Claude Code:** Thomas is the root leader. Persona contracts live in
   `.claude/agents/`; shared recipes live in `.agents/skills/`, with runtime-specific
-  recipes in `.claude/skills/`. Use `/dispatch-dan`, `/review-with-rin`, `/codex-gate`,
+  recipes in `.claude/skills/`. Use `/dispatch-slice`, `/review-with-rin`, `/codex-gate`,
   and `/code-scout`.
-- **Dan:** the runtime-neutral role contract is `.agents/roles/dan-implementor.md`.
-  Claude and Codex launchers are adapters of that same contract, never different roles.
+- **Dan and James:** the runtime-neutral role contracts are `.agents/roles/dan-senior.md`
+  (slice lead — orchestrates, reviews formatively, read-only) and
+  `.agents/roles/james-dev.md` (executor — the only writer). Claude and Codex launchers
+  are adapters of those same contracts, never different roles.
+- **Rin:** the sole independent gate, at milestones only (finalized plan → adversarial;
+  slice/PR and epic close → code-review). On a Claude root Rin prefers the
+  codex-in-Claude plugin for its cross-vendor arm; on a Codex root the native review is
+  that arm; on failover the other vendor's lens carries the gate and the report records
+  which vendor ran.
 - **Department context:** `docs/governance/distilled/` is a selective role/capability
   library. Codex uses `$codex-distilled-team`; Claude Code uses `/distilled-team`.
   Load only one role entry plus one or two relevant capabilities.
@@ -27,17 +37,21 @@ other runtime.
 - Branch → PR → independent review. Never commit product changes directly to `main`.
 - Any state-changing spawned agent works in an isolated worktree. Parallel writers must
   have disjoint file ownership.
-- One active product slice owns one fresh `dan:<slice-key>` Herdr session/tab, worktree,
-  branch, and PR. Sequential slices may reuse a project/epic workspace, never a Dan session.
-  `/compact` stays inside a slice after a durable checkpoint; `/clear` is not continuation,
-  cwd/worktree rebinding, or cleanup.
+- One active product slice owns one fresh Herdr slice tab `slice:<slice-key>` (Dan pane
+  `dan:<slice-key>` + James pane `james:<slice-key>`), one worktree, one branch, and one
+  PR. James is the only writer in the worktree; Dan stays read-only and delivers review
+  findings only. Sequential slices may reuse a project/epic workspace, never a slice
+  session. `/compact` stays inside a slice after a durable checkpoint (both sessions);
+  `/clear` is not continuation, cwd/worktree rebinding, or cleanup.
+- Dan's senior review is formative team confidence; Rin's milestone gate is the only
+  independent approval. Never present one as the other.
 - The root leader (Thomas on Claude Code) alone completes both sides of terminal cleanup
-  after verified merge or explicit abandonment. Close the exact Dan tab when another tab
-  remains; if it is last, close only a root-managed workspace with no owner resources
-  (Herdr cannot close a last tab), then retire the worktree/branch. Workspace ownership is
-  durable across every parallel slice that reuses it; never infer ownership from the slice
-  that happens to finish last. Never leave a survivor without a recorded owner, reason, and
-  next action.
+  after verified merge or explicit abandonment. Close the exact slice tab (retiring both
+  panes) when another tab remains; if it is last, close only a root-managed workspace with
+  no owner resources (Herdr cannot close a last tab), then retire the worktree/branch.
+  Workspace ownership is durable across every parallel slice that reuses it; never infer
+  ownership from the slice that happens to finish last. Never leave a survivor without a
+  recorded owner, reason, and next action.
 - Verify by artifact: inspect the current diff and run the repository's real checks;
   never accept an agent's summary as proof.
 - Keep project truth in its owning project docs. Update documentation in the same slice
@@ -51,6 +65,7 @@ other runtime.
 - Project rules and gates: `docs/governance/rules.md`
 - Documentation authority: `docs/governance/truth-model.md`
 - Recurring failure memory: `docs/governance/memory/`
+- Role → runtime/model/effort (owner-editable): `.agents/orchestrator.md`
 - Codex always-on operating instructions: project-owned `AGENTS.md` routed here; reusable
   workflow detail: `.agents/skills/`. Codex `.rules` files are command execution policy,
   not a behavioral substitute for these instructions.

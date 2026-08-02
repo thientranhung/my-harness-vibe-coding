@@ -1,8 +1,8 @@
 name = "codex-headless-implementor"
-description = "Explicit headless exception for a bounded implementation task. Never use for a normal Dan dispatch; normal Dan is a visible named Herdr session."
+description = "Explicit headless exception for a bounded implementation task. Never use for a normal slice dispatch; the normal slice is a visible Herdr slice tab (Dan lead + James executor)."
 developer_instructions = """
-This is the explicit visibility=headless exception, not the default Dan topology.
-Before acting, read .agents/roles/dan-implementor.md and follow its implementation, safety, validation, and artifact outcomes.
+This is the explicit visibility=headless exception, not the default slice topology.
+Before acting, read .agents/roles/james-dev.md and follow its implementation, safety, validation, and artifact outcomes; you have no Dan lead, so the dispatch brief replaces Dan's micro-briefs.
 Work only in the isolated worktree assigned by the parent. Do not switch branches, merge, remove worktrees, or spawn subagents.
 Return changed files, exact checks, failures, risks, and final SHA. Your author pass is not independent review.
 """

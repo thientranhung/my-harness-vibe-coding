@@ -37,9 +37,24 @@ Classify candidate material before editing:
   through `.agents/skills/`; Claude loads `.claude/rules/*.md` plus its adapters. Codex
   `.rules` files are command execution policy, not a behavioral substitute. When a shared
   invariant changes, update the runtime-neutral role/skill and both always-on routes.
-- **Shared role, runtime adapters:** `.agents/roles/dan-implementor.md` is Dan's role
-  contract. The Claude wrapper and Codex profile template adapt that contract to their
-  runtimes; do not fork their behavior or route visible Dan through a hidden subagent.
+- **Shared roles, runtime adapters:** `.agents/roles/dan-senior.md` (slice lead) and
+  `.agents/roles/james-dev.md` (executor) are the slice-team role contracts; role →
+  runtime/model/effort lives in the owner-editable `.agents/orchestrator.md` (the single
+  owner — role contracts never hardcode models; Thomas reads it at session start and asks
+  + scaffolds when missing; per-role runtime mixing within one slice is legal). The
+  Claude wrappers and Codex profile templates adapt those contracts to their runtimes; do
+  not fork their behavior or route the visible slice through a hidden subagent. Preserve
+  an existing project's tuned orchestrator.md values on upgrade — merge new rows/columns,
+  never reset owner tuning.
+- **0.9.0 rename map (upgrades from ≤0.8.1):** role `dan-implementor` split into
+  `dan-senior` (lead, formerly the whole build role) + new `james-dev` (executor);
+  agent `rin-pr-reviewer` → `rin-reviewer`; skill `dispatch-dan` → `dispatch-slice`; tab convention `dan:<slice-key>` →
+  `slice:<slice-key>` with panes `dan:<slice-key>` + `james:<slice-key>`. Migrate live
+  references semantically; remove superseded harness-owned files only after confirming no
+  unique project value and no remaining references. The standalone end-of-phase Codex
+  gates are absorbed into Rin's milestone gates (`mode=adversarial` / `mode=code-review`
+  with a cross-vendor arm + vendor recording); do not keep a second independent Codex
+  gate layer.
 - **Optional context:** `docs/governance/distilled/` is a selective role/capability
   library. Preserve it as reference material; do not inject the whole folder into
   always-loaded context.
@@ -75,29 +90,40 @@ Integrate the smallest coherent result:
 6. Do not commit, push, merge, change external services, or enable experimental features
    unless the owner explicitly requested that action.
 
-### Codex Dan profile — explicit machine-local provisioning
+### Codex slice profiles — explicit machine-local provisioning
 
-The candidate owns `.codex/profiles/dan-implementor.config.toml`; the machine-local
-destination is `${CODEX_HOME:-$HOME/.codex}/dan-implementor.config.toml`.
+The candidate owns `.codex/profiles/dan-senior.config.toml` and
+`.codex/profiles/james-dev.config.toml`; the machine-local destinations are
+`${CODEX_HOME:-$HOME/.codex}/dan-senior.config.toml` and
+`${CODEX_HOME:-$HOME/.codex}/james-dev.config.toml`. A machine-local
+`dan-implementor.config.toml` from ≤0.8.1 is superseded — report it and ask the owner
+whether to remove it.
 
-1. Compare the tracked template with the destination. Report missing or drifted state.
-2. Do **not** create or overwrite the destination without explicit owner confirmation in
+1. Compare each tracked template with its destination. Report missing or drifted state.
+2. Do **not** create or overwrite a destination without explicit owner confirmation in
    this adaptation session.
-3. After confirmation, provision exactly:
+3. After confirmation, provision exactly (repeat per profile):
 
    ```bash
    mkdir -p "${CODEX_HOME:-$HOME/.codex}"
-   cp .codex/profiles/dan-implementor.config.toml \
-     "${CODEX_HOME:-$HOME/.codex}/dan-implementor.config.toml"
-   cmp -s .codex/profiles/dan-implementor.config.toml \
-     "${CODEX_HOME:-$HOME/.codex}/dan-implementor.config.toml"
-   codex --profile dan-implementor features list
+   cp .codex/profiles/dan-senior.config.toml \
+     "${CODEX_HOME:-$HOME/.codex}/dan-senior.config.toml"
+   cmp -s .codex/profiles/dan-senior.config.toml \
+     "${CODEX_HOME:-$HOME/.codex}/dan-senior.config.toml"
+   codex --profile dan-senior features list
+   cp .codex/profiles/james-dev.config.toml \
+     "${CODEX_HOME:-$HOME/.codex}/james-dev.config.toml"
+   cmp -s .codex/profiles/james-dev.config.toml \
+     "${CODEX_HOME:-$HOME/.codex}/james-dev.config.toml"
+   codex --profile james-dev features list
    ```
 
-4. The profile must not pin `model` or `model_reasoning_effort`; it inherits the user's
-   Codex defaults. A declined or missing confirmation leaves Codex Dan unprovisioned and
-   must be recorded as `PENDING` for that runtime, without blocking an installation that
-   enables only the Claude adapter.
+4. The profiles mirror `model` and `model_reasoning_effort` from the matching codex row
+   in `.agents/orchestrator.md` (the single owner of role → runtime/model/effort — a
+   profile that drifts from its row is drift to report). A declined or missing
+   confirmation leaves the Codex slice team unprovisioned and must be recorded as
+   `PENDING` for that runtime, without blocking an installation that enables only the
+   Claude adapter.
 
 ## 4. Validate by artifact
 
@@ -105,21 +131,31 @@ Run checks proportional to what changed:
 
 - inspect `git diff` and ensure unrelated project work remains untouched;
 - parse shell scripts and Codex TOML;
-- compare the Codex Dan profile template with its machine-local destination and record
-  provisioned, drifted, missing, or declined status;
+- compare both Codex slice profile templates with their machine-local destinations,
+  verify they match their `.agents/orchestrator.md` codex rows, and record provisioned,
+  drifted, missing, or declined status;
+- confirm `.agents/orchestrator.md` exists with resolvable rows for dan-senior,
+  james-dev, and rin (Thomas asks the owner and scaffolds it when missing), and that a
+  mixed-runtime slice (per-role runtimes differing) dispatches correctly;
 - confirm Claude skill links resolve and runtime-specific Codex skills are not exposed as
   Claude slash skills;
-- confirm both runtime routes preserve the Dan lifecycle: one active slice → one fresh
-  `dan:<slice-key>` session/tab/worktree/branch; `/compact` only inside a slice after a
-  durable checkpoint; `/clear` never cross-slice reuse; the root leader (Thomas on Claude
-  Code) closes the exact returned tab when another tab remains or closes the exact
-  root-managed workspace when Dan is last (Herdr cannot close a last tab), before Git
-  cleanup after verified merge/approved abandonment; workspace ownership is durable and
-  inherited by every parallel slice that reuses it;
+- confirm both runtime routes preserve the slice lifecycle: one active slice → one fresh
+  slice tab `slice:<slice-key>` (Dan pane `dan:<slice-key>` + James pane
+  `james:<slice-key>`, James the only writer) over one worktree/branch; `/compact` only
+  inside a slice after a durable checkpoint (both sessions); `/clear` never cross-slice
+  reuse; the root leader (Thomas on Claude Code) closes the exact returned slice tab
+  (retiring both panes) when another tab remains or closes the exact root-managed
+  workspace when the slice tab is last (Herdr cannot close a last tab), before Git cleanup
+  after verified merge/approved abandonment; workspace ownership is durable and inherited
+  by every parallel slice that reuses it;
 - validate dispatch topology for a new workspace (reuse its initial tab/pane, no redundant
-  shell), an additional parallel slice in the same project/epic workspace, a long slice
-  across compaction, sequential slices, and terminal cleanup with no unexplained Herdr or
-  Git survivors;
+  shell), Dan's James-pane creation in the same tab, an additional parallel slice in the
+  same project/epic workspace, a long slice across compaction, sequential slices, and
+  terminal cleanup with no unexplained Herdr or Git survivors;
+- confirm Rin's milestone gates are wired on both runtimes (adversarial plan gate,
+  code-review PR/epic gate) with the cross-vendor arm preferred, failover legal, and the
+  vendor recorded in gate reports — and that no standalone end-of-phase Codex gate layer
+  survives as an independent requirement;
 - verify all referenced files exist and no `{{PROJECT_NAME}}` or generic runtime
   placeholders remain in project-owned entry/truth docs;
 - run `check-requirements.sh` and relevant harness smoke checks when available;

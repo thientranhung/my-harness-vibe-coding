@@ -57,8 +57,9 @@ citing.
 
 ## 3. Gates (plan gate before build; PR gate before merge to `main`)
 
-**Flow per slice: branch off `main` → build → `/simplify` (product-code slices; doc-only/test-only
-may skip, named in the PR) → docs-sync (§2) → PR → gates → merge.**
+**Flow per slice: branch off `main` → build (James under Dan's direction) → Dan's
+simplify findings applied (product-code slices; doc-only/test-only may skip, named in the
+PR) → docs-sync (§2) → PR → gates → merge.**
 Never commit product code straight to `main`.
 
 **Upstream of Build:** which workflow feeds the branch (`grilling`/`to-spec`/`to-tickets`/
@@ -68,40 +69,47 @@ convention + entry ladder → `working-method.md` §3a. This does **not** change
 Plan gate and PR gate still apply to whatever the workflow produces, unweakened.
 
 **Gate ownership (FW-026).** Role contracts live in the agent files
-(`.claude/agents/thomas-leader.md`, `.agents/roles/dan-implementor.md`,
-`.claude/agents/rin-pr-reviewer.md`) — summary: **Dan** runs its own full loop with
-runtime-native TDD, simplify, repo tests, and Standards/Spec author self-review, fixes to
-green, pushes. **Rin** independently reviews the
-explicit `<base>...<branch>` diff (fresh-context Claude review + PR checklist).
-**Thomas** authors + runs the plan gate, verifies the artifact independently, runs the ONE
-end-of-review Codex pass, and owns the merge — never rubber-stamping 'green'. Reviewer ≠
-author holds because Rin is a separate isolated agent AND the final Codex pass is a
-different vendor (§5).
+(`.claude/agents/thomas-leader.md`, `.agents/roles/dan-senior.md`,
+`.agents/roles/james-dev.md`, `.claude/agents/rin-reviewer.md`) — summary: **James**
+(the only writer) builds micro-briefs with TDD and repo tests to green under **Dan's**
+direction; Dan verifies each increment by artifact and delivers simplify + code-review
+lenses as findings James applies — Dan's approval is formative team confidence, never a
+gate. **Rin** is the sole independent gate, at milestones only: `mode=adversarial` on the
+finalized plan, `mode=code-review` on the explicit `<base>...<branch>` diff (fresh-context
+review + PR checklist + its cross-vendor arm). **Thomas** authors the plan, dispatches
+both Rin gates, verifies the artifact independently, and owns the merge — never
+rubber-stamping 'green'. Reviewer ≠ author holds because Rin is a separate isolated agent
+AND its cross-vendor arm prefers the other vendor's runtime (§5).
 
-**Slice lifecycle (FW-029).** One active product slice owns one fresh
-`dan:<slice-key>` Herdr session/tab, isolated worktree/branch, and PR. Parallel slices share
-none of those resources; sequential slices may reuse a project/epic workspace but never a
-Dan session. `/compact` stays within a slice after a durable checkpoint; `/clear` is not
-continuation or cleanup. After verified merge or explicit owner-approved abandonment,
-Thomas closes the exact slice-owned tab when another tab remains; when it is last, Thomas
-closes only the exact root-managed workspace with no owner resources (Herdr cannot close a
-last tab), then retires the worktree/branch. Root-managed workspace ownership is durable
-and inherited by every parallel slice that reuses it; it never depends on which slice
-finishes last. A survivor must record owner, reason, and next action.
+**Slice lifecycle (FW-029).** One active product slice owns one fresh Herdr slice tab
+`slice:<slice-key>` (Dan lead pane `dan:<slice-key>` + James executor pane
+`james:<slice-key>`), one isolated worktree/branch, and one PR. James is the only writer;
+Dan stays read-only. Parallel slices share none of those resources; sequential slices may
+reuse a project/epic workspace but never a slice session. `/compact` stays within a slice
+after a durable checkpoint (both sessions); `/clear` is not continuation or cleanup. After
+verified merge or explicit owner-approved abandonment, Thomas closes the exact slice tab
+(retiring both panes) when another tab remains; when it is last, Thomas closes only the
+exact root-managed workspace with no owner resources (Herdr cannot close a last tab), then
+retires the worktree/branch. Root-managed workspace ownership is durable and inherited by
+every parallel slice that reuses it; it never depends on which slice finishes last. A
+survivor must record owner, reason, and next action.
 
-**Independent Codex gate frequency — end-of-phase only, ONE pass, never inside an
-iteration loop** (owner 2026-07-16: continuous cross-vendor Codex gates stalled delivery;
-Dan's selected author runtime plus Rin's fresh Claude context carry the in-loop review).
-The slice pipeline has three phase ends; Codex runs at most TWICE:
+**Independent gate frequency — Rin at milestones only; its cross-vendor arm end-of-phase,
+ONE pass, never inside an iteration loop** (owner 2026-07-16: continuous cross-vendor
+gates stalled delivery; Dan's formative senior review of James carries the in-loop work).
+The slice pipeline has three phase ends; the cross-vendor arm runs at most TWICE:
 
-1. **End of plan:** ONE `/codex:adversarial-review` on the finalized plan (commit the plan
-   first, `--base <ref>`; focus text advisory, not scope). Resolve findings once (fix or
-   wontfix-with-reason under `## Plan gate` in the plan file) → build. No plan re-gate loop.
-2. **Dev loop (Dan): author runtime only.** Dan uses the selected Claude or Codex runtime
-   for implementation and author self-review; it does not count as independent approval.
-3. **End of review:** after Rin's Claude review converges, ONE `/codex:review --base <ref>`
-   on the final SHA before merge (review ≠ rescue; raw `codex exec` fallback only). Fix
-   findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a loop.
+1. **End of plan:** Rin `mode=adversarial` on the finalized plan — ONE cross-vendor
+   adversarial pass (commit the plan first, `--base <ref>`; focus text advisory, not
+   scope). Resolve findings once (fix or wontfix-with-reason under `## Plan gate` in the
+   plan file, vendor recorded) → build. No plan re-gate loop.
+2. **Dev loop (Dan + James): author side only.** Dan directs and formatively reviews;
+   James builds and fixes; neither counts as independent approval.
+3. **End of review:** Rin `mode=code-review` on the final SHA before merge, including its
+   ONE cross-vendor pass (`--base <ref>`; review ≠ rescue; raw `codex exec` fallback
+   only; on vendor failover Rin's own lens carries the gate and the report records it).
+   Fix findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a
+   loop.
 
 **Keep the PR diff small enough to converge in one (or few) review passes** (memory
 `FW-007`). A gate surfacing *different* pre-existing findings every pass = too-big diff —
@@ -121,13 +129,14 @@ split the branch rather than grind.
 
 ## 5. Review independence
 
-Reviewer ≠ author: review never runs in the authoring context. For product code the
-independent review is **Rin's fresh-context Claude review + the ONE end-of-review Codex
-pass** (§3; canonical runtime `codex-companion.mjs review --wait --base <ref>`, raw
-`codex exec review` fallback-only) — any additional subagent review is advisory, never a
-substitute. Reviewer gets diff + spec, not the self-report. **Exception — governance/docs-only
-changes:** gated by ONE `/codex:review` on the diff + explicit human accept (§7);
-`/code-review` is not required for doc-only diffs.
+Reviewer ≠ author: the gate never runs in the authoring context. Dan's senior review of
+James is formative (author-side); for product code the independent gate is **Rin's
+fresh-context milestone review + its ONE end-of-review cross-vendor pass** (§3; canonical
+runtime `codex-companion.mjs review --wait --base <ref>`, raw `codex exec review`
+fallback-only; vendor failover recorded) — any additional subagent review is advisory,
+never a substitute. Reviewer gets diff + spec, not the self-report. **Exception —
+governance/docs-only changes:** gated by ONE cross-vendor review pass on the diff +
+explicit human accept (§7); the full Rin gate is not required for doc-only diffs.
 
 ## 6. Security
 

@@ -74,8 +74,16 @@ budget_check() { # <label> <limit> <count>
   if [[ "$3" -gt "$2" ]]; then echo "OVER: $1 = $3 words (budget $2)"; FOUND=1; else echo "ok: $1 = $3/$2 words"; fi
 }
 if [[ -d .claude/rules ]]; then
-  RULES_TOTAL=$(cat .claude/rules/*.md 2>/dev/null | wc -w | tr -d ' ')
-  budget_check ".claude/rules/ total" 1100 "${RULES_TOTAL:-0}"
+  # Path-scoped rules (frontmatter `paths:`) load only when matching files are touched —
+  # they don't bill every session, so the always-on budget excludes them.
+  RULES_TOTAL=0
+  for r in .claude/rules/*.md; do
+    if head -1 "$r" | grep -q '^---$' && sed -n '2,20p' "$r" | grep -q '^paths:'; then
+      continue
+    fi
+    RULES_TOTAL=$((RULES_TOTAL + $(wc -w < "$r")))
+  done
+  budget_check ".claude/rules/ always-on total" 1100 "$RULES_TOTAL"
 fi
 [[ -f .claude/agents/rin-reviewer.md ]] && budget_check "rin-reviewer.md" 1200 "$(wc -w < .claude/agents/rin-reviewer.md | tr -d ' ')"
 [[ -f .claude/agents/thomas-leader.md ]] && budget_check "thomas-leader.md" 1100 "$(wc -w < .claude/agents/thomas-leader.md | tr -d ' ')"

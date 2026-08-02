@@ -173,7 +173,8 @@ Run checks proportional to what changed:
   the map does not name as a defect rather than normalizing it;
 - when the project uses opencode (CLI present or orchestrator.md assigns roles to it):
   confirm the four `.opencode/agents/` adapters are staged and appear in
-  `opencode agent list` run from the project root, and that an opencode row derives a
+  `opencode agent list --pure` run from the project root (`--pure` skips external
+  plugins that can filter project agents out of the listing), and that an opencode row derives a
   valid launcher (`opencode run -i --auto -m <provider/model> --variant <effort>
   --agent <role>`); a missing opencode CLI is not a failure — the runtime is optional;
 - confirm Claude skill links resolve and runtime-specific Codex skills are not exposed as

@@ -14,8 +14,12 @@ artifact contract.
 ## Inputs and resolution
 
 - per-role runtime/model/effort from `.agents/orchestrator.md` (the default source)
-- `runtime=claude|codex|opencode` (optional explicit per-dispatch override, applied to a
-  named role's row for this dispatch only — never written back to the file)
+- `runtime=claude|codex|opencode` (optional explicit per-dispatch override; never
+  written back to the file). **An override re-resolves the WHOLE row, not just the
+  Runtime cell (FW-030):** the named role uses the orchestrator.md row that already
+  targets that runtime (its Fallback or another-provider row) — runtime + model + effort
+  together. Never keep the active row's model/effort under a different runtime, and if
+  no row targets the overridden runtime for that role, STOP and ask — don't invent one.
 - `visibility=herdr|headless` (default `herdr`)
 - workspace label (project/epic), stable slice key, slice branch, base, worktree path,
   spec/issue path, owner intent, acceptance criteria, validation commands, and expected
@@ -85,7 +89,9 @@ For every role whose resolved runtime is codex, verify
 overwrite silently; provide the exact copy/diff/validation actions and request explicit
 owner confirmation. opencode roles need no machine profile — model/variant travel on the
 launch command, and the role adapters are project-tracked `.opencode/agents/<role>.md`
-files; verify they list via `opencode agent list` from the worktree (opencode resolves
+files; verify they list via `opencode agent list --pure` from the worktree — `--pure`
+skips external plugins, which can otherwise filter the project agents out of the
+listing (opencode resolves
 project agents FROM the cwd, so the mandatory cwd gate below applies identically).
 
 ## One slice, one session set

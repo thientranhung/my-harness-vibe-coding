@@ -1,6 +1,6 @@
 ---
 name: dispatch-slice
-description: Shared Claude Code and Codex recipe for dispatching one product slice as a visible Herdr slice tab — Dan (senior slice lead) in the root pane orchestrating James (executor) in a sibling pane over one isolated worktree. Runtime/model/effort resolve PER ROLE from .agents/orchestrator.md (mixed-runtime slices are legal); runtime=claude|codex is an explicit per-dispatch override. Supports visibility=herdr|headless; defaults to visibility=herdr and fails closed when neither orchestrator.md nor an override resolves a role.
+description: Shared recipe for dispatching one product slice as a visible Herdr slice tab on any supported runtime (Claude Code, Codex, opencode) — Dan (senior slice lead) in the root pane orchestrating James (executor) in a sibling pane over one isolated worktree. Runtime/model/effort resolve PER ROLE from .agents/orchestrator.md (mixed-runtime slices are legal); runtime=claude|codex|opencode is an explicit per-dispatch override. Supports visibility=herdr|headless; defaults to visibility=herdr and fails closed when neither orchestrator.md nor an override resolves a role.
 ---
 
 # Dispatch Slice — Dan Leads, James Executes
@@ -14,8 +14,8 @@ artifact contract.
 ## Inputs and resolution
 
 - per-role runtime/model/effort from `.agents/orchestrator.md` (the default source)
-- `runtime=claude|codex` (optional explicit per-dispatch override, applied to a named
-  role's row for this dispatch only — never written back to the file)
+- `runtime=claude|codex|opencode` (optional explicit per-dispatch override, applied to a
+  named role's row for this dispatch only — never written back to the file)
 - `visibility=herdr|headless` (default `herdr`)
 - workspace label (project/epic), stable slice key, slice branch, base, worktree path,
   spec/issue path, owner intent, acceptance criteria, validation commands, and expected
@@ -43,15 +43,20 @@ Launcher matrix — runtime/model/effort come from the role's `.agents/orchestra
 row, never from memory:
 
 ```text
-claude lead     → claude --dangerously-skip-permissions --agent dan-senior --model <dan-senior row: Model> --effort <dan-senior row: Effort>
-claude executor → claude --dangerously-skip-permissions --agent james-dev --model <james-dev row: Model> --effort <james-dev row: Effort>
-codex lead      → codex --profile dan-senior --yolo
-codex executor  → codex --profile james-dev --yolo
+claude lead       → claude --dangerously-skip-permissions --agent dan-senior --model <dan-senior row: Model> --effort <dan-senior row: Effort>
+claude executor   → claude --dangerously-skip-permissions --agent james-dev --model <james-dev row: Model> --effort <james-dev row: Effort>
+codex lead        → codex --profile dan-senior --yolo
+codex executor    → codex --profile james-dev --yolo
+opencode lead     → opencode run -i --auto -m <dan-senior row: Model> --variant <dan-senior row: Effort> --agent dan-senior
+opencode executor → opencode run -i --auto -m <james-dev row: Model> --variant <james-dev row: Effort> --agent james-dev
 ```
 
-Append `--effort <row: Effort>` on Claude launches only when the role's row sets Effort
-(Claude Code accepts low|medium|high|xhigh|max); blank = runtime default. Codex effort is
-not a CLI flag here: the machine profile TOML pins `model_reasoning_effort`
+Append `--effort <row: Effort>` on Claude launches and `--variant <row: Effort>` on
+opencode launches only when the role's row sets Effort (Claude Code accepts
+low|medium|high|xhigh|max; opencode `--variant` takes provider-specific values, e.g.
+high, max, minimal); blank = runtime default. The opencode `--agent`/`--variant` flags
+are binary-verified on opencode 1.18.11 (`opencode run --help`). Codex effort is not a
+CLI flag here: the machine profile TOML pins `model_reasoning_effort`
 (none|minimal|low|medium|high|xhigh|max|ultra).
 
 For every role whose resolved runtime is codex, verify
@@ -59,7 +64,10 @@ For every role whose resolved runtime is codex, verify
 (`.codex/profiles/<role>.config.toml`), and agrees with that role's
 `.agents/orchestrator.md` Model/Effort values. If absent or drifted, do not provision or
 overwrite silently; provide the exact copy/diff/validation actions and request explicit
-owner confirmation.
+owner confirmation. opencode roles need no machine profile — model/variant travel on the
+launch command, and the role adapters are project-tracked `.opencode/agents/<role>.md`
+files; verify they list via `opencode agent list` from the worktree (opencode resolves
+project agents FROM the cwd, so the mandatory cwd gate below applies identically).
 
 ## One slice, one session set
 
@@ -148,8 +156,8 @@ Before launch, print:
 
 ```text
 role=dan-senior (lead) + james-dev (executor)
-lead_runtime=<claude|codex from orchestrator.md (or explicit override)>
-executor_runtime=<claude|codex from orchestrator.md (or explicit override)>
+lead_runtime=<claude|codex|opencode from orchestrator.md (or explicit override)>
+executor_runtime=<claude|codex|opencode from orchestrator.md (or explicit override)>
 topology=herdr
 lead_executable=<exact Dan launcher command>
 executor_executable=<exact James launcher command — started later by Dan>
@@ -171,11 +179,16 @@ herdr agent start "dan:<slice-key>" --kind claude --pane <dan-pane-id> --timeout
 
 herdr agent start "dan:<slice-key>" --kind codex --pane <dan-pane-id> --timeout 60000 \
   -- --profile dan-senior --yolo
+
+herdr agent start "dan:<slice-key>" --kind opencode --pane <dan-pane-id> --timeout 60000 \
+  -- run -i --auto -m <dan-senior row: Model> --variant <dan-senior row: Effort> \
+  --agent dan-senior
 ```
 
 Herdr 0.7.5 live smoke verified Codex `agent start` preserves the single-pane topology,
-PATH/CODEX_HOME, and exact argv. If `agent start` fails readiness, inspect with
-`herdr agent read`; the fail-closed fallback is:
+PATH/CODEX_HOME, and exact argv; `--kind opencode` is a supported herdr agent kind
+(verified in the 0.7.5 CLI) but pends its first live dispatch smoke. If `agent start`
+fails readiness, inspect with `herdr agent read`; the fail-closed fallback is:
 
 ```bash
 herdr pane run <pane-id> "<exact launcher command>"
@@ -208,6 +221,10 @@ herdr agent start "james:<slice-key>" --kind claude --pane <returned-james-pane-
 
 herdr agent start "james:<slice-key>" --kind codex --pane <returned-james-pane-id> \
   --timeout 60000 -- --profile james-dev --yolo
+
+herdr agent start "james:<slice-key>" --kind opencode --pane <returned-james-pane-id> \
+  --timeout 60000 -- run -i --auto -m <james-dev row: Model> \
+  --variant <james-dev row: Effort> --agent james-dev
 ```
 
 Dan records the returned James pane ID into the slice handoff (completing the

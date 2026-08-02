@@ -9,11 +9,11 @@ how to WORK ON the package itself.
 
 | Path | Owns |
 |---|---|
-| `harness/` | The PAYLOAD — everything `install.sh` stages verbatim. Runtime-neutral roles + shared skills under `.agents/`, Claude adapters under `.claude/`, Codex agents/profile templates under `.codex/`, governance, scripts, and distilled context |
+| `harness/` | The PAYLOAD — everything `install.sh` stages verbatim. Runtime-neutral roles + shared skills under `.agents/`, Claude adapters under `.claude/`, Codex agents/profile templates under `.codex/`, opencode role adapters under `.opencode/agents/`, governance, scripts, and distilled context |
 | `templates/` | Bootstrap shapes the adaptation agent may use when project-owned `CLAUDE.md`, `AGENTS.md`, `docs/SYSTEM.md`, or `docs/INDEX.md` is missing |
 | `install.sh` | Mechanical staging only: copy one immutable release under `.astraler/releases/<version>/`, set `CANDIDATE`, and print the agent adaptation instruction; never edit project files |
 | `RELEASE-NOTES.md` | Semantic intent for the current immutable release; adaptation reads it before structural diffs |
-| `check-requirements.sh` | Machine doctor — 8 surfaces: Claude CLI, git worktree, Herdr 0.7.5 API + skill, canonical watcher path (hard-required), plus the Codex side (CLI, Claude plugin, role profiles thomas-leader/dan-senior/james-dev) which degrades to single-provider mode with a WARN when one vendor CLI is absent |
+| `check-requirements.sh` | Machine doctor — 8 surfaces: Claude CLI, git worktree, Herdr 0.7.5 API + skill, canonical watcher path (hard-required), plus the Codex side (CLI, Claude plugin, role profiles thomas-leader/dan-senior/james-dev) which degrades to single-provider mode with a WARN when one vendor CLI is absent; opencode is an optional third provider (OK when present, never gates) |
 | `VERSION` | Package version; installed targets carry it as `.claude/harness-version` |
 
 ## Invariants when editing this repo

@@ -117,9 +117,17 @@ else
   warn "~/.claude/scripts/herdr-watch-terminal.sh missing" "the adaptation agent must sync harness/scripts/herdr-watch-terminal.sh after inspecting local drift"
 fi
 
+# opencode — optional third provider; never gates the required flow
+if command -v opencode >/dev/null 2>&1; then
+  ok "opencode CLI ($(command -v opencode)) — optional third provider; can carry roles per orchestrator.md opencode rows"
+fi
+
 if [ "$CHECK_OPTIONAL" -eq 1 ]; then
   echo
   echo "OPTIONAL (project-dependent):"
+  if ! command -v opencode >/dev/null 2>&1; then
+    warn "opencode CLI not on PATH" "optional third provider; needed only when orchestrator.md assigns roles to opencode (e.g. brew install opencode)"
+  fi
   if command -v agent-browser >/dev/null 2>&1; then
     ok "agent-browser CLI ($(command -v agent-browser))"
   else

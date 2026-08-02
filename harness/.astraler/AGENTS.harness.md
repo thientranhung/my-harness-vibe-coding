@@ -15,11 +15,19 @@ owning documentation for the task.
   in the owner-editable `.agents/orchestrator.md`; per-role runtime mixing within one
   slice is legal. A hidden custom subagent is an explicit `visibility=headless`
   exception only.
+- **opencode:** third supported runtime — it reads this file natively via the project
+  `AGENTS.md` (opencode docs: project `AGENTS.md` primary, `CLAUDE.md` fallback). The
+  root leader launches as `opencode run -i --auto --agent thomas-leader` (plus
+  `-m`/`--variant` from the thomas opencode row); role adapters are project-tracked
+  `.opencode/agents/{thomas-leader,dan-senior,james-dev,rin-reviewer}.md` — no
+  machine-local provisioning. Effort maps to the `--variant` flag; models are full
+  `provider/model` IDs from `opencode providers list`.
 - **Single-provider mode:** when a role's assigned runtime is unavailable (CLI missing,
   auth/quota exhausted), the root leader resolves that role from the fallback table in
   `.agents/orchestrator.md` and reports the degradation (which roles re-routed, why).
-  Either vendor alone can carry the whole team; degradation is per-session, never
-  written back to the file.
+  With three providers, a fallback may name any other available provider; one provider
+  alone can carry the whole team. Degradation is per-session, never written back to the
+  file.
 - **Claude Code:** Thomas is the root leader. Persona contracts live in
   `.claude/agents/`; shared recipes live in `.agents/skills/`, with runtime-specific
   recipes in `.claude/skills/`. Use `/dispatch-slice`, `/review-with-rin`, `/codex-gate`,
@@ -42,14 +50,17 @@ other runtime.
 
 ## Runtime parity map (parity = role outcomes, never file lists)
 
-Thomas: `.claude/agents/thomas-leader.md` ↔ codex profile `thomas-leader` · Dan/James:
-`.claude/agents/` wrappers ↔ `~/.codex/` profiles, over `.agents/roles/*.md` · Rin:
-`.claude/agents/rin-reviewer.md` ↔ `.codex/agents/rin-reviewer.toml` · always-on
-behavior: `.claude/rules/*.md` ↔ this file · dispatch/models: `.agents/skills/` +
-`.agents/orchestrator.md` (shared). Intentionally one-sided: the cross-vendor arm
-(`plan-challenger`, codex plugin invocations) is Codex-side by definition;
-`codex-headless-implementor` is an explicit exception; Claude headless is unsupported.
-Any asymmetry not listed here is a defect — report it.
+Thomas: `.claude/agents/thomas-leader.md` ↔ codex profile `thomas-leader` ↔
+`.opencode/agents/thomas-leader.md` · Dan/James: `.claude/agents/` wrappers ↔
+`~/.codex/` profiles ↔ `.opencode/agents/` files, over `.agents/roles/*.md` · Rin:
+`.claude/agents/rin-reviewer.md` ↔ `.codex/agents/rin-reviewer.toml` ↔
+`.opencode/agents/rin-reviewer.md` · always-on behavior: `.claude/rules/*.md` ↔ this
+file (Codex and opencode both reach it through `AGENTS.md`) · dispatch/models:
+`.agents/skills/` + `.agents/orchestrator.md` (shared). Intentionally one-sided: the
+cross-vendor arm (`plan-challenger`, codex plugin invocations) is Codex-side by
+definition; `codex-headless-implementor` is an explicit exception; Claude/opencode
+headless is unsupported; the auxiliary scout/advisor/QA agents are not ported to
+opencode. Any asymmetry not listed here is a defect — report it.
 
 ## Operating invariants
 

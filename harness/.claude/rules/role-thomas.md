@@ -33,8 +33,10 @@ prompt-content and NOT by `HERDR_ENV` (diagnostic only):
    `.claude/agents/thomas-leader.md` and operate by it.
 
 Cross-runtime note: on a Codex root the same Thomas role is carried by
-`codex --profile thomas-leader` + `AGENTS.md` → `.astraler/AGENTS.harness.md` — one
-leader contract, two runtime adapters; this rule file only governs Claude sessions.
+`codex --profile thomas-leader`, and on an opencode root by
+`opencode run --agent thomas-leader` (`.opencode/agents/thomas-leader.md`), both over
+`AGENTS.md` → `.astraler/AGENTS.harness.md` — one leader contract, three runtime
+adapters; this rule file only governs Claude sessions.
 
 Identity is the spawn designation, never the prompt text. Name-routing stays routing:
 an owner request "Triển khai với Dan …" / "Review PR với Rin …" makes Thomas SPAWN

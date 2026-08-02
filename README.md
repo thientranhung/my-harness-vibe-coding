@@ -1,7 +1,7 @@
 # Astraler Harness — Vibe-Coding Operating Framework
 
 A reusable, installable operating framework ("harness") for running serious product work
-with Claude Code or Codex: specialized roles on one harness, isolated dispatch,
+with Claude Code, Codex, or opencode: specialized roles on one harness, isolated dispatch,
 independent PR review, end-of-phase gates, and a governance/doc discipline that keeps a
 long-running project coherent across sessions.
 
@@ -21,6 +21,7 @@ Extracted from a production project where it ran the full build → review → d
 | `harness/.agents/skills/` | Shared methods and orchestration, including runtime-neutral `/dispatch-slice`; the installer exposes applicable shared skills to each runtime |
 | `harness/.claude/settings.json` | Per-repo plugin enablement (Codex plugin on) — installed only if the target has none |
 | `harness/.codex/` | Codex project config, explicit headless custom agents, and the tracked slice-team profile templates under `.codex/profiles/` |
+| `harness/.opencode/` | opencode role adapters (`.opencode/agents/{thomas-leader,dan-senior,james-dev,rin-reviewer}.md`) — project-tracked, staged by install, no machine provisioning |
 | `harness/.agents/skills/codex-*` | Codex-native plan/review/team recipes plus the explicitly named headless implementation exception |
 | `harness/docs/governance/distilled/` | Self-contained BMAD department roster and capability library, loaded selectively as spawn/team context |
 | `harness/.astraler/` | Harness-owned runtime guidance the adaptation agent can wire into project entry docs |
@@ -38,20 +39,22 @@ Extracted from a production project where it ran the full build → review → d
   an adversarial gate on every finalized plan and a code-review gate on every slice/PR and
   epic close, with a cross-vendor arm that records which vendor ran. Identity is resolved
   from HOW a session was spawned, never from prompt text.
-- **One slice team, per-role runtimes, swappable models.** The default on both clients
+- **One slice team, per-role runtimes, swappable models.** The default on every runtime
   is an isolated worktree plus one fresh visible slice tab `slice:<slice-key>` (Dan pane
   `dan:<slice-key>` + James pane `james:<slice-key>`) per active slice. Parallel slices
   share no session, worktree, or branch; sequential slices may share only their
   project/epic workspace. Runtime/model/effort per role live in the owner-editable
   `.agents/orchestrator.md` — mixing runtimes inside one slice is supported (e.g. Dan on
-  Claude + James on Codex). Claude roles launch
+  Claude + James on Codex or opencode). Claude roles launch
   `claude --dangerously-skip-permissions --agent dan-senior|james-dev --model <row Model>`
   (plus `--effort <row Effort>` when set); Codex roles launch
   `codex --profile dan-senior|james-dev --yolo` with the profiles mirroring their rows
-  (model + `model_reasoning_effort`). Adding a provider (e.g. an opencode adapter) is an
-  orchestrator.md + dispatch-skill change, never a role-contract change. Hidden Codex
-  implementation is an owner-requested `visibility=headless` exception, never a slice
-  alias.
+  (model + `model_reasoning_effort`); opencode roles launch
+  `opencode run -i --auto -m <row Model> --variant <row Effort> --agent <role>`.
+  opencode itself is the proof of the adapter architecture: adding it was orchestrator
+  rows + a launcher mapping + thin project-tracked adapters — zero role-contract changes,
+  and the same holds for the next provider. Hidden Codex implementation is an
+  owner-requested `visibility=headless` exception, never a slice alias.
 - **Unconditional worktree isolation.** No spawned agent ever operates in the shared main
   checkout.
 - **Terminal-state hygiene.** `/compact` continues one long slice only after a durable
@@ -72,26 +75,28 @@ Extracted from a production project where it ran the full build → review → d
 
 ## Runtime parity map
 
-The two runtime folders are **thin adapters over one shared truth** — comparing their
+The runtime folders are **thin adapters over one shared truth** — comparing their
 file lists will always show asymmetry, and that is by design. **Parity is measured at
 role outcomes, not file lists; any asymmetry NOT in this map is a defect.**
 
-| Role / capability | Claude surface | Codex surface | Shared truth |
-|---|---|---|---|
-| Thomas (root leader) | `.claude/agents/thomas-leader.md` | `~/.codex/thomas-leader.config.toml` (template `.codex/profiles/`) | `AGENTS.harness.md` invariants + `.agents/orchestrator.md` |
-| Dan (slice lead) | `.claude/agents/dan-senior.md` | `~/.codex/dan-senior.config.toml` (template `.codex/profiles/`) | `.agents/roles/dan-senior.md` |
-| James (executor) | `.claude/agents/james-dev.md` | `~/.codex/james-dev.config.toml` (template `.codex/profiles/`) | `.agents/roles/james-dev.md` |
-| Rin (independent gate) | `.claude/agents/rin-reviewer.md` | `.codex/agents/rin-reviewer.toml` | gate contract inside both adapters + `/review-with-rin` |
-| Cross-vendor arm | codex plugin invocations (`/codex-gate` mechanics) | native review / `plan-challenger` (**Codex-only by definition**) | Rin's gate rules |
-| Headless implementation | — (unsupported) | `codex-headless-implementor` (**explicit exception**) | `codex-dispatch-headless` skill |
-| Scout / advisor / QA | `.claude/agents/{code-scout,governance-advisor,qa-walker}.md` | `.codex/agents/*.toml` (same three) | task briefs |
-| Always-on behavior | `.claude/rules/*.md` (auto-loaded) | `AGENTS.md` → `.astraler/AGENTS.harness.md` | `docs/governance/` |
-| Dispatch / models | `/dispatch-slice` | `$dispatch-slice` | `.agents/skills/dispatch-slice/` + `.agents/orchestrator.md` |
+| Role / capability | Claude surface | Codex surface | opencode surface | Shared truth |
+|---|---|---|---|---|
+| Thomas (root leader) | `.claude/agents/thomas-leader.md` | `~/.codex/thomas-leader.config.toml` (template `.codex/profiles/`) | `.opencode/agents/thomas-leader.md` | `AGENTS.harness.md` invariants + `.agents/orchestrator.md` |
+| Dan (slice lead) | `.claude/agents/dan-senior.md` | `~/.codex/dan-senior.config.toml` (template `.codex/profiles/`) | `.opencode/agents/dan-senior.md` | `.agents/roles/dan-senior.md` |
+| James (executor) | `.claude/agents/james-dev.md` | `~/.codex/james-dev.config.toml` (template `.codex/profiles/`) | `.opencode/agents/james-dev.md` | `.agents/roles/james-dev.md` |
+| Rin (independent gate) | `.claude/agents/rin-reviewer.md` | `.codex/agents/rin-reviewer.toml` | `.opencode/agents/rin-reviewer.md` | gate contract inside the adapters + `/review-with-rin` |
+| Cross-vendor arm | codex plugin invocations (`/codex-gate` mechanics) | native review / `plan-challenger` (**Codex-only by definition**) | — (Rin's own lens, recorded) | Rin's gate rules |
+| Headless implementation | — (unsupported) | `codex-headless-implementor` (**explicit exception**) | — (unsupported) | `codex-dispatch-headless` skill |
+| Scout / advisor / QA | `.claude/agents/{code-scout,governance-advisor,qa-walker}.md` | `.codex/agents/*.toml` (same three) | — (**not ported**; use a Claude/Codex root) | task briefs |
+| Always-on behavior | `.claude/rules/*.md` (auto-loaded) | `AGENTS.md` → `.astraler/AGENTS.harness.md` | native `AGENTS.md` read (docs-confirmed; CLAUDE.md fallback) → same route | `docs/governance/` |
+| Dispatch / models | `/dispatch-slice` | `$dispatch-slice` | same shared skill | `.agents/skills/dispatch-slice/` + `.agents/orchestrator.md` |
 
 Intentional one-sided entries: the cross-vendor arm is Codex-side by definition;
 headless implementation is an explicit owner-requested exception; Claude launchers are
-per-repo agent files while Codex launchers are machine-local profiles — different native
-mechanisms, same role contracts.
+per-repo agent files, Codex launchers are machine-local profiles, and opencode launchers
+are project-tracked `.opencode/agents/` files (no machine provisioning) — different
+native mechanisms, same role contracts; the auxiliary scout/advisor/QA agents are not
+ported to opencode.
 
 ## Requirements (check before installing — Codex side degradable)
 
@@ -108,10 +113,12 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 | 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Rin prefers on a Claude root. Install via `/plugin` in an interactive `claude` session |
 | 7 | **Codex role profiles** — *degradable* | Adaptation compares `.codex/profiles/thomas-leader.config.toml` + `dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
+| 9 | **opencode CLI** (`opencode`) — *optional* | Third provider; needed only when `orchestrator.md` assigns roles to opencode. Role adapters are project files — no machine provisioning |
 
 At least one runtime CLI (rows 1 or 5) is mandatory; the Codex rows (5–7) degrade to
 **single-provider mode** with a `[WARN]`, and the mirror holds when only Codex is
-installed. `check-requirements.sh` reports which mode the machine is in.
+installed. opencode (row 9) is purely additive and never gates the check.
+`check-requirements.sh` reports which mode the machine is in.
 
 Optional, project-dependent: **agent-browser** CLI + skill (only for projects that
 browser-test through a real logged-in Chrome session).
@@ -132,8 +139,8 @@ cd astraler-harness-vibe-coding
 
 `install.sh` is a **stager, not the semantic installer**. It copies one immutable package
 release to `.astraler/releases/<version>/`, updates `.astraler/CANDIDATE`, and changes
-nothing else in the project. Then give the root Claude Code or Codex agent the printed
-instruction:
+nothing else in the project. Then give the root Claude Code, Codex, or opencode agent
+the printed instruction:
 
 ```bash
 Read .astraler/releases/<version>/ADAPT-HARNESS.md completely and execute it.
@@ -183,6 +190,18 @@ receive explicit confirmation before creating or overwriting those machine-local
 The profiles mirror model and reasoning effort from the matching codex rows in
 `.agents/orchestrator.md`.
 
+### Use with opencode
+
+After installation, opencode reads `AGENTS.md` natively (project `AGENTS.md` primary,
+`CLAUDE.md` fallback — per the opencode docs), which routes to
+`.astraler/AGENTS.harness.md`, and discovers the four role adapters in
+`.opencode/agents/`. Launch a root leader with
+`opencode run -i --auto --agent thomas-leader` (add `-m <provider/model>` and
+`--variant <effort>` from the thomas opencode row). Models must be full `provider/model`
+IDs as listed by `opencode providers list`; `opencode providers login` manages
+credentials. No machine-local provisioning is needed — the adapters travel with the
+project.
+
 Claude Code uses `/distilled-team` for the department library through Claude-native
 mechanics. It favors a focused subagent for bounded work. It uses agent teams only when
 teammates need direct coordination and the experimental feature has already been enabled
@@ -195,7 +214,8 @@ needed and preserves existing project truth.
 ## First session in the target (adapt the harness to the project)
 
 The same agent contract handles greenfield projects, existing projects, legacy Astraler
-installs, and later upgrades. Open a root Claude Code or Codex session in the target and
+installs, and later upgrades. Open a root Claude Code, Codex, or opencode session in the
+target and
 paste the instruction printed by `install.sh`:
 
 ```text

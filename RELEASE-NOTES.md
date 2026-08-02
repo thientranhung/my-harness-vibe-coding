@@ -1,61 +1,62 @@
-# Astraler Harness 0.9.1
+# Astraler Harness 0.10.0
 
 ## Release intent
 
-Make the owner's two operating pillars explicit and enforceable, prompted by the parity
-gap the owner found in the first 0.9.0 deployment. Pillar 1: **the harness runs on either
-runtime** — Claude Code or Codex — including graceful **single-provider mode** when the
-other vendor is absent; Thomas reads `.agents/orchestrator.md` as the single dispatch and
-operations switchboard. Pillar 2: **cost efficiency** — the right model at the right
-role, tuned in one file. 0.9.0 left three gaps: no Codex root (Thomas) profile, no
-documented map explaining which Claude↔Codex asymmetries are intentional, and a machine
-doctor that hard-failed without Codex.
+Add **opencode** as the third supported provider — the first real proof of the 0.9
+orchestrator/adapter architecture: a new provider is orchestrator rows + a launcher
+mapping + thin project-tracked adapters, with **zero role-contract changes**. This
+directly serves the owner's two pillars (run on any provider, degrade gracefully to
+fewer; right model at the right role for cost).
 
 ## Behavioral changes
 
-- **Codex Thomas root profile:** new tracked template
-  `.codex/profiles/thomas-leader.config.toml`; a Codex root launches
-  `codex --profile thomas-leader` and carries the same leader contract Claude roots get
-  from `thomas-leader.md` (one leader, two adapters; `role-thomas.md` and
-  `AGENTS.harness.md` state the pairing on their own sides).
-- **orchestrator.md becomes the full switchboard:** the active-assignment table is joined
-  by a complete **Fallback provider** table (every role has a row on the other vendor:
-  thomas gpt-5.6-sol/high, dan-senior gpt-5.6-sol/medium, james-dev
-  claude-sonnet-4-6/max, rin-reviewer gpt-5.6-sol/xhigh). When a role's assigned runtime
-  is unavailable, Thomas resolves it from the fallback row and reports the degradation —
-  per-session, never silent, never written back. Dispatch resolution order: active row →
-  fallback row + degradation report.
-- **Machine doctor degrades instead of failing:** with claude present and codex absent
-  (or the mirror), `check-requirements.sh` reports the Codex-side (or Claude-side)
-  surfaces as `[WARN] single-provider mode` and exits 0; only "no runtime CLI at all"
-  remains fatal. The profile check now covers thomas-leader + dan-senior + james-dev.
-- **Runtime parity map:** README (full table) and `AGENTS.harness.md` (compact form) now
-  map every role/capability → Claude surface ↔ Codex surface ↔ shared truth, naming the
-  intentional one-sided entries (cross-vendor arm, headless exception). Rule: **parity is
-  measured at role outcomes, not file lists; any asymmetry not in the map is a defect.**
-  Adaptation validates installed projects against the map.
+- **opencode role adapters:** new project-tracked
+  `.opencode/agents/{thomas-leader,dan-senior,james-dev,rin-reviewer}.md` (docs-canonical
+  plural directory, verified against opencode 1.18.11 which reads both `agent/` and
+  `agents/`). Thin wrappers over the same runtime-neutral contracts; `mode: primary`;
+  Rin additionally carries `permission: edit: deny`. Staged by install — **no
+  machine-local provisioning** (intentional asymmetry vs Codex profiles, recorded in the
+  parity map).
+- **Launchers:** `opencode run -i --auto -m <provider/model> --variant <effort>
+  --agent <role>`, started in panes via `herdr agent start --kind opencode` (a supported
+  herdr 0.7.5 kind). `--agent` and `--variant` are binary-verified on opencode 1.18.11;
+  `--variant` is opencode's reasoning-effort control (provider-specific values, e.g.
+  high, max, minimal) — opencode does not use `--effort`.
+- **orchestrator.md:** `opencode` is a legal Runtime value; a new "opencode slots
+  (available)" table covers all four roles (james-dev concrete:
+  `opencode-go/gpt-5.6-luna` / max; the other rows are `<provider/model>` placeholders
+  the owner fills from `opencode providers list` — models must be full `provider/model`
+  IDs). Single-provider mode generalizes: with three providers a fallback may name any
+  other available provider.
+- **Always-on route confirmed by docs:** opencode reads project `AGENTS.md` natively
+  (`CLAUDE.md` fallback), so the existing `AGENTS.md` → `.astraler/AGENTS.harness.md`
+  route serves opencode unchanged.
+- **check-requirements.sh:** opencode is an optional third provider — `[OK]` when
+  present, an optional-section note when absent; it never gates the required flow. The
+  claude/codex single-provider degradation logic is unchanged.
+- **Parity map** (README + AGENTS.harness.md) gains the opencode column; intentional
+  one-sided entries: no cross-vendor arm (Rin's own lens carries the gate, recorded), no
+  headless, auxiliary scout/advisor/QA agents not ported.
 
 ## Migration guidance
 
-- Adaptation re-merges `orchestrator.md` (adds the fallback table — preserve owner-tuned
-  active rows), `check-requirements.sh`, README, `AGENTS.harness.md`, `role-thomas.md`,
-  the dispatch-slice resolution order, and the ADAPT validation floors.
-- The new `thomas-leader` Codex profile follows the same explicit-provisioning floor:
-  report missing/drift, provision only with owner confirmation.
-- No role contracts, slice lifecycle, gate rules, or model assignments change; 0.9.0
-  active rows keep working untouched.
+- Adaptation stages `.opencode/agents/` into the project; no machine provisioning and no
+  new owner confirmations are required for opencode.
+- The owner fills the opencode slot rows (full `provider/model` IDs from
+  `opencode providers list`) and swaps a row into Active assignment to route a role
+  through opencode; `opencode providers login` manages credentials.
+- Everything from 0.9.x (slice team, Rin gates, switchboard, single-provider mode,
+  Codex profiles) is unchanged.
 
 ## Validation floors
 
-- With one vendor CLI masked, `check-requirements.sh` exits 0 in single-provider mode
-  and names the degradation; with both absent it fails.
-- A dispatch whose role runtime is unavailable resolves from the fallback row and the
-  session reports which roles re-routed and why; nothing is written back to
-  orchestrator.md.
-- A Codex root under `codex --profile thomas-leader` behaves as Thomas (align → plan →
-  Rin gates → dispatch-slice → verify by artifact → merge + cleanup, Vietnamese
-  conclusion-first reporting).
-- Installed projects check clean against the runtime parity map; unexplained asymmetries
-  are reported as defects.
-- Staging modifies no path outside `.astraler/`; releases remain immutable; all 0.9.0
-  floors (slice lifecycle, Rin gates, worktree isolation, security) unchanged.
+- The four `.opencode/agents/` adapters appear in `opencode agent list` from the project
+  root; an opencode row derives a valid launcher; the mandatory cwd gate applies
+  (opencode resolves project agents from the cwd).
+- A dispatch with an opencode-assigned role produces the same slice topology, one-writer
+  rule, artifact contract, and cleanup as the other runtimes. **Pending:** the first live
+  opencode dispatch smoke (herdr `--kind opencode` readiness + `--variant` acceptance
+  end-to-end).
+- Absent opencode CLI changes nothing: check-requirements still passes and claude/codex
+  behavior is untouched.
+- Staging modifies no path outside `.astraler/`; releases remain immutable.

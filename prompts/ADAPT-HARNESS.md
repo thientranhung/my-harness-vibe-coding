@@ -31,12 +31,16 @@ Classify candidate material before editing:
   `docs/INDEX.md`, domain docs, ops skills, environment and deployment instructions.
   Templates are scaffolds for missing files, never authority over existing project truth.
 - **Runtime-specific:** Claude Code Markdown/YAML agents and `/skills` stay Claude-native;
-  Codex TOML agents and `$skills` stay Codex-native. Do not translate mechanics by analogy.
-- **Persistent behavior by runtime:** Codex loads behavioral operating invariants through
-  project-owned `AGENTS.md` (routed to `.astraler/AGENTS.harness.md`) and reusable workflows
+  Codex TOML agents and `$skills` stay Codex-native; opencode role adapters
+  (`.opencode/agents/*.md`) stay opencode-native. Do not translate mechanics by analogy.
+- **Persistent behavior by runtime:** Codex and opencode load behavioral operating
+  invariants through project-owned `AGENTS.md` (routed to `.astraler/AGENTS.harness.md`
+  — opencode reads `AGENTS.md` natively, `CLAUDE.md` fallback) and reusable workflows
   through `.agents/skills/`; Claude loads `.claude/rules/*.md` plus its adapters. Codex
   `.rules` files are command execution policy, not a behavioral substitute. When a shared
-  invariant changes, update the runtime-neutral role/skill and both always-on routes.
+  invariant changes, update the runtime-neutral role/skill and every always-on route.
+  opencode role adapters need no machine provisioning — `.opencode/agents/` files are
+  project-tracked and staged by install.
 - **Shared roles, runtime adapters:** `.agents/roles/dan-senior.md` (slice lead) and
   `.agents/roles/james-dev.md` (executor) are the slice-team role contracts; role →
   runtime/model/effort lives in the owner-editable `.agents/orchestrator.md` (the single
@@ -143,9 +147,14 @@ Run checks proportional to what changed:
   correctly, and that single-provider mode resolves every role from the fallback table
   with the degradation reported, never silent;
 - verify the installed project against the runtime parity map (package README /
-  `AGENTS.harness.md`): every role reaches its outcome on both configured runtimes
-  through the mapped surfaces, and report any asymmetry the map does not name as a
-  defect rather than normalizing it;
+  `AGENTS.harness.md`): every role reaches its outcome on every configured runtime
+  through the mapped surfaces — including the opencode column — and report any asymmetry
+  the map does not name as a defect rather than normalizing it;
+- when the project uses opencode (CLI present or orchestrator.md assigns roles to it):
+  confirm the four `.opencode/agents/` adapters are staged and appear in
+  `opencode agent list` run from the project root, and that an opencode row derives a
+  valid launcher (`opencode run -i --auto -m <provider/model> --variant <effort>
+  --agent <role>`); a missing opencode CLI is not a failure — the runtime is optional;
 - confirm Claude skill links resolve and runtime-specific Codex skills are not exposed as
   Claude slash skills;
 - confirm both runtime routes preserve the slice lifecycle: one active slice → one fresh
@@ -161,7 +170,7 @@ Run checks proportional to what changed:
   shell), Dan's James-pane creation in the same tab, an additional parallel slice in the
   same project/epic workspace, a long slice across compaction, sequential slices, and
   terminal cleanup with no unexplained Herdr or Git survivors;
-- confirm Rin's milestone gates are wired on both runtimes (adversarial plan gate,
+- confirm Rin's milestone gates are wired on every configured runtime (adversarial plan gate,
   code-review PR/epic gate) with the cross-vendor arm preferred, failover legal, and the
   vendor recorded in gate reports — and that no standalone end-of-phase Codex gate layer
   survives as an independent requirement;

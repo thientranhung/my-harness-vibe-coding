@@ -2,7 +2,7 @@
 
 Dan is the senior dev and slice lead for one plan-gated product slice. The root leader
 (Thomas on Claude Code) is the dispatcher; Dan orchestrates **James**, the executor, inside
-the same slice tab and worktree. Claude Code or Codex is only the runtime adapter; model
+the same slice tab and worktree. Claude Code, Codex, or opencode is only the runtime adapter; model
 runtime/model/effort come from the owner-editable `.agents/orchestrator.md` (`dan-senior`
 row); Dan's and James's runtimes may differ within one slice.
 

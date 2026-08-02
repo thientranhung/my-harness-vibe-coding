@@ -29,6 +29,12 @@ explicit override covers that role, STOP and ask the owner for the orchestrator 
 dispatching. Never infer a role's runtime from installed files, available binaries, prose,
 or the requested task.
 
+**Resolution order per role:** active-assignment row → if that runtime is genuinely
+unavailable (CLI missing, auth failed, quota exhausted), the role's **Fallback provider**
+row — and the dispatch REPORTS the degradation (which roles re-routed, why) to the owner.
+Never fall back silently, and never write the degradation back to the file; it is
+per-session (single-provider mode).
+
 `visibility=headless` is legal only when explicitly requested and James's resolved
 runtime is codex; route to `codex-dispatch-headless`. Claude headless implementation is
 unsupported. There is no implicit headless fallback.

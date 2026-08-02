@@ -70,7 +70,30 @@ Extracted from a production project where it ran the full build → review → d
 - **Institutional memory.** The `memory/` ledger records real failure modes (FW-xxx) so
   they are engineered away, not repeated.
 
-## Requirements (MANDATORY — check before installing)
+## Runtime parity map
+
+The two runtime folders are **thin adapters over one shared truth** — comparing their
+file lists will always show asymmetry, and that is by design. **Parity is measured at
+role outcomes, not file lists; any asymmetry NOT in this map is a defect.**
+
+| Role / capability | Claude surface | Codex surface | Shared truth |
+|---|---|---|---|
+| Thomas (root leader) | `.claude/agents/thomas-leader.md` | `~/.codex/thomas-leader.config.toml` (template `.codex/profiles/`) | `AGENTS.harness.md` invariants + `.agents/orchestrator.md` |
+| Dan (slice lead) | `.claude/agents/dan-senior.md` | `~/.codex/dan-senior.config.toml` (template `.codex/profiles/`) | `.agents/roles/dan-senior.md` |
+| James (executor) | `.claude/agents/james-dev.md` | `~/.codex/james-dev.config.toml` (template `.codex/profiles/`) | `.agents/roles/james-dev.md` |
+| Rin (independent gate) | `.claude/agents/rin-reviewer.md` | `.codex/agents/rin-reviewer.toml` | gate contract inside both adapters + `/review-with-rin` |
+| Cross-vendor arm | codex plugin invocations (`/codex-gate` mechanics) | native review / `plan-challenger` (**Codex-only by definition**) | Rin's gate rules |
+| Headless implementation | — (unsupported) | `codex-headless-implementor` (**explicit exception**) | `codex-dispatch-headless` skill |
+| Scout / advisor / QA | `.claude/agents/{code-scout,governance-advisor,qa-walker}.md` | `.codex/agents/*.toml` (same three) | task briefs |
+| Always-on behavior | `.claude/rules/*.md` (auto-loaded) | `AGENTS.md` → `.astraler/AGENTS.harness.md` | `docs/governance/` |
+| Dispatch / models | `/dispatch-slice` | `$dispatch-slice` | `.agents/skills/dispatch-slice/` + `.agents/orchestrator.md` |
+
+Intentional one-sided entries: the cross-vendor arm is Codex-side by definition;
+headless implementation is an explicit owner-requested exception; Claude launchers are
+per-repo agent files while Codex launchers are machine-local profiles — different native
+mechanisms, same role contracts.
+
+## Requirements (check before installing — Codex side degradable)
 
 The harness method leans on real tooling. Staging does not inspect the machine; the
 adaptation agent runs `./check-requirements.sh` while validating the applied runtime:
@@ -81,10 +104,14 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 | 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for the slice team/Rin |
 | 3 | **herdr 0.7.5+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
-| 5 | **Codex CLI** (`codex`) | The preferred cross-vendor arm of Rin's milestone gates |
-| 6 | **Codex plugin in Claude Code** (`codex@…`) | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Rin prefers on a Claude root. Install via `/plugin` in an interactive `claude` session |
-| 7 | **Codex slice profiles** | Adaptation compares `.codex/profiles/dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
+| 5 | **Codex CLI** (`codex`) — *degradable* | The preferred cross-vendor arm of Rin's milestone gates. Absent → single-provider mode: Rin fails over to the same-vendor lens, Codex-assigned roles use fallback rows |
+| 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Rin prefers on a Claude root. Install via `/plugin` in an interactive `claude` session |
+| 7 | **Codex role profiles** — *degradable* | Adaptation compares `.codex/profiles/thomas-leader.config.toml` + `dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
+
+At least one runtime CLI (rows 1 or 5) is mandatory; the Codex rows (5–7) degrade to
+**single-provider mode** with a `[WARN]`, and the mirror holds when only Codex is
+installed. `check-requirements.sh` reports which mode the machine is in.
 
 Optional, project-dependent: **agent-browser** CLI + skill (only for projects that
 browser-test through a real logged-in Chrome session).

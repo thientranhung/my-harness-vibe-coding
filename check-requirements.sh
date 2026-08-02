@@ -18,11 +18,16 @@ echo "Astraler harness — requirements check"
 echo
 echo "REQUIRED:"
 
-# 1. Claude Code CLI
-if command -v claude >/dev/null 2>&1; then
+HAVE_CLAUDE=0; command -v claude >/dev/null 2>&1 && HAVE_CLAUDE=1
+HAVE_CODEX=0;  command -v codex  >/dev/null 2>&1 && HAVE_CODEX=1
+
+# 1. Claude Code CLI — degradable to Codex-only single-provider mode when codex is present
+if [ "$HAVE_CLAUDE" -eq 1 ]; then
   ok "claude CLI ($(command -v claude))"
+elif [ "$HAVE_CODEX" -eq 1 ]; then
+  warn "claude CLI not on PATH — single-provider mode (Codex-only)" "Claude-assigned roles resolve from the orchestrator.md fallback rows and Rin's gates run on the Codex lens only; install Claude Code to restore the cross-vendor arm: https://claude.com/claude-code"
 else
-  miss "claude CLI not on PATH" "install Claude Code: https://claude.com/claude-code"
+  miss "no runtime CLI on PATH (need claude or codex)" "install Claude Code (https://claude.com/claude-code) and/or the OpenAI Codex CLI"
 fi
 
 # 2. git with worktree support (>= 2.5)
@@ -54,23 +59,38 @@ else
   miss "herdr skill missing" "install the herdr skill into ~/.agents/skills/herdr"
 fi
 
-# 5. Codex CLI — the end-of-phase cross-vendor gate
-if command -v codex >/dev/null 2>&1; then
+# 5–7. Codex surfaces — required for the cross-vendor arm, DEGRADABLE to
+# single-provider mode: with the claude CLI present but codex absent, these report WARN
+# (not MISS) and the harness runs Claude-only — Rin fails over to the same-vendor lens
+# and Codex-assigned roles resolve from the fallback rows in .agents/orchestrator.md.
+codex_gap() { # degradable codex-side gap: WARN in Claude-only mode, MISS otherwise
+  if [ "$HAVE_CLAUDE" -eq 1 ] && [ "$HAVE_CODEX" -eq 0 ]; then
+    warn "$1 — single-provider mode (Claude-only)" "cross-vendor arm unavailable: Rin fails over to the same-vendor lens; Codex-assigned roles resolve from the orchestrator.md fallback rows. $2"
+  else
+    miss "$1" "$2"
+  fi
+}
+
+# 5. Codex CLI — the cross-vendor arm of Rin's gates
+if [ "$HAVE_CODEX" -eq 1 ]; then
   ok "codex CLI ($(command -v codex))"
 else
-  miss "codex CLI not on PATH" "install OpenAI Codex CLI (the preferred cross-vendor arm of Rin gates), e.g. brew install codex"
+  codex_gap "codex CLI not on PATH" "install OpenAI Codex CLI to restore the cross-vendor arm, e.g. brew install codex"
 fi
 
-# 6. Codex plugin installed in Claude Code (provides /codex:review etc.)
+# 6. Codex plugin installed in Claude Code (provides /codex:review etc.) — a Claude-side
+# surface: moot in Codex-only mode
 PLUGINS_JSON="$HOME/.claude/plugins/installed_plugins.json"
-if [ -f "$PLUGINS_JSON" ] && grep -q '"codex@' "$PLUGINS_JSON"; then
+if [ "$HAVE_CLAUDE" -eq 0 ] && [ "$HAVE_CODEX" -eq 1 ]; then
+  warn "Codex plugin check skipped — single-provider mode (Codex-only)" "the plugin lives inside Claude Code; install Claude Code first to restore the cross-vendor arm on a Claude root"
+elif [ -f "$PLUGINS_JSON" ] && grep -q '"codex@' "$PLUGINS_JSON"; then
   ok "Codex plugin in Claude Code (codex@… in installed_plugins.json)"
 else
-  miss "Codex plugin not installed in Claude Code" "in an interactive claude session: /plugin → install 'codex' (marketplace: openai-codex)"
+  codex_gap "Codex plugin not installed in Claude Code" "in an interactive claude session: /plugin → install 'codex' (marketplace: openai-codex)"
 fi
 
-# 7. Codex slice profiles (dan-senior + james-dev) — machine-local, never silently provisioned
-for CODEX_PROFILE_NAME in dan-senior james-dev; do
+# 7. Codex role profiles (thomas-leader + dan-senior + james-dev) — machine-local, never silently provisioned
+for CODEX_PROFILE_NAME in thomas-leader dan-senior james-dev; do
   if [ -f ".codex/profiles/${CODEX_PROFILE_NAME}.config.toml" ]; then
     CODEX_PROFILE_TEMPLATE=".codex/profiles/${CODEX_PROFILE_NAME}.config.toml"
   else

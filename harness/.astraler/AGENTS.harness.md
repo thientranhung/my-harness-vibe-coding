@@ -5,13 +5,21 @@ owning documentation for the task.
 
 ## Runtime routing
 
-- **Codex:** the root session is the leader. Dispatch the slice team through the shared
+- **Codex:** the root session is the leader — launch it as
+  `codex --profile thomas-leader` (template `.codex/profiles/thomas-leader.config.toml`)
+  so the root carries the Thomas contract explicitly; a plain codex root still binds to
+  these instructions. Dispatch the slice team through the shared
   `.agents/skills/dispatch-slice/` recipe into a visible Herdr slice tab: Dan (senior
   lead, profile template `.codex/profiles/dan-senior.config.toml`) orchestrating James
   (executor, `.codex/profiles/james-dev.config.toml`). Role → runtime/model/effort lives
   in the owner-editable `.agents/orchestrator.md`; per-role runtime mixing within one
   slice is legal. A hidden custom subagent is an explicit `visibility=headless`
   exception only.
+- **Single-provider mode:** when a role's assigned runtime is unavailable (CLI missing,
+  auth/quota exhausted), the root leader resolves that role from the fallback table in
+  `.agents/orchestrator.md` and reports the degradation (which roles re-routed, why).
+  Either vendor alone can carry the whole team; degradation is per-session, never
+  written back to the file.
 - **Claude Code:** Thomas is the root leader. Persona contracts live in
   `.claude/agents/`; shared recipes live in `.agents/skills/`, with runtime-specific
   recipes in `.claude/skills/`. Use `/dispatch-slice`, `/review-with-rin`, `/codex-gate`,
@@ -31,6 +39,17 @@ owning documentation for the task.
 
 Never apply one runtime's launch, skill-invocation, subagent, or team mechanics to the
 other runtime.
+
+## Runtime parity map (parity = role outcomes, never file lists)
+
+Thomas: `.claude/agents/thomas-leader.md` ↔ codex profile `thomas-leader` · Dan/James:
+`.claude/agents/` wrappers ↔ `~/.codex/` profiles, over `.agents/roles/*.md` · Rin:
+`.claude/agents/rin-reviewer.md` ↔ `.codex/agents/rin-reviewer.toml` · always-on
+behavior: `.claude/rules/*.md` ↔ this file · dispatch/models: `.agents/skills/` +
+`.agents/orchestrator.md` (shared). Intentionally one-sided: the cross-vendor arm
+(`plan-challenger`, codex plugin invocations) is Codex-side by definition;
+`codex-headless-implementor` is an explicit exception; Claude headless is unsupported.
+Any asymmetry not listed here is a defect — report it.
 
 ## Operating invariants
 

@@ -90,12 +90,12 @@ Integrate the smallest coherent result:
 6. Do not commit, push, merge, change external services, or enable experimental features
    unless the owner explicitly requested that action.
 
-### Codex slice profiles — explicit machine-local provisioning
+### Codex role profiles — explicit machine-local provisioning
 
-The candidate owns `.codex/profiles/dan-senior.config.toml` and
-`.codex/profiles/james-dev.config.toml`; the machine-local destinations are
-`${CODEX_HOME:-$HOME/.codex}/dan-senior.config.toml` and
-`${CODEX_HOME:-$HOME/.codex}/james-dev.config.toml`. A machine-local
+The candidate owns `.codex/profiles/thomas-leader.config.toml`,
+`.codex/profiles/dan-senior.config.toml`, and `.codex/profiles/james-dev.config.toml`;
+the machine-local destinations are the matching
+`${CODEX_HOME:-$HOME/.codex}/<name>.config.toml` files. A machine-local
 `dan-implementor.config.toml` from ≤0.8.1 is superseded — report it and ask the owner
 whether to remove it.
 
@@ -118,12 +118,14 @@ whether to remove it.
    codex --profile james-dev features list
    ```
 
-4. The profiles mirror `model` and `model_reasoning_effort` from the matching codex row
-   in `.agents/orchestrator.md` (the single owner of role → runtime/model/effort — a
+4. Provision `thomas-leader.config.toml` the same way (it mirrors the thomas fallback
+   gpt row) so a Codex root can carry the leader contract explicitly.
+5. The profiles mirror `model` and `model_reasoning_effort` from the matching codex/gpt
+   row in `.agents/orchestrator.md` (the single owner of role → runtime/model/effort — a
    profile that drifts from its row is drift to report). A declined or missing
-   confirmation leaves the Codex slice team unprovisioned and must be recorded as
-   `PENDING` for that runtime, without blocking an installation that enables only the
-   Claude adapter.
+   confirmation leaves the Codex side unprovisioned and must be recorded as `PENDING`
+   for that runtime, without blocking an installation that enables only the Claude
+   adapter (single-provider mode).
 
 ## 4. Validate by artifact
 
@@ -131,12 +133,19 @@ Run checks proportional to what changed:
 
 - inspect `git diff` and ensure unrelated project work remains untouched;
 - parse shell scripts and Codex TOML;
-- compare both Codex slice profile templates with their machine-local destinations,
-  verify they match their `.agents/orchestrator.md` codex rows, and record provisioned,
-  drifted, missing, or declined status;
-- confirm `.agents/orchestrator.md` exists with resolvable rows for dan-senior,
-  james-dev, and rin (Thomas asks the owner and scaffolds it when missing), and that a
-  mixed-runtime slice (per-role runtimes differing) dispatches correctly;
+- compare all three Codex role profile templates (thomas-leader, dan-senior, james-dev)
+  with their machine-local destinations, verify they match their
+  `.agents/orchestrator.md` codex/gpt rows, and record provisioned, drifted, missing, or
+  declined status;
+- confirm `.agents/orchestrator.md` exists with resolvable active AND fallback rows for
+  thomas, dan-senior, james-dev, and rin-reviewer (Thomas asks the owner and scaffolds it
+  when missing), that a mixed-runtime slice (per-role runtimes differing) dispatches
+  correctly, and that single-provider mode resolves every role from the fallback table
+  with the degradation reported, never silent;
+- verify the installed project against the runtime parity map (package README /
+  `AGENTS.harness.md`): every role reaches its outcome on both configured runtimes
+  through the mapped surfaces, and report any asymmetry the map does not name as a
+  defect rather than normalizing it;
 - confirm Claude skill links resolve and runtime-specific Codex skills are not exposed as
   Claude slash skills;
 - confirm both runtime routes preserve the slice lifecycle: one active slice → one fresh

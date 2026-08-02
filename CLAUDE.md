@@ -73,6 +73,6 @@ git -C "$D" status --short                     # only .astraler/ is new
 ## Known deployments
 
 Installed targets (check their `.claude/harness-version` when debugging): the origin
-project `etsy-fulfillment-thanh` (pre-package, files predate v0.1.0 — treat as drift
-source, not a clean install), and `Doodle Dream` at
-`~/Documents/1.DATA/5.Web2app/Research PWA` (v0.2.0).
+project `etsy-fulfillment-thanh` (v0.9.0 applied 2026-08-02, upgraded from v0.6.0; as the
+pre-package origin it remains the most likely drift source — its local edits predate the
+package), and `Doodle Dream` at `~/Documents/1.DATA/5.Web2app/Research PWA` (v0.2.0).

@@ -81,21 +81,26 @@ herdr workspace list
 
 Resolve the project/epic workspace from `herdr workspace list`. Reuse an exact existing
 workspace only when it represents the same project/epic and its durable workspace entry
-matches the returned ID. Otherwise create one with the worktree cwd and immediately record
-`workspace_managed_by_root=true` at workspace level:
+matches the returned ID. Otherwise create one with the repo-root cwd and immediately record
+`workspace_managed_by_root=true` at workspace level. The workspace is project/epic-scoped
+and outlives any one slice, while a slice's worktree is removed at that slice's cleanup —
+so the workspace's default cwd must stay durable, not bound to the first slice's worktree:
 
 ```bash
-herdr workspace create --label "<workspace-label>" --cwd <worktree-path> --no-focus
+herdr workspace create --label "<workspace-label>" --cwd <repo-root> --no-focus
 ```
 
 A new workspace already owns an initial tab and root pane. Read the create response, then
 `herdr tab list --workspace <workspace-id>` and `herdr pane list --workspace
 <workspace-id>`; rename and use that initial tab/pane for the first slice instead of
-creating a redundant shell:
+creating a redundant shell, then direct that pane into the first slice's worktree
+explicitly (the workspace cwd above is repo-root, not the worktree):
 
 ```bash
 herdr tab rename <returned-initial-tab-id> "dan:<slice-key>"
 herdr pane rename <returned-root-pane-id> "dan:<slice-key>"
+herdr pane send-text <returned-root-pane-id> "cd <worktree-path>"
+herdr pane send-keys <returned-root-pane-id> Enter
 ```
 
 When the exact project/epic workspace already exists, never repurpose one of its existing

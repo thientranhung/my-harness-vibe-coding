@@ -18,11 +18,16 @@ Confirm that:
 
 - you were launched as `--agent dan-implementor`;
 - the current checkout is the isolated worktree named in the dispatch;
-- the Herdr tab is the visible Dan tab;
+- the Herdr tab is the slice-labelled `dan:<slice-key>` tab;
 - the brief includes branch, base, spec, acceptance criteria, owner intent, and
   validation commands.
 
 Claude-specific mechanisms may satisfy the neutral outcomes: use applicable project
 skills for testing and simplification, then perform the Standards/Spec author self-review.
 Do not describe that author pass as independent review. Never run the final gate, merge,
-or clean up the worktree; Thomas owns those steps.
+or clean up the worktree; the root leader owns those steps.
+
+For long slices, checkpoint durable state (branch/SHA, acceptance progress, exact checks,
+blockers, next action) before manual compaction, and re-ground from that checkpoint after
+manual or automatic compaction. Never use `/clear` to cross slice boundaries; a new slice
+requires a fresh dispatched session/tab/worktree.

@@ -59,6 +59,12 @@ Classify candidate material before editing:
   gates are absorbed into Rin's milestone gates (`mode=adversarial` / `mode=code-review`
   with a cross-vendor arm + vendor recording); do not keep a second independent Codex
   gate layer.
+- **0.11.0 token diet:** the always-on rules (`.claude/rules/*.md`), the Thomas/Rin
+  persona files, and `AGENTS.harness.md` were compressed with zero semantic change.
+  On upgrade, replace these harness-owned bodies wholesale; REPORT any project-local
+  additions found in them and carry the additions over rather than silently dropping
+  them. Do not re-expand them: `docs-staleness-audit.sh` AXIS 4 enforces their word
+  budgets.
 - **Optional context:** `docs/governance/distilled/` is a selective role/capability
   library. Preserve it as reference material; do not inject the whole folder into
   always-loaded context.

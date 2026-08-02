@@ -235,23 +235,16 @@ conditions): **`rules.md` §7**. Ledger:
 2. **Slices are the checkpoints.** A long task is a chain of small branch→PR→merge
    slices; merged PRs are the durable progress. Stopping mid-slice → commit WIP to the
    slice branch + record the exact resume point in `STATUS.md` → Now.
-3. **Context is slice-scoped.** One slice team (Dan session + James session) handles one
-   slice. Before manual `/compact` in either session, record branch/SHA, acceptance
-   progress, exact checks, blockers, and next action in the configured
-   issue/`STATUS.md`/handoff artifact; after manual or automatic compaction, re-ground
-   from that artifact + `git log` + the current diff. `/clear` starts a fresh chat and is
-   never continuation, worktree rebinding, or cross-slice reuse; Thomas dispatches a fresh
-   slice tab/worktree for the next slice.
-4. **Terminal cleanup is a checkpoint too.** After artifact verification and verified
-   merge or explicit owner-approved abandonment, Thomas inspects the exact returned
-   workspace/tab IDs. Herdr cannot close the last tab: close the slice tab (retiring both
-   the Dan and James panes) when another tab remains; when the slice tab is last, close
-   the exact root-managed workspace only if no owner resource remains; otherwise STOP for
-   an owner decision. Workspace ownership is a durable project/epic record inherited by
-   every parallel slice, not a property of whichever slice finishes last. Verify both
-   panes are gone, then retire the worktree and branch. Sequential slices may share a
-   project/epic workspace, never a slice session. Any retained Herdr or Git resource
-   records its owner, reason, and next action.
+3. **Context is slice-scoped.** One slice team handles one slice. Before manual
+   `/compact` in either session: durable checkpoint (branch/SHA, acceptance progress,
+   exact checks, blockers, next action) in the configured issue/`STATUS.md`/handoff
+   artifact; re-ground from it + `git log` + the current diff after any compaction.
+   `/clear` never continues, rebinds, or crosses slices — the next slice gets a fresh
+   tab/worktree.
+4. **Terminal cleanup is a checkpoint too.** Binding rule: rules §3 (Slice lifecycle);
+   exact decision tree and commands: `dispatch-slice`. Retire the slice tab
+   (both panes, by returned IDs) before Git cleanup; ambiguous workspace ownership →
+   STOP for the owner; any survivor records owner, reason, next action.
 
 Epic whose SHAPE is unknown → `wayfinder` (agent-operated, §3a): map the unknown as
 investigation tickets, resolve until clear, then the normal to-spec → to-tickets → build

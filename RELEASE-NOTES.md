@@ -1,29 +1,39 @@
-# Astraler Harness 0.10.2
+# Astraler Harness 0.11.0
 
 ## Release intent
 
-Owner feedback from live use: `orchestrator.md` had grown into config-plus-manual and was
-hard to edit confidently. It is the owner's switchboard — it should read like one.
+The owner found the always-on surfaces billing every session for incident narratives and
+restated mechanics. This release is a token diet: **zero semantic change** — compression
+and de-duplication only, with FW-reference conservation machine-verified per file.
 
-## Behavioral changes
+## Behavioral changes (of the text, not the method)
 
-- **orchestrator.md slimmed 75 → 29 lines, zero semantic change.** Two tables (Active,
-  Fallback) + a six-line header + one opencode example row. All explanatory prose was
-  deleted, not moved: every removed fact already had a single owner elsewhere —
-  effort-flag mapping and the Codex-profile-match floor in
-  `.agents/skills/dispatch-slice/`, the session-start read and rin-row application in
-  `thomas-leader.md`, root launch commands in `AGENTS.harness.md`. The
-  "opencode slots" placeholder table is gone; opencode is used by swapping the example
-  row into a table.
+- **Always-on `.claude/rules/` slimmed 2129 → ~1030 words** (isolation 1036 → ~440,
+  build-loop 516 → ~290, role-thomas 442 → ~200, no-secrets 135 → ~95). Rules now carry
+  the law + `FW-xxx` code only; incident stories and recovery patterns stay in the
+  ledger (`docs/governance/memory/`), which already owned them.
+- **Personas slimmed:** `rin-reviewer.md` 1729 → ~1000, `thomas-leader.md` 1426 → ~910;
+  `AGENTS.harness.md` 872 → ~690. All contracts, modes, checklists, and boundaries
+  retained; duplicated explanations said once.
+- **6-way lifecycle text de-duplicated.** Single owners: full mechanics =
+  `dispatch-slice` skill (unchanged); binding summary = rules §3; always-on floor = one
+  block in `agent-worktree-isolation.md`. build-loop-gates, thomas-leader,
+  working-method §7 and AGENTS.harness now point instead of restating.
+- **Regrowth stopper:** `docs-staleness-audit.sh` gains AXIS 4 — word budgets for the
+  always-on surfaces (`.claude/rules/` total ≤ 1100; rin ≤ 1200; thomas ≤ 1100); over
+  budget fails the audit. Raising a budget requires an owner decision in the same
+  commit.
+- Dropped one dangling pointer (`worktree-agents-stale-base`, referenced nowhere else).
 
 ## Migration guidance
 
-- Installed projects: adaptation replaces the file's structure while preserving the
-  project's tuned rows (three-way merge; owner values win). A hand-edit to the slim
-  shape is an acceptable equivalent — the file is owner-editable.
+- These files are harness-owned: adaptation replaces their bodies wholesale on upgrade
+  and REPORTS any project-local additions it had to carry over instead of silently
+  dropping them.
+- Skills are untouched — on-demand surfaces are the right place for full detail.
 
 ## Validation floors
 
-- orchestrator.md contains exactly two role tables + header + example; every Runtime
-  cell is one of claude/codex/opencode; dispatch still resolves all four roles.
-- All 0.10.x floors unchanged.
+- Per edited file, `grep -o 'FW-[0-9]*' | sort -u` is identical before/after.
+- `docs-staleness-audit.sh` AXIS 4 passes on the installed project.
+- All 0.10.x behavioral floors unchanged (this release changes no behavior).

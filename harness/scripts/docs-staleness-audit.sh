@@ -67,5 +67,19 @@ done
 [[ $DEAD -eq 0 ]] && echo "(clean)" || FOUND=1
 
 echo
+echo "=== AXIS 4: always-on word budgets (these surfaces bill every session) ==="
+# Budgets guard the 0.11.0 token diet against regrowth; raise one only with an owner
+# decision recorded in the same commit.
+budget_check() { # <label> <limit> <count>
+  if [[ "$3" -gt "$2" ]]; then echo "OVER: $1 = $3 words (budget $2)"; FOUND=1; else echo "ok: $1 = $3/$2 words"; fi
+}
+if [[ -d .claude/rules ]]; then
+  RULES_TOTAL=$(cat .claude/rules/*.md 2>/dev/null | wc -w | tr -d ' ')
+  budget_check ".claude/rules/ total" 1100 "${RULES_TOTAL:-0}"
+fi
+[[ -f .claude/agents/rin-reviewer.md ]] && budget_check "rin-reviewer.md" 1200 "$(wc -w < .claude/agents/rin-reviewer.md | tr -d ' ')"
+[[ -f .claude/agents/thomas-leader.md ]] && budget_check "thomas-leader.md" 1100 "$(wc -w < .claude/agents/thomas-leader.md | tr -d ' ')"
+
+echo
 [[ $FOUND -eq 1 ]] && echo "RESULT: findings above — verify each against code/truth-model before editing." || echo "RESULT: all clean."
 exit $FOUND

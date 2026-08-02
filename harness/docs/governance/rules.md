@@ -81,18 +81,16 @@ both Rin gates, verifies the artifact independently, and owns the merge — neve
 rubber-stamping 'green'. Reviewer ≠ author holds because Rin is a separate isolated agent
 AND its cross-vendor arm prefers the other vendor's runtime (§5).
 
-**Slice lifecycle (FW-029).** One active product slice owns one fresh Herdr slice tab
-`slice:<slice-key>` (Dan lead pane `dan:<slice-key>` + James executor pane
-`james:<slice-key>`), one isolated worktree/branch, and one PR. James is the only writer;
-Dan stays read-only. Parallel slices share none of those resources; sequential slices may
-reuse a project/epic workspace but never a slice session. `/compact` stays within a slice
-after a durable checkpoint (both sessions); `/clear` is not continuation or cleanup. After
-verified merge or explicit owner-approved abandonment, Thomas closes the exact slice tab
-(retiring both panes) when another tab remains; when it is last, Thomas closes only the
-exact root-managed workspace with no owner resources (Herdr cannot close a last tab), then
-retires the worktree/branch. Root-managed workspace ownership is durable and inherited by
-every parallel slice that reuses it; it never depends on which slice finishes last. A
-survivor must record owner, reason, and next action.
+**Slice lifecycle (FW-029).** One active slice = one Herdr tab `slice:<slice-key>`
+(panes `dan:` + `james:`), one isolated worktree/branch, one PR; James the only writer,
+Dan read-only. Parallel slices share none of these; sequential slices may reuse a
+project/epic workspace, never a slice session. `/compact` only within a slice after a
+durable checkpoint (both sessions); `/clear` is not continuation or cleanup. After
+verified merge or explicit owner-approved abandonment, Thomas retires the slice tab
+first (both panes; last-tab / workspace-ownership branches per `dispatch-slice` —
+ownership not provably root-managed → STOP for the owner), then the worktree/branch.
+Ownership is durable, never inferred from finish order. A survivor records owner,
+reason, next action.
 
 **Independent gate frequency — Rin at milestones only; its cross-vendor arm end-of-phase,
 ONE pass, never inside an iteration loop** (owner 2026-07-16: continuous cross-vendor

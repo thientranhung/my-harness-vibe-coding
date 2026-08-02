@@ -37,13 +37,28 @@ branch, not a file writer):
   reflog after each agent** to confirm nothing was reset/moved.
 - Worktree base hazard: a worktree branched from session-start HEAD is NOT `main` — rebase +
   re-test each slice before its gate (see `worktree-agents-stale-base`).
-- **Lifecycle / cleanup (FW-026) — worktrees are temporary; clean them up or they pile up.** Create
-  Dan's worktree at dispatch (`git worktree add -b <branch> <path> <base>`); Rin's is auto-created by
-  `isolation: "worktree"`. **CLEANUP IS THOMAS-ONLY**, done AFTER the agent has terminated and the merge
-  (or abandonment) is verified: `git worktree remove <path>` + `git branch -d <branch>` (merged) — use
-  `git branch -D` ONLY on an explicit owner-approved abandon. A **running** Dan/Rin must NOT remove its
-  own active worktree or run `branch -D` (that is the destructive-git ban above). Periodic hygiene:
-  `git worktree prune`.
+- **Lifecycle / cleanup (FW-026 + FW-029) — sessions and worktrees are temporary; clean
+  them up or they pile up.** One active slice owns one fresh Dan session, one
+  `dan:<slice-key>` tab/pane, one worktree, and one branch. Parallel slices never share any
+  of them; sequential slices may share a project/epic workspace but never a Dan session.
+  Create Dan's worktree at dispatch (`git worktree add -b <branch> <path> <base>`); Rin's is
+  auto-created by `isolation: "worktree"`. **CLEANUP IS THOMAS-ONLY**, done only after the
+  final transcript/artifact is captured and merge (or explicit owner-approved abandonment)
+  is verified. Herdr 0.7.5 cannot close the last tab: close the exact returned Dan tab ID
+  when another tab remains; when Dan is last, close the exact root-managed workspace only
+  if no owner resource remains; otherwise STOP for an owner decision. Root-managed
+  workspace ownership is durable and inherited by every parallel slice that reuses it;
+  never infer it from the slice that finishes last. Verify the Dan pane
+  is gone, then `git worktree remove <path>` + `git branch -d <branch>` (merged) — use
+  `git branch -D` only on an explicit owner-approved abandon. A **running** Dan/Rin must not
+  remove its own active worktree or run `branch -D`. Periodic hygiene: `git worktree prune`.
+  A retained tab/worktree needs an exact recorded owner, reason, and next action.
+
+- **Context boundary (FW-029).** `/compact` is allowed only inside the same slice after a
+  durable checkpoint (branch/SHA, acceptance progress, checks, blockers, next action) and
+  requires re-grounding after manual or automatic compaction. `/clear` starts a fresh chat;
+  it is neither continuation nor cleanup and never authorizes reuse across slice/worktree
+  boundaries. A new slice gets a fresh Dan session/tab/worktree.
 
 ## Location & naming — worktrees never land "wherever"
 

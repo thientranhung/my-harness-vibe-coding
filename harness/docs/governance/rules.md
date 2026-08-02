@@ -78,9 +78,21 @@ end-of-review Codex pass, and owns the merge — never rubber-stamping 'green'. 
 author holds because Rin is a separate isolated agent AND the final Codex pass is a
 different vendor (§5).
 
-**Codex frequency — end-of-phase only, ONE pass, never inside an iteration loop**
-(owner 2026-07-16: continuous Codex loops stalled delivery; Claude Code carries the
-in-loop review). The slice pipeline has three phase ends; Codex runs at most TWICE:
+**Slice lifecycle (FW-029).** One active product slice owns one fresh
+`dan:<slice-key>` Herdr session/tab, isolated worktree/branch, and PR. Parallel slices share
+none of those resources; sequential slices may reuse a project/epic workspace but never a
+Dan session. `/compact` stays within a slice after a durable checkpoint; `/clear` is not
+continuation or cleanup. After verified merge or explicit owner-approved abandonment,
+Thomas closes the exact slice-owned tab when another tab remains; when it is last, Thomas
+closes only the exact root-managed workspace with no owner resources (Herdr cannot close a
+last tab), then retires the worktree/branch. Root-managed workspace ownership is durable
+and inherited by every parallel slice that reuses it; it never depends on which slice
+finishes last. A survivor must record owner, reason, and next action.
+
+**Independent Codex gate frequency — end-of-phase only, ONE pass, never inside an
+iteration loop** (owner 2026-07-16: continuous cross-vendor Codex gates stalled delivery;
+Dan's selected author runtime plus Rin's fresh Claude context carry the in-loop review).
+The slice pipeline has three phase ends; Codex runs at most TWICE:
 
 1. **End of plan:** ONE `/codex:adversarial-review` on the finalized plan (commit the plan
    first, `--base <ref>`; focus text advisory, not scope). Resolve findings once (fix or
@@ -149,9 +161,10 @@ the loop's essence, none of its ceremony.)
 - **Gate:** governance diffs get ONE `/codex:review` + explicit human accept (§5 doc-only
   exception). Never self-commit a rule change.
 - **Promote to a surface that BINDS at work-time** — strongest that fits: CI/machine check
-  → `.claude/rules/*.md` (auto-loaded; path-scoped when possible) → agent file
-  (`.claude/agents/*.md`) → auto-loaded doc (`AGENTS.md`/`SYSTEM.md`). A lesson living only
-  in the ledger is decoration.
+  → runtime-neutral role/skill (`.agents/roles/`, `.agents/skills/`) → Codex always-on
+  `AGENTS.md` / Claude always-on `.claude/rules/*.md` (path-scoped when possible) → runtime
+  adapter/agent file → owning system doc. Codex `.rules` files govern command execution
+  policy, not behavioral method. A lesson living only in the ledger is decoration.
 - **Measure / self-audit driver: `scripts/docs-staleness-audit.sh`** — one command, three
   axes (old tracked \*.md · fossils of retired names in live docs · dead router links).
   Run it at each feature close and after any retire/rename; **when you retire or rename

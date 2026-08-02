@@ -32,6 +32,11 @@ Classify candidate material before editing:
   Templates are scaffolds for missing files, never authority over existing project truth.
 - **Runtime-specific:** Claude Code Markdown/YAML agents and `/skills` stay Claude-native;
   Codex TOML agents and `$skills` stay Codex-native. Do not translate mechanics by analogy.
+- **Persistent behavior by runtime:** Codex loads behavioral operating invariants through
+  project-owned `AGENTS.md` (routed to `.astraler/AGENTS.harness.md`) and reusable workflows
+  through `.agents/skills/`; Claude loads `.claude/rules/*.md` plus its adapters. Codex
+  `.rules` files are command execution policy, not a behavioral substitute. When a shared
+  invariant changes, update the runtime-neutral role/skill and both always-on routes.
 - **Shared role, runtime adapters:** `.agents/roles/dan-implementor.md` is Dan's role
   contract. The Claude wrapper and Codex profile template adapt that contract to their
   runtimes; do not fork their behavior or route visible Dan through a hidden subagent.
@@ -104,6 +109,17 @@ Run checks proportional to what changed:
   provisioned, drifted, missing, or declined status;
 - confirm Claude skill links resolve and runtime-specific Codex skills are not exposed as
   Claude slash skills;
+- confirm both runtime routes preserve the Dan lifecycle: one active slice → one fresh
+  `dan:<slice-key>` session/tab/worktree/branch; `/compact` only inside a slice after a
+  durable checkpoint; `/clear` never cross-slice reuse; the root leader (Thomas on Claude
+  Code) closes the exact returned tab when another tab remains or closes the exact
+  root-managed workspace when Dan is last (Herdr cannot close a last tab), before Git
+  cleanup after verified merge/approved abandonment; workspace ownership is durable and
+  inherited by every parallel slice that reuses it;
+- validate dispatch topology for a new workspace (reuse its initial tab/pane, no redundant
+  shell), an additional parallel slice in the same project/epic workspace, a long slice
+  across compaction, sequential slices, and terminal cleanup with no unexplained Herdr or
+  Git survivors;
 - verify all referenced files exist and no `{{PROJECT_NAME}}` or generic runtime
   placeholders remain in project-owned entry/truth docs;
 - run `check-requirements.sh` and relevant harness smoke checks when available;

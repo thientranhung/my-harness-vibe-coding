@@ -13,8 +13,9 @@ contract.
 
 - `runtime=auto|claude|codex` (default `auto`)
 - `visibility=herdr|headless` (default `herdr`)
-- workspace label, slice branch, base, worktree path, spec/issue path, owner intent,
-  acceptance criteria, validation commands, and expected artifact
+- workspace label (project/epic), stable slice key, slice branch, base, worktree path,
+  spec/issue path, owner intent, acceptance criteria, validation commands, and expected
+  artifact
 
 `visibility=headless` is legal only when explicitly requested and `runtime=codex`; route
 to `codex-dispatch-headless`. Claude headless Dan is unsupported. There is no implicit
@@ -38,9 +39,33 @@ template `.codex/profiles/dan-implementor.config.toml`. If absent or drifted, do
 provision or overwrite it silently; provide the exact copy/diff/validation actions and
 request explicit owner confirmation.
 
+## One slice, one session
+
+The binding identity is:
+
+```text
+slice → Dan session → Herdr tab/pane → worktree → branch → PR
+```
+
+One active slice gets one fresh Dan session, one role-and-slice-labelled tab
+(`dan:<slice-key>`), one worktree, and one branch. Herdr is the visible control surface;
+the branch/worktree is the actual isolation boundary. Parallel slices never share a pane,
+session, worktree, or branch. Sequential slices may reuse an existing project/epic
+workspace, but they still get fresh tabs/sessions; `/clear` does not turn an old pane into
+a new isolated slice.
+
+Record a durable workspace-level entry in the project/epic `STATUS.md` or configured
+dispatch ledger: workspace ID/label, repo/epic identity, and
+`workspace_managed_by_root=true|false`. A workspace created by the root leader is managed
+until it is closed; that ownership transfers to every later slice that reuses it and does
+not disappear when the creating slice finishes. A pre-existing owner workspace is false.
+Missing or ambiguous ownership fails closed to false. Copy this workspace entry plus the
+returned tab and pane IDs into every slice handoff. Treat IDs as opaque; use them for watch,
+steering, and cleanup, never labels, display order, or examples.
+
 ## Worktree and named tab
 
-`<worktree-path>` is NOT free-form (`.claude/rules/agent-worktree-isolation.md`, FW-028):
+`<worktree-path>` is NOT free-form (FW-028):
 it is the ABSOLUTE path `<repo-parent>/<repo-dir-name>.worktrees/<branch-slug>`
 (branch name with `/` → `-`), never a relative path (a stale shell cwd once resolved
 `../…` INSIDE the repo), never inside the repo checkout, never system tmp. Check
@@ -52,8 +77,33 @@ git worktree list
 git worktree add -b <slice-branch> <worktree-path> <base>   # <worktree-path> ABSOLUTE
 git worktree list   # verify the new entry is exactly <worktree-path>
 herdr workspace list
-herdr workspace create --label "<workspace-label>" --cwd <repo-root> --no-focus
-herdr tab create --workspace <workspace-id> --label dan-implementor \
+```
+
+Resolve the project/epic workspace from `herdr workspace list`. Reuse an exact existing
+workspace only when it represents the same project/epic and its durable workspace entry
+matches the returned ID. Otherwise create one with the worktree cwd and immediately record
+`workspace_managed_by_root=true` at workspace level:
+
+```bash
+herdr workspace create --label "<workspace-label>" --cwd <worktree-path> --no-focus
+```
+
+A new workspace already owns an initial tab and root pane. Read the create response, then
+`herdr tab list --workspace <workspace-id>` and `herdr pane list --workspace
+<workspace-id>`; rename and use that initial tab/pane for the first slice instead of
+creating a redundant shell:
+
+```bash
+herdr tab rename <returned-initial-tab-id> "dan:<slice-key>"
+herdr pane rename <returned-root-pane-id> "dan:<slice-key>"
+```
+
+When the exact project/epic workspace already exists, never repurpose one of its existing
+tabs (it may be owner-owned or another active slice). Create exactly one additional tab for
+the new slice and read its returned pane ID:
+
+```bash
+herdr tab create --workspace <workspace-id> --label "dan:<slice-key>" \
   --cwd <worktree-path> --no-focus
 ```
 
@@ -74,16 +124,19 @@ topology=herdr
 executable=<exact launcher command>
 worktree=<absolute path>
 branch=<slice branch>
+workspace=<returned workspace id>
+workspace_managed_by_root=<true|false inherited from durable workspace record>
+tab=<returned tab id>
 pane=<root pane id>
 ```
 
 Launch in the tab's existing root pane:
 
 ```bash
-herdr agent start dan-implementor --kind claude --pane <pane-id> --timeout 60000 \
+herdr agent start "dan:<slice-key>" --kind claude --pane <pane-id> --timeout 60000 \
   -- --dangerously-skip-permissions --agent dan-implementor --model sonnet
 
-herdr agent start dan-implementor --kind codex --pane <pane-id> --timeout 60000 \
+herdr agent start "dan:<slice-key>" --kind codex --pane <pane-id> --timeout 60000 \
   -- --profile dan-implementor --yolo
 ```
 
@@ -141,10 +194,48 @@ Steering uses the same `agent prompt` first, inspect-on-stall, then low-level fa
 Status is a bell, never the verdict; verify branch movement, diff, tests, final SHA, and
 reported artifact directly.
 
+## Long slice context
+
+Keep one slice in its assigned Dan session. When the conversation grows long, create a
+durable checkpoint before `/compact`: current branch and SHA, clean or intentional WIP
+state, completed acceptance criteria, exact validation results, blockers, and next action
+in the configured issue/`STATUS.md`/handoff artifact. Then `/compact` and re-ground from
+that artifact plus `git log`/the current diff. Runtime auto-compaction has the same
+re-grounding requirement.
+
+Do not use `/clear` mid-slice: it starts a fresh chat and discards the working thread. Do
+not use it to cross slice boundaries either; a new slice gets a fresh Dan tab/session and
+worktree. `/clear` is not cwd, branch, worktree, process, or lifecycle cleanup.
+
 ## Review and cleanup
 
-Dan pushes and returns the artifact. Thomas reads the real diff, dispatches the independent
-reviewer, runs the configured final gate, and alone decides merge. After verified merge:
+Dan pushes and returns the artifact. The root leader (Thomas on Claude Code) reads the real
+diff, dispatches the independent reviewer, runs the configured final gate, and alone decides
+merge. A settled Herdr status does not authorize cleanup. The root leader first captures the
+final transcript/artifact and verifies the merge or an explicit owner-approved abandonment.
+Inspect the exact workspace first. Herdr 0.7.5 refuses to close the last tab in a workspace,
+so cleanup must resolve the topology instead of blindly calling `tab close`:
+
+```bash
+herdr tab list --workspace <returned-workspace-id>
+herdr pane list --workspace <returned-workspace-id>
+```
+
+- If another tab remains, close the exact Dan tab:
+  `herdr tab close <returned-tab-id>`.
+- If Dan is the last tab and the inherited durable
+  `workspace_managed_by_root=true`, and no owner resource or active slice remains, close
+  the exact workspace instead:
+  `herdr workspace close <returned-workspace-id>`.
+- If Dan is the last tab and workspace ownership is false, missing, or ambiguous, STOP: do
+  not close an owner-owned workspace or pretend cleanup succeeded. Record the survivor and
+  ask whether to close the workspace or retain it. Never create a dummy shell merely to
+  hide an orphan.
+
+Re-list the workspace (or all workspaces when it was closed) and verify the Dan tab/pane is
+absent before removing the checkout.
+
+After verified merge:
 
 ```bash
 git worktree remove <worktree-path>
@@ -152,4 +243,7 @@ git branch -d <slice-branch>
 git worktree prune
 ```
 
-Use `-D` only for an explicitly owner-approved abandonment.
+Use `-D` only for an explicitly owner-approved abandonment. Never close a workspace, tab,
+or pane the root leader did not create. Cleanup is complete only when the Herdr Dan
+tab/pane and Git worktree/branch are both retired, or an exact retained-state reason is
+recorded for each survivor.

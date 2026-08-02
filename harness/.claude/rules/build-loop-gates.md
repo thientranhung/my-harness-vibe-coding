@@ -7,14 +7,15 @@ Full method: `docs/governance/working-method.md` (§3–§4, §7) + `docs/govern
 
 - **Three personas, one harness.** **Thomas** (root) aligns → plans → gates the plan →
   dispatches → verifies BY ARTIFACT (diff/test/screenshot, never self-report) → owns merge
-  + worktree cleanup; he does NOT hand-write product slices. **Dan** (herdr pane
-  `claude --dangerously-skip-permissions --agent dan-implementor --model sonnet`, own worktree, named
-  pane) builds and runs its OWN full loop, **Claude-only** — tdd + `/simplify` +
-  `/code-review` on its own diff → fixes to green → pushes. **Rin** (Agent-tool subagent
+  + Herdr/Git cleanup; he does NOT hand-write product slices. **Dan** (one fresh
+  `dan:<slice-key>` Herdr session/tab + own worktree/branch per slice, using the selected
+  Claude or Codex adapter) builds and runs its OWN runtime-native full loop — tdd +
+  simplify + Standards/Spec author self-review → fixes to green → pushes. **Rin** (Agent-tool subagent
   `subagent_type:"rin-pr-reviewer"` + `isolation:"worktree"`) independently re-reviews the
   explicit `<base>...<branch>` diff + the PR checklist and reports; the fix loop is
-  Thomas-orchestrated, Claude-only (Rin reports → Dan fixes → fresh Rin re-gates the new
-  SHA). Reviewer ≠ author holds because Rin is a separate isolated agent AND the final
+  Thomas-orchestrated (Rin reviews in fresh Claude context → Dan fixes in its selected
+  runtime → fresh Rin re-gates the new SHA). Reviewer ≠ author holds because Rin is a
+  separate isolated agent AND the final
   Codex pass is a different vendor. Dispatch is **always worktree-isolated** —
   unconditional (FW-016; `.claude/rules/agent-worktree-isolation.md`). Non-product work
   (reads/searches/advisory, light governance/ops/doc edits) stays with Thomas.
@@ -33,4 +34,7 @@ Full method: `docs/governance/working-method.md` (§3–§4, §7) + `docs/govern
   diffs: ONE Codex pass + human accept (rules §7).
 - **Long-running work:** epic `STATUS.md` in `.scratch/<slug>/` is the resume contract
   (Now/Done/Next/Blockers/Decisions); re-ground from it + `git log` after any session
-  break or compaction. Merged small PRs are the checkpoints.
+  break or manual/automatic compaction. Before manual `/compact`, record branch/SHA,
+  acceptance progress, exact checks, blockers, and next action. `/clear` never continues or
+  crosses a slice boundary; dispatch a fresh Dan session. Merged small PRs are the
+  checkpoints.

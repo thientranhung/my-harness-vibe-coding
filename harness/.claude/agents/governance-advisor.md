@@ -36,13 +36,15 @@ Governance core (`docs/governance/`):
   review END; in-loop review is Claude — Dan `/code-review` self-gate + Rin independent;
   agent-driven runtime = `codex-companion.mjs`; raw `codex exec` fallback only; review ≠
   rescue), §5 Delegation (model ladder: Sonnet general / Haiku light-read / Opus reserve /
-  Codex end-of-phase; herdr naming convention — named workspace + role-labeled tab (agent name unset, shows the tool)),
+  Codex end-of-phase; Herdr naming convention — project/epic workspace + one fresh
+  `dan:<slice-key>` tab/session/worktree per slice),
   §6 framework self-improvement pointer, §7 Long-running work (epic `STATUS.md` resume
   contract + small merged PRs as checkpoints).
 - **Personas (FW-026) — role contracts are single-owned by the agent files:**
   `.claude/agents/thomas-leader.md` (leader/PM: plan gate, dispatch, verify-by-artifact,
-  end-of-review codex, merge + cleanup) / `dan-implementor.md` (dev build in a herdr pane
-  + worktree; Claude-only loop, `/code-review` self-gate) / `rin-pr-reviewer.md`
+  end-of-review codex, merge + Herdr/Git cleanup) /
+  `.agents/roles/dan-implementor.md` (runtime-neutral dev build in a Herdr tab + worktree;
+  selected-runtime Standards/Spec author self-review) / `rin-pr-reviewer.md`
   (independent review subagent, explicit `<base>...<branch>` refs, always
   `isolation: "worktree"`). Role resolution: `.claude/rules/role-thomas.md`. Worktree
   isolation is unconditional (FW-016).

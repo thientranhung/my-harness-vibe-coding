@@ -59,7 +59,7 @@ Bare-name skills (the shared `.agents/skills/` set) drive product work from the 
 | **Plan gate** | ONE Codex adversarial pass at plan END (§4), run by Thomas | **EVERY plan/spec/design before build — no plan goes to build ungated; resolve findings once, no re-gate loop** |
 | **Triage** | `triage` | label state machine (`docs/agents/triage-labels.md`) |
 | **Prototype (customer UI)** | party-mode · `design-an-interface` · `prototype` | customer-facing surfaces, between to-tickets and Build; review with stakeholder before Build |
-| **Build** | **Dan** — contract in `.agents/roles/dan-implementor.md` | Thomas dispatches a visible named Herdr Dan through the current runtime adapter; Dan owns the full loop: tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → runtime-native simplify → docs-sync → Standards/Spec author self-review → push artifact |
+| **Build** | **Dan** — contract in `.agents/roles/dan-implementor.md` | Thomas dispatches one fresh visible `dan:<slice-key>` Herdr session/tab + isolated worktree/branch per slice through the current runtime adapter; Dan owns the full loop: tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → runtime-native simplify → docs-sync → Standards/Spec author self-review → push artifact |
 | | `diagnosing-bugs` · `qa` | reproduce→minimize→fix / conversational bug report → issues |
 | **Design** | `domain-modeling` · `ubiquitous-language` · `codebase-design` | language + domain model (`docs/agents/domain.md`) |
 | **Simplify** | `/simplify` on the slice diff | after Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
@@ -97,9 +97,10 @@ The review gates (§4) stay unweakened regardless of who ran the upstream workfl
 
 Reviewer ≠ author because review runs **outside the authoring context**: Codex is a
 different vendor; the Claude lens is a fresh context that never sees the author's
-self-report. **Codex frequency rule (owner 2026-07-16): ONE pass at the END of a phase,
-never inside an iteration loop** — continuous Codex loops stalled delivery; Claude Code's
-own review carries the in-loop work. Per slice pipeline Codex runs at most 2×:
+self-report. **Codex frequency rule (owner 2026-07-16): ONE independent Codex pass at the
+END of a phase, never inside an iteration loop** — continuous cross-vendor Codex gates
+stalled delivery; Dan's selected author runtime plus Rin's fresh Claude context carry the
+in-loop work. Per slice pipeline Codex runs at most 2×:
 
 1. **Plan gate (end of plan, every plan).** Hand the finalized plan/spec/design to Codex
    for ONE **adversarial** pass — attack it: wrong assumptions, missing cases, simpler
@@ -136,17 +137,17 @@ deliberately not symlinked (its two-axes philosophy lives on as Dan's author sel
 **Role contracts live in the agent files** (single owners — do not restate elsewhere):
 
 - **Thomas** (`.claude/agents/thomas-leader.md`) — root leader/PM: align → plan → plan gate
-  → dispatch → watch/steer via herdr → verify by artifact → merge + worktree cleanup.
+  → dispatch → watch/steer via herdr → verify by artifact → merge + Herdr/Git cleanup.
 - **Dan** (`.agents/roles/dan-implementor.md`) — runtime-neutral dev-team role: builds the
-  slice in a visible named **Herdr tab** in its own worktree; the Claude and Codex launchers
-  are adapters of this one contract. Dan owns the build loop and author self-review, never
-  the independent approval.
+  slice in one fresh visible **`dan:<slice-key>` Herdr tab/session** in its own
+  worktree/branch; the Claude and Codex launchers are adapters of this one contract. Dan
+  owns the build loop and author self-review, never the independent approval.
 - **Rin** (`.claude/agents/rin-pr-reviewer.md`) — independent PR review: Agent-tool
   subagent, `subagent_type: "rin-pr-reviewer"` + always `isolation: "worktree"`.
 
 **Dispatch mechanics live in the project skills** (single owners of the HOW):
-`/dispatch-dan` (worktree + NAMED workspace/tab — workspace = project/epic, tab = role
-`dan-implementor`, no anonymous tabs — + watcher + cleanup), `/review-with-rin` (context brief +
+`/dispatch-dan` (one slice/session/worktree/branch; workspace = project/epic, tab =
+`dan:<slice-key>`; watcher + explicit Herdr/Git cleanup), `/review-with-rin` (context brief +
 fix loop), `/codex-gate` (§4). Ops recipes: `/run-local-dev` · `/browser-test` ·
 `/deploy-prod` (never-wipe-prod-DB floor; runbook truth stays in `docs/local-dev.md` /
 `docs/deploy.md`).
@@ -213,6 +214,21 @@ conditions): **`rules.md` §7**. Ledger:
 2. **Slices are the checkpoints.** A long task is a chain of small branch→PR→merge
    slices; merged PRs are the durable progress. Stopping mid-slice → commit WIP to the
    slice branch + record the exact resume point in `STATUS.md` → Now.
+3. **Context is slice-scoped.** One Dan session handles one slice. Before manual
+   `/compact`, record branch/SHA, acceptance progress, exact checks, blockers, and next
+   action in the configured issue/`STATUS.md`/handoff artifact; after manual or automatic
+   compaction, re-ground from that artifact + `git log` + the current diff. `/clear`
+   starts a fresh chat and is never continuation, worktree rebinding, or cross-slice reuse;
+   Thomas dispatches a fresh Dan session/tab/worktree for the next slice.
+4. **Terminal cleanup is a checkpoint too.** After artifact verification and verified
+   merge or explicit owner-approved abandonment, Thomas inspects the exact returned
+   workspace/tab IDs. Herdr cannot close the last tab: close the Dan tab when another tab
+   remains; when Dan is last, close the exact root-managed workspace only if no owner
+   resource remains; otherwise STOP for an owner decision. Workspace ownership is a durable
+   project/epic record inherited by every parallel slice, not a property of whichever slice
+   finishes last. Verify the Dan pane is gone, then retire the worktree and branch.
+   Sequential slices may share a project/epic workspace, never a Dan session. Any retained
+   Herdr or Git resource records its owner, reason, and next action.
 
 Epic whose SHAPE is unknown → `wayfinder` (agent-operated, §3a): map the unknown as
 investigation tickets, resolve until clear, then the normal to-spec → to-tickets → build

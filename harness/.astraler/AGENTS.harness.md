@@ -27,6 +27,17 @@ other runtime.
 - Branch → PR → independent review. Never commit product changes directly to `main`.
 - Any state-changing spawned agent works in an isolated worktree. Parallel writers must
   have disjoint file ownership.
+- One active product slice owns one fresh `dan:<slice-key>` Herdr session/tab, worktree,
+  branch, and PR. Sequential slices may reuse a project/epic workspace, never a Dan session.
+  `/compact` stays inside a slice after a durable checkpoint; `/clear` is not continuation,
+  cwd/worktree rebinding, or cleanup.
+- The root leader (Thomas on Claude Code) alone completes both sides of terminal cleanup
+  after verified merge or explicit abandonment. Close the exact Dan tab when another tab
+  remains; if it is last, close only a root-managed workspace with no owner resources
+  (Herdr cannot close a last tab), then retire the worktree/branch. Workspace ownership is
+  durable across every parallel slice that reuses it; never infer ownership from the slice
+  that happens to finish last. Never leave a survivor without a recorded owner, reason, and
+  next action.
 - Verify by artifact: inspect the current diff and run the repository's real checks;
   never accept an agent's summary as proof.
 - Keep project truth in its owning project docs. Update documentation in the same slice
@@ -40,8 +51,11 @@ other runtime.
 - Project rules and gates: `docs/governance/rules.md`
 - Documentation authority: `docs/governance/truth-model.md`
 - Recurring failure memory: `docs/governance/memory/`
-- Claude always-on rules: `.claude/rules/*.md`; they also bind other agents when their
-  content is referenced by the runtime instructions.
+- Codex always-on operating instructions: project-owned `AGENTS.md` routed here; reusable
+  workflow detail: `.agents/skills/`. Codex `.rules` files are command execution policy,
+  not a behavioral substitute for these instructions.
+- Claude always-on rules: `.claude/rules/*.md`; shared role/workflow outcomes remain
+  runtime-neutral through `.agents/roles/`, `.agents/skills/`, and this file.
 
 Project-specific commands, environment boundaries, browser configuration, and domain
 rules belong in project-owned `AGENTS.md`, `CLAUDE.md`, docs, rules, and ops skills—not

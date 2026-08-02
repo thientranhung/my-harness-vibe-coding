@@ -205,3 +205,24 @@ verified against the worktree — a mismatch is STOP, and a "missing" herdr subc
 means check `herdr --version` first.** Bound:
 `.claude/rules/agent-worktree-isolation.md` (Location & naming + verification floor),
 `.agents/skills/dispatch-dan/SKILL.md`.
+
+### FW-029 — Slice finished but Dan tabs survived; `/clear` blurred context and checkout lifecycle · promoted 2026-08-02
+Observed harness friction: dispatch created a new workspace and then another tab even
+though the workspace already owned an initial tab/pane; after work completed, cleanup
+removed only the Git worktree/branch and never named Herdr tab/pane retirement. Repeated
+dispatches therefore accumulated indistinguishable `dan-implementor` terminals. The
+Thomas contract also said “new slice to the same pane → `/clear`” without rebinding or
+verifying cwd/worktree; `/clear` starts a fresh chat but does not change the process cwd,
+branch, worktree, or lifecycle ownership. This made it impossible to tell from topology
+alone whether multiple Dan windows represented independent active tasks or orphaned
+sessions. Lesson: **one active slice owns one fresh `dan:<slice-key>` session/tab,
+worktree/branch, and PR; parallel slices share none; sequential slices may share only the
+project/epic workspace. `/compact` stays within a slice after a durable checkpoint;
+`/clear` is never cross-slice reuse. Thomas captures the final artifact, verifies
+merge/approved abandonment, then closes the exact Dan tab when another tab remains or the
+root-managed workspace when Dan is last (Herdr 0.7.5 cannot close a last tab); workspace
+ownership persists across parallel slices and never depends on which slice finishes last.
+Only then does Git cleanup run. Any survivor records owner, reason, and next action.** Bound:
+`.agents/skills/dispatch-dan/SKILL.md`, `.agents/roles/dan-implementor.md`,
+`.astraler/AGENTS.harness.md`, `.claude/rules/agent-worktree-isolation.md`,
+`.claude/agents/thomas-leader.md`, working-method §3/§5/§7, rules §3.

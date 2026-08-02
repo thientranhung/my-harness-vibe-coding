@@ -34,12 +34,19 @@ Extracted from a production project where it ran the full build → review → d
   worktree with a full self-review loop. Rin independently reviews the PR diff. Identity
   is resolved from HOW a session was spawned, never from prompt text.
 - **One Dan, two runtime adapters.** The default on both clients is an isolated worktree
-  plus visible named Herdr tab. Claude launches
+  plus one fresh visible `dan:<slice-key>` Herdr session/tab per active slice. Parallel
+  slices share no session, worktree, or branch; sequential slices may share only their
+  project/epic workspace. Claude launches
   `claude --dangerously-skip-permissions --agent dan-implementor --model sonnet`; Codex
   launches `codex --profile dan-implementor --yolo`. Hidden Codex implementation is an
   owner-requested `visibility=headless` exception, never a Dan alias.
 - **Unconditional worktree isolation.** No spawned agent ever operates in the shared main
   checkout.
+- **Terminal-state hygiene.** `/compact` continues one long slice only after a durable
+  checkpoint; `/clear` is not cross-slice reuse. After verified merge or approved
+  abandonment, the root leader (Thomas on Claude Code) closes the exact Dan tab when another
+  tab remains, or its root-managed workspace when Dan is last, before retiring the
+  worktree/branch. Workspace ownership persists across parallel slices.
 - **Branch → PR → review, always.** Never commit product code straight to `main`.
 - **Codex (cross-vendor) = end-of-phase only.** One adversarial pass at plan end, one
   review pass at review end. Never inside an iteration loop.
@@ -122,6 +129,11 @@ discovers shared skills under `.agents/skills/`. Ask it to use `$dispatch-dan` f
 default visible Dan topology, or `$codex-plan-gate`, `$codex-review-with-rin`, and
 `$codex-distilled-team` for their named workflows. `$codex-dispatch-headless` is an
 explicit exception and requires `visibility=headless` in the owner request.
+
+Codex receives persistent behavioral invariants through `AGENTS.md`, which the adaptation
+routes to `.astraler/AGENTS.harness.md`; `.agents/skills/` supplies the reusable workflow
+detail. Codex `.rules` files control command execution policy and are not the equivalent of
+Claude's behavioral `.claude/rules/*.md`.
 
 The adaptation agent checks the tracked Dan profile template against the machine-local
 profile. It prints the exact provision and validation commands and must receive explicit

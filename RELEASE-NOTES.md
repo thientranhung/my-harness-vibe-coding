@@ -1,31 +1,29 @@
-# Astraler Harness 0.10.1
+# Astraler Harness 0.10.2
 
 ## Release intent
 
-One naming correction found by the owner in the first 0.10.0 deployment: the
-orchestrator Runtime column mixed two names for the same runtime — Active rows said
-`codex` while Fallback rows said `gpt` (a leftover from the retired models.toml
-provider-key naming). One concept, one name.
+Owner feedback from live use: `orchestrator.md` had grown into config-plus-manual and was
+hard to edit confidently. It is the owner's switchboard — it should read like one.
 
 ## Behavioral changes
 
-- **Runtime column values are runtime names only: `claude` | `codex` | `opencode`.**
-  The orchestrator.md fallback rows now say `codex` (was `gpt`); the thomas Codex
-  profile comment and ADAPT-HARNESS references follow. Provider specifics live in the
-  Model ID (e.g. `gpt-5.6-sol`, `opencode-go/gpt-5.6-luna`), never in the Runtime
-  column. No behavior changes — dispatch already resolved these rows through the Codex
-  launcher.
+- **orchestrator.md slimmed 75 → 29 lines, zero semantic change.** Two tables (Active,
+  Fallback) + a six-line header + one opencode example row. All explanatory prose was
+  deleted, not moved: every removed fact already had a single owner elsewhere —
+  effort-flag mapping and the Codex-profile-match floor in
+  `.agents/skills/dispatch-slice/`, the session-start read and rin-row application in
+  `thomas-leader.md`, root launch commands in `AGENTS.harness.md`. The
+  "opencode slots" placeholder table is gone; opencode is used by swapping the example
+  row into a table.
 
 ## Migration guidance
 
-- Installed projects: adaptation re-merges `.agents/orchestrator.md` (replace `gpt`
-  with `codex` in the Runtime column; drop any locally added note explaining the old
-  double naming), the thomas profile comment, and the ADAPT references. Owner-tuned
-  Model/Effort values are preserved. A hand-edit of the project's orchestrator.md is an
-  acceptable equivalent — the file is owner-editable.
+- Installed projects: adaptation replaces the file's structure while preserving the
+  project's tuned rows (three-way merge; owner values win). A hand-edit to the slim
+  shape is an acceptable equivalent — the file is owner-editable.
 
 ## Validation floors
 
-- `grep -rn '| gpt |' .agents/orchestrator.md` in an installed project → zero hits;
-  every Runtime cell is one of claude/codex/opencode.
-- All 0.10.0 floors unchanged.
+- orchestrator.md contains exactly two role tables + header + example; every Runtime
+  cell is one of claude/codex/opencode; dispatch still resolves all four roles.
+- All 0.10.x floors unchanged.

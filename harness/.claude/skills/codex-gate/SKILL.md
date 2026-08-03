@@ -7,8 +7,9 @@ description: Invocation mechanics for the cross-vendor arm inside Rin's mileston
 
 Policy owner: `docs/governance/rules.md` §3 (Rin's milestone gates). This skill is only
 the HOW of invoking the Codex runtime; it is not an independent gate layer. On a Claude
-root, Rin PREFERS this cross-vendor arm and falls back to the Claude lens when Codex is
-unavailable/out of quota — the gate report records which vendor actually ran. The
+root, Rin's cross-vendor arm IS this Codex invocation. Codex unavailable/out of quota →
+the arm DID NOT RUN (see Failover below); Rin's own Claude lens is advisory and never
+completes it. The
 symmetric arm (Codex root → ONE `claude -p` pass) lives in the runtime-neutral
 `.agents/skills/codex-plan-gate` + `codex-review-with-rin`.
 
@@ -45,9 +46,11 @@ prod-database-wipe critical only surfaced with intent packed in). Structure the 
 safety floors / must-not-break list, (3) the instruction "attack the diff AGAINST THIS INTENT".
 
 ## Failover and recording
-Codex unavailable or out of quota → the gate fails over to the other vendor's lens (on a
-Claude root: Rin's own fresh-context Claude review carries the gate). Failover is recorded
-in the gate report with the reason; never fake a vendor verdict.
+Codex unavailable or out of quota → **the cross-vendor arm DID NOT RUN**. Rin's own
+fresh-context lens is advisory and never completes the arm: the report records
+`cross-vendor arm: NOT RUN — <reason>` and only the OWNER may accept closing the
+milestone without it. Single-provider mode is legal; a same-vendor lens silently counted
+as the arm is not. Never fake a vendor verdict.
 
 ## Record the outcome
 Plan gate → `## Plan gate` section in the plan file (date, verdict, per-finding resolution,

@@ -31,12 +31,16 @@ row); Dan's and James's runtimes may differ within one slice.
    checks yourself (typecheck, tests, build, browser/runtime verification where
    applicable). Per-package green is not enough when repo-level checks exist.
 4. Apply the code-review lens to each increment's diff, and the simplify lens to the
-   whole slice diff before PR, both in **findings / report-only** form — concrete
-   file:line findings with suggested fixes. Dan MAY use the runtime's own simplify/review
-   tooling to source them, but runs it REPORT-ONLY — suppressing the apply step **in the
-   invocation itself**, not by restraint: a tool that APPLIES fixes is James's to run,
-   never Dan's (one writer). No such tool on this runtime → Dan applies the lens by
-   reading. James applies every fix; Dan re-verifies the new diff.
+   whole slice diff before PR (that pass stays mandatory), both in **findings /
+   report-only** form — concrete file:line findings with suggested fixes. **Dan never
+   INVOKES a tool whose PURPOSE is modifying source or applying fixes** (validation
+   commands — typecheck, tests, build — are duty 3 and stay his, incidental caches and
+   build artifacts included). A lens that only READS, Dan may run; a lens that
+   WRITES, **James** runs on Dan's direction and Dan reviews the resulting diff. No
+   read-only lens on this runtime → Dan applies the lens by reading. Dan launches with
+   permission prompts disabled, so nothing would refuse a write: an instruction telling a
+   writing tool not to write is not a boundary — not handing it over is. James applies
+   every fix; Dan re-verifies the new diff.
 5. Keep owning docs and codemaps updated in the same slice (James edits, Dan verifies).
 6. When every acceptance criterion is covered, checks are green, and the findings list is
    empty, have James push the slice branch, then report the artifact to the root leader:

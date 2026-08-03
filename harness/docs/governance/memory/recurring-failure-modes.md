@@ -246,3 +246,22 @@ or an explicit `runtime=` override; a fallback naming a runtime with no dispatch
 (or duplicating the active runtime) means that role has NO fallback — STOP and ask the
 owner, never invent a model ID.** Bound: `.agents/orchestrator.md` (header),
 `.agents/skills/dispatch-slice/SKILL.md`, `.claude/skills/review-with-rin/SKILL.md`.
+
+### FW-031 — A prose instruction telling an agent to suppress its tool's own default is not a boundary · promoted 2026-08-03
+Release 0.11.4 authorized Dan — the READ-ONLY slice lead — to invoke Claude Code's
+built-in `/simplify`, whose own contract is "review the changed code THEN APPLY THE
+FIXES", under the guard "invoke it WITH the instruction 'findings only, edit no files'".
+Three things defeat that guard: the tool's instructions enter the agent's context and
+compete with the role, the agent launches with permission prompts disabled so nothing
+can refuse the write, and the release text itself conceded the skill "will push against
+your role once loaded". The one-writer invariant (FW-026) was left resting on a model
+choosing to honour a sentence, and the formative reviewer would have become an author. A
+consuming project's cross-vendor adaptation gate caught it before any slice ran on the
+release. Lesson: **a natural-language instruction to suppress a tool's default behaviour
+is NOT a boundary — the tool's contract and the agent's permissions win. A role
+forbidden from an action must never be handed a tool CAPABLE of that action; give the
+action to the role that is allowed to perform it and let the forbidden role review the
+result.** Scope honestly: where the forbidden role legitimately needs broad capability
+(Dan MUST run typecheck/tests/build, all of which write), the enforceable line is the
+tool's PURPOSE, not raw capability — do not sell a purpose boundary as a sandbox. Bound:
+`.agents/roles/dan-senior.md` (step 4), `.claude/agents/dan-senior.md`.

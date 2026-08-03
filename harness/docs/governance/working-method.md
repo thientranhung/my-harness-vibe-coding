@@ -63,7 +63,7 @@ Bare-name skills (the shared `.agents/skills/` set) drive product work from the 
 | **Build** | **Dan + James** — contracts in `.agents/roles/dan-senior.md` / `james-dev.md` | Thomas dispatches one fresh visible slice tab `slice:<slice-key>` (Dan lead pane + James executor pane) + isolated worktree/branch per slice, each role on the runtime/model/effort its `.agents/orchestrator.md` row names (mixing legal); Dan orchestrates: micro-briefs to James (the only writer) → tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → Dan's simplify + code-review findings applied by James → docs-sync → push on Dan's approval |
 | | `diagnosing-bugs` · `qa` | reproduce→minimize→fix / conversational bug report → issues |
 | **Design** | `domain-modeling` · `ubiquitous-language` · `codebase-design` | language + domain model (`docs/agents/domain.md`) |
-| **Simplify** | Dan's simplify lens on the slice diff (findings; James applies) | inside Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
+| **Simplify** | Dan's simplify lens on the slice diff — findings James applies; where the lens IS a writing tool (Claude Code's `/simplify`), James RUNS it on Dan's direction and Dan reviews the diff (FW-031) | inside Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
 | **Review** | **Rin** (contract in `.claude/agents/rin-reviewer.md`) + Thomas | Rin gates independently from the slice team on the explicit `<base>...<branch>` diff + PR checklist (`mode=code-review`), running its cross-vendor arm on the final SHA (end-of-review, §4) and recording which vendor ran; Dan directs James to fix findings without approving their own work; Thomas verifies by artifact, owns merge |
 | **Browser-verify (UI slices)** | `agent-browser` on the dev server | **MANDATORY before declaring a UI slice done.** Green tests don't prove rendering — open the actual page in the `<profile>` session, exercise the changed surface, screenshot/measure (`getBoundingClientRect`) before merge |
 
@@ -120,10 +120,14 @@ slice pipeline the cross-vendor arm runs at most 2×:
    a loop). Doc-only governance diffs: ONE cross-vendor pass + human accept, no full Rin
    gate (rules §5/§7).
 
-**Vendor resolution (Rin's arm):** on a Claude Code root, PREFER the codex-in-Claude
-plugin runtime so the gate crosses vendors; on a Codex root, native Codex review is the
-arm and Claude is the other vendor. Preferred vendor unavailable/out of quota → fail over
-to the other vendor's lens and RECORD which vendor actually ran in the gate report.
+**Vendor resolution (Rin's arm) — the arm always calls the OTHER vendor.** On a Claude
+Code root, PREFER the codex-in-Claude plugin runtime; on a Codex root, ONE isolated
+`claude -p` pass in a detached gate worktree (`.agents/skills/codex-review-with-rin/`) —
+native Codex on a Codex root is the SAME vendor and is never the arm. Preferred vendor
+unavailable/out of quota → **the arm DID NOT RUN**: the native lens is ADVISORY and
+never completes it. Record `cross-vendor arm: NOT RUN — <reason>` plus which vendor
+actually ran, and close the milestone only on explicit OWNER acceptance. Single-provider
+mode stays legal; silently counting a same-vendor lens as the arm does not.
 
 | Command / tool | Does | Call when |
 | :--- | :--- | :--- |

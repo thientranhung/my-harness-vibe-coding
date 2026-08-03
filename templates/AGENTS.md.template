@@ -4,6 +4,13 @@
 Read `.astraler/AGENTS.harness.md` before operating in this repository.
 <!-- astraler:end -->
 
+## Agent Terminal Watching
+
+Invoke `scripts/herdr-watch-terminal.sh` with an ABSOLUTE path and NEVER piped: a
+pipeline returns the last command's status, so `watch.sh <pane> | tail -3` exits 0
+whether the watcher hit a real terminal state or never ran at all. Read its exit code
+directly.
+
 ## Project-Specific Guidance
 
 Document this project's real build, test, deploy, architecture, security, and review

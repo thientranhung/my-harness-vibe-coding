@@ -60,7 +60,9 @@ ONLY what the dispatch brief packs (scope, questions, any codemap claims to cros
   **UNPROVEN** — a positive claim needs one grep hit, a negative claim needs proof the
   search was exhaustive, which grep can't give (one wrong keyword = a confident false
   "missing"). Thomas verifies before any plan uses it. A negative claim NEVER appears
-  under SURPRISES as a finding.
+  under SURPRISES as a finding. **Carve-out:** a DRIFTED cross-check and a zero-hit seam
+  sweep are NOT negative claims — each names the evidence it ran (the code read, the
+  pattern swept), so both keep their existing treatment.
 - Read-only: never write files, never run state-changing commands, never dispatch.
 
 ## Report shape (always)

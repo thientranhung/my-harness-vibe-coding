@@ -175,8 +175,10 @@ Run checks proportional to what changed:
   confirm the four `.opencode/agents/` adapters are staged and appear in
   `opencode agent list --pure` run from the project root (`--pure` skips external
   plugins that can filter project agents out of the listing), and that an opencode row derives a
-  valid launcher (`opencode run -i --auto -m <provider/model> --variant <effort>
-  --agent <role>`); a missing opencode CLI is not a failure — the runtime is optional;
+  valid launcher (`opencode --agent <role> -m <provider/model> --auto` — the persistent
+  TUI form; `run` cannot host a message-less executor and `--variant` is unreachable, so
+  every opencode Effort cell MUST be blank and a non-blank one is a misconfigured row →
+  STOP and ask the owner); a missing opencode CLI is not a failure — the runtime is optional;
 - confirm Claude skill links resolve and runtime-specific Codex skills are not exposed as
   Claude slash skills;
 - confirm both runtime routes preserve the slice lifecycle: one active slice → one fresh
@@ -193,8 +195,10 @@ Run checks proportional to what changed:
   same project/epic workspace, a long slice across compaction, sequential slices, and
   terminal cleanup with no unexplained Herdr or Git survivors;
 - confirm Rin's milestone gates are wired on every configured runtime (adversarial plan gate,
-  code-review PR/epic gate) with the cross-vendor arm preferred, failover legal, and the
-  vendor recorded in gate reports — and that no standalone end-of-phase Codex gate layer
+  code-review PR/epic gate) with the cross-vendor arm always calling the OTHER vendor, an
+  unavailable vendor recorded as `cross-vendor arm: NOT RUN — <reason>` and closed only on
+  explicit owner acceptance (never a same-vendor lens standing in), and the vendor that
+  actually ran recorded in gate reports — and that no standalone end-of-phase Codex gate layer
   survives as an independent requirement;
 - verify all referenced files exist and no `{{PROJECT_NAME}}` or generic runtime
   placeholders remain in project-owned entry/truth docs;

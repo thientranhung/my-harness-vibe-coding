@@ -73,7 +73,9 @@ Judgment that stays with you:
 1. **Bell ≠ verdict (FW-022).** The watcher (`scripts/herdr-watch-terminal.sh`) only
    says WHEN to look: `blocked` = the agent asks YOU; `done`/`idle` = judge the
    ARTIFACT. `done` mis-fires while a worker runs sub-agents — the real end-signal is
-   artifact progress, never agent-status alone.
+   artifact progress, never agent-status alone. Call it by ABSOLUTE path and NEVER
+   piped: a pipeline returns the last command's status, so `watch.sh <pane> | tail -3`
+   exits 0 whether the watcher hit a terminal state or never ran.
 2. **Steer through Dan, don't wait:** drift/stall/question → `herdr agent prompt
    <dan-pane> "<guidance>"`, read the resulting state; steer the James pane directly
    only for a stalled/orphaned executor, and tell Dan. Composer stalled/modal →

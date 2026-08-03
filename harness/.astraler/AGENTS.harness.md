@@ -13,9 +13,10 @@ owning documentation for the task.
   `.agents/orchestrator.md`; per-role runtime mixing is legal. A hidden custom subagent
   is an explicit `visibility=headless` exception only.
 - **opencode:** third runtime — reads this file natively via project `AGENTS.md`. Root
-  leader: `opencode run -i --auto --agent thomas-leader` (plus `-m`/`--variant` from the
-  thomas opencode row). Role adapters are project-tracked `.opencode/agents/*.md` — no
-  machine provisioning. Effort = the `--variant` flag; models are full `provider/model`
+  leader: `opencode --agent thomas-leader -m <provider/model> --auto` (persistent TUI
+  form). Role adapters are project-tracked `.opencode/agents/*.md` — no
+  machine provisioning. Effort is UNREACHABLE on opencode so every opencode Effort cell
+  stays blank (a non-blank one is a misconfigured row); models are full `provider/model`
   IDs from `opencode providers list`.
 - **Single-provider mode:** a role's runtime unavailable (CLI missing, auth/quota) → the
   root leader resolves that role from the orchestrator.md fallback table and REPORTS the
@@ -29,8 +30,10 @@ owning documentation for the task.
   (executor — the only writer). All launchers are adapters of these contracts.
 - **Rin:** the sole independent gate, milestones only (finalized plan → adversarial;
   slice/PR + epic close → code-review). Claude root: prefer the codex plugin for the
-  cross-vendor arm; Codex root: native review; on failover the other vendor's lens
-  carries the gate and the report records which vendor ran.
+  cross-vendor arm; Codex root: an isolated read-only `claude -p` gate. The arm always
+  calls the OTHER vendor; on failover it DID NOT RUN — the native lens is advisory, the
+  report records `cross-vendor arm: NOT RUN — <reason>`, and only the owner may accept
+  closing without it.
 - **Department context:** `docs/governance/distilled/` — Codex `$codex-distilled-team`,
   Claude `/distilled-team`; load one role entry + one or two capabilities.
 
@@ -44,9 +47,10 @@ Thomas: `.claude/agents/thomas-leader.md` ↔ codex profile `thomas-leader` ↔
 `.claude/agents/rin-reviewer.md` ↔ `.codex/agents/rin-reviewer.toml` ↔
 `.opencode/agents/rin-reviewer.md` · always-on behavior: `.claude/rules/*.md` ↔ this
 file (Codex and opencode reach it through `AGENTS.md`) · dispatch/models:
-`.agents/skills/` + `.agents/orchestrator.md`. Intentionally one-sided: the
-cross-vendor arm (`plan-challenger`, codex plugin invocations) is Codex-side by
-definition; `codex-headless-implementor` is an explicit exception; Claude/opencode
+`.agents/skills/` + `.agents/orchestrator.md`. The cross-vendor arm is SYMMETRIC — a
+Claude root calls Codex, a Codex root calls an isolated read-only `claude -p` gate, and
+an opencode root has no second vendor so the arm is recorded `NOT RUN`. Intentionally
+one-sided: `codex-headless-implementor` is an explicit exception; Claude/opencode
 headless is unsupported; auxiliary scout/advisor/QA agents are not ported to opencode.
 Any asymmetry not listed here is a defect — report it.
 

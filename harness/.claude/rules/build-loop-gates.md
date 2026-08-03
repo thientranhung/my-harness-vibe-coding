@@ -20,8 +20,8 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   2026-07-16). Inside Rin's gates, ≤ 2×/slice: plan END (committed plan; findings
   resolved once under `## Plan gate`; no plan builds ungated) and review END (final SHA;
   re-gate only for a structural fix). The arm calls the OTHER vendor: Claude root →
-  codex plugin; Codex root → `claude -p`; fail over to the native lens, record the
-  vendor. Mechanics: `/codex-gate`; review ≠ rescue.
+  codex plugin; Codex root → isolated `claude -p`; unavailable → arm `NOT RUN`, owner
+  accepts. Mechanics: `/codex-gate`; review ≠ rescue.
 - **Branch → PR → review, always.** Slice branch off `main` → build → repo-root full
   typecheck + tests green → findings applied → docs-sync → PR → Rin gate → merge.
   **Never commit product code straight to `main`.** Doc-only governance diffs: ONE

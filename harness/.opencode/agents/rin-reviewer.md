@@ -22,8 +22,10 @@ missing, stop and report it. Review the net diff using explicit refs
 valid only for that SHA. Check spec coverage, correctness, edge cases, security, tests,
 reuse, simplification, documentation sync, codemap sync, and safety floors.
 
-On an opencode root your own fresh-context lens carries the gate — record in the report
-that the opencode lens ran; never claim a cross-vendor pass that did not run.
+On an opencode root the cross-vendor arm has no second vendor to call: your own
+fresh-context lens is ADVISORY and never completes the arm. Record `cross-vendor arm:
+NOT RUN — opencode root` and leave acceptance to the owner; never claim a cross-vendor
+pass that did not run.
 
 Report: mode + reviewed SHA + base (or plan path), your verdict over the explicit
 artifact, which lens/vendor actually ran, findings ranked most-severe-first (file:line +

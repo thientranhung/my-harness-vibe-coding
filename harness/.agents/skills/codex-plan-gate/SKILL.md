@@ -7,11 +7,41 @@ description: Codex-runtime arm of Rin's adversarial plan gate — an independent
 
 This is the Codex-runtime workflow for Rin's `mode=adversarial` milestone gate. The
 gate's cross-vendor arm always calls the OTHER vendor: on a Codex root that is ONE
-Claude pass at plan END — `claude -p "<intent-loaded focus + exact <base>...<head>
-refs>" --model sonnet` from the repo root (headless print mode; commit the plan FIRST —
-Claude resolves the diff itself from the refs named in the prompt). Claude
-unavailable/out of quota → the native lens carries the gate. Record which vendor
-actually ran in the gate outcome.
+Claude pass at plan END.
+
+`claude -p` is a FULL agent with Edit and Bash, so it NEVER runs in the shared checkout —
+isolation is unconditional and explicitly binds read-only reviewers with shell access
+(FW-016). Commit the plan FIRST, then run the gate in its own detached worktree:
+
+```bash
+git worktree add --detach <repo-parent>/<repo-dir-name>.worktrees/gate-<slug> <head-sha>
+cd <that worktree>
+git diff <base>...<head> > <gate-worktree>/GATE-DIFF.patch
+git log --oneline <base>..<head> > <gate-worktree>/GATE-LOG.txt
+claude -p "<intent-loaded focus; review GATE-DIFF.patch, the net <base>...<head> diff>" \
+  --model claude-sonnet-4-6 --allowedTools "Read,Grep,Glob"
+```
+
+NEVER `--dangerously-skip-permissions` on a gate, and NEVER a raw `Bash(...)` prefix in
+the allowlist: a prefix is not a read boundary (`git diff --output=<path>` writes, to any
+absolute path). The DISPATCHER materializes the diff/log as files and grants only
+Read/Grep/Glob — the gate cannot write anywhere. Cleanup is the dispatcher's and must
+DELETE THE TWO EVIDENCE FILES FIRST — `git worktree remove` refuses a worktree holding
+untracked files (verified), so keep any transcript you need OUTSIDE the gate checkout:
+
+```bash
+rm -f <gate-worktree>/GATE-DIFF.patch <gate-worktree>/GATE-LOG.txt
+git worktree remove <gate-worktree>      # never --force; a refusal means real state to look at
+```
+
+The gate never removes its own worktree. Pin the model ID
+explicitly (the bare `sonnet` alias resolves to a different model).
+
+**Claude unavailable/out of quota → the cross-vendor arm DID NOT RUN.** The native lens
+is advisory and NEVER completes the arm: record `cross-vendor arm: NOT RUN — <reason>`
+and close the milestone only on explicit OWNER acceptance. Single-provider mode is legal;
+silently counting a same-vendor lens as the arm is not. Record which vendor actually ran in the
+gate outcome.
 
 1. Finish the plan and make its scope, acceptance criteria, dependencies, validation, and
    safety floors explicit.

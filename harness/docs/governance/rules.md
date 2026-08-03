@@ -106,7 +106,8 @@ The slice pipeline has three phase ends; the cross-vendor arm runs at most TWICE
 3. **End of review:** Rin `mode=code-review` on the final SHA before merge, including its
    ONE cross-vendor pass calling the OTHER vendor (`--base <ref>`; review ≠ rescue;
    Claude root → codex plugin, raw `codex exec` fallback-only; Codex root → `claude -p`;
-   on vendor failover Rin's own lens carries the gate and the report records it).
+   on vendor failover the arm DID NOT RUN — the native lens is advisory, the report
+   records `cross-vendor arm: NOT RUN — <reason>`, and only the OWNER may accept it).
    Fix findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a
    loop.
 
@@ -133,7 +134,8 @@ James is formative (author-side); for product code the independent gate is **Rin
 fresh-context milestone review + its ONE end-of-review cross-vendor pass** (§3; the arm
 calls the OTHER vendor — Claude root: `codex-companion.mjs review --wait --base <ref>`,
 raw `codex exec review` fallback-only; Codex root: `claude -p` on named refs — vendor
-failover recorded) — any additional subagent review is advisory, never a substitute.
+unavailable → arm `NOT RUN — <reason>`, owner accepts) — any additional subagent review
+is advisory, never a substitute.
 Reviewer gets diff + spec, not the self-report. **Exception —
 governance/docs-only changes:** gated by ONE cross-vendor review pass on the diff +
 explicit human accept (§7); the full Rin gate is not required for doc-only diffs.

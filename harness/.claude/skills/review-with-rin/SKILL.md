@@ -32,19 +32,52 @@ only), STOP and report the misconfigured row to the owner (FW-030) — never sil
 substitute a model.
 
 **Dispatch path (owner 2026-08-03).** Default: the inline subagent above. Thomas MAY
-instead run Rin as a Herdr pane `rin:<slice-key>` — own worktree, same isolation
-invariants, same read-only contract, same brief and report shape — when: (1) the review
-is long or an epic close (observable, and it doesn't consume Thomas's context); (2)
-cross-vendor mismatch — Rin must run a runtime this root's subagent path can't dispatch
-(the pane is then the ONLY legal path); (3) otherwise by Thomas's judgment (duration,
-need to observe, quota). A pane Rin is retired with the slice tab per the lifecycle
-rules — it never removes its own worktree.
+instead run Rin as a Herdr pane — same isolation invariants, same read-only contract,
+same brief and report shape — when: (1) the review is long or an epic close (observable,
+and it doesn't consume Thomas's context); (2) cross-vendor mismatch — Rin must run a
+runtime this root's subagent path can't dispatch (the pane is then the ONLY legal path);
+(3) otherwise by Thomas's judgment (duration, need to observe, quota).
+
+A pane Rin gets its OWN tab `gate:<slice-key>` and its OWN **detached** worktree at the
+reviewed SHA, in the same workspace — NEVER a third pane in the slice tab (that tab holds
+exactly `dan:` + `james:`), NEVER the slice worktree (sharing it destroys reviewer
+independence and puts a shell-capable reviewer inside the author's checkout):
+
+```bash
+git worktree add --detach \
+  <repo-parent>/<repo-dir-name>.worktrees/gate-<slice-key> <reviewed-sha>
+git worktree list          # verify the exact path before anything uses it (FW-028)
+herdr tab create --workspace <workspace-id> --label "gate:<slice-key>" \
+  --cwd <gate-worktree> --no-focus
+herdr pane rename <returned-root-pane-id> "rin:<slice-key>"
+herdr pane get <returned-root-pane-id>    # foreground_cwd gate — mismatch is STOP (FW-028)
+herdr agent start "rin:<slice-key>" --pane <returned-root-pane-id> --timeout 60000 \
+  --kind <rin-reviewer row: Runtime> -- <argv from the dispatch-slice launcher matrix>
+```
+
+The argv comes from the launcher matrix in `.agents/skills/dispatch-slice/` (rows carry
+runtime/model/effort, never argv) with the gate substitutions: Claude → `--agent
+rin-reviewer`; Codex → the package ships `.codex/agents/rin-reviewer.toml` (a custom
+agent, NOT a `--profile`) and no `rin-reviewer` profile exists, so a Codex pane-Rin has
+NO verified launcher — STOP and tell the owner rather than improvising one;
+opencode → `agent start --kind opencode` FAILS on herdr 0.7.5, so launch the TUI form via
+`pane send-text` + `send-keys Enter`. No adapter for the needed runtime → STOP and tell
+the owner; never improvise a launcher or a permission flag.
+
+NEVER `--dangerously-skip-permissions` on a gate. The brief carries everything §1 lists
+PLUS an explicit "stay inside this worktree, never touch another agent's checkout" line.
+Cleanup is Thomas's, after the report: `herdr tab close <gate-tab-id>` → verify the pane
+is gone → `git worktree remove <gate-worktree>` (never `--force`). A REFUSAL is a signal,
+not an obstacle: git only refuses when the worktree holds modified or untracked files, so
+a read-only Rin should never trigger it — inspect what was written before doing anything
+else. Rin never removes its own worktree.
 
 ## 3. Read the report (Rin's contract)
 Expect: mode + reviewed head SHA + base (or plan path) · verdict over the explicit
 artifact · the 8-item PR checklist for `code-review`, every item ticked or N/A · **which
-vendor ran the cross-vendor arm** (codex plugin / codex native / failover-to-Claude with
-reason) · findings ranked with file:line + failure scenario + suggested fix ·
+vendor ran the cross-vendor arm** (codex plugin on a Claude root / isolated `claude -p`
+gate on a Codex root; unavailable → `cross-vendor arm: NOT RUN — <reason>`, the native
+lens is advisory and only the OWNER may accept closing without the arm) · findings ranked with file:line + failure scenario + fix ·
 CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA. Record a plan
 gate outcome under `## Plan gate` in the plan file (date, verdict, per-finding resolution).
 

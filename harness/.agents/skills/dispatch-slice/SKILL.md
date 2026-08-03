@@ -49,9 +49,11 @@ rin-reviewer           → Claude root: Agent tool subagent (`model` accepts Cla
                          opencode root: .opencode/agents/rin-reviewer.md — Rin's Runtime
                          matches the ROOT runtime; its cross-vendor coverage is the gate
                          arm, never this cell. Sanctioned exception (owner 2026-08-03):
-                         pane `rin:<slice-key>` (own worktree) for long reviews /
-                         epic-close, for a runtime the root's subagent path can't
-                         dispatch, or by Thomas's judgment — see `review-with-rin`
+                         pane `rin:<slice-key>` in its OWN `gate:<slice-key>` tab +
+                         detached worktree — never a third slice pane, never the slice
+                         worktree — for long reviews / epic-close, for a runtime the
+                         root's subagent path can't dispatch, or by Thomas's judgment;
+                         full lifecycle in `review-with-rin`
 thomas                 → launched by the owner (row records the intended root model)
 ```
 
@@ -73,25 +75,47 @@ claude lead       → claude --dangerously-skip-permissions --agent dan-senior -
 claude executor   → claude --dangerously-skip-permissions --agent james-dev --model <james-dev row: Model> --effort <james-dev row: Effort>
 codex lead        → codex --profile dan-senior --yolo
 codex executor    → codex --profile james-dev --yolo
-opencode lead     → opencode run -i --auto -m <dan-senior row: Model> --variant <dan-senior row: Effort> --agent dan-senior
-opencode executor → opencode run -i --auto -m <james-dev row: Model> --variant <james-dev row: Effort> --agent james-dev
+opencode lead     → opencode --agent dan-senior -m <dan-senior row: Model> --auto   (TUI form; NO --variant)
+opencode executor → opencode --agent james-dev  -m <james-dev row: Model> --auto   (TUI form; NO --variant)
 ```
 
-Append `--effort <row: Effort>` on Claude launches and `--variant <row: Effort>` on
-opencode launches only when the role's row sets Effort (Claude Code accepts
-low|medium|high|xhigh|max; opencode `--variant` takes provider-specific values, e.g.
-high, max, minimal); blank = runtime default. The opencode `--agent`/`--variant` flags
-are binary-verified on opencode 1.18.11 (`opencode run --help`). Codex effort is not a
-CLI flag here: the machine profile TOML pins `model_reasoning_effort`
+Append `--effort <row: Effort>` on Claude launches only when the role's row sets Effort
+(Claude Code accepts low|medium|high|xhigh|max); blank = runtime default. **opencode rows
+carry NO Effort** — it is unreachable (measured facts below), so a non-blank opencode
+Effort row is misconfigured: STOP and ask the owner. Codex effort is not a CLI flag here:
+the machine profile TOML pins `model_reasoning_effort`
 (none|minimal|low|medium|high|xhigh|max|ultra).
+
+**Measured opencode/herdr facts — from a consuming project's four-arm executor bake-off
+on opencode 1.18.11 / herdr 0.7.5.** The package verified only that the flags EXIST; the
+runtime behaviours below are that project's end-to-end measurements:
+
+1. `opencode run` requires a positional message, so it cannot start a persistent,
+   message-less executor at all. The persistent form is the TUI above — no `run`
+   subcommand, and no `--variant`.
+2. `run -i --variant …` is NOT herdr-visible (no `agent_status`; `agent read` and
+   `agent prompt` both fail against it); the TUI form IS visible. Effort and orchestration
+   visibility are mutually exclusive on opencode — visibility wins, so opencode Effort is
+   unreachable (this is why a non-blank opencode Effort row is misconfigured).
+3. `herdr agent start --kind opencode` FAILS ("agent no longer owns the target terminal")
+   even though the kind is listed by the 0.7.5 CLI. The working launch is
+   `herdr pane send-text` + `herdr pane send-keys Enter`.
+4. A DEAD opencode process still reports `agent_started` AND `interactive_ready: true`
+   for at least one poll interval — a dead executor reads as live. The reliable
+   discriminators are the pane's `agent` FIELD and the produced artifact, never the start
+   response.
+5. Reading an opencode TUI transcript via `herdr agent read` is unreliable (only the input
+   box and footer render). Tolerable under verify-by-artifact, but the lead reviews
+   DIFFS, never pane narration.
 
 For every role whose resolved runtime is codex, verify
 `${CODEX_HOME:-$HOME/.codex}/<role>.config.toml` exists, matches the tracked template
 (`.codex/profiles/<role>.config.toml`), and agrees with that role's
 `.agents/orchestrator.md` Model/Effort values. If absent or drifted, do not provision or
 overwrite silently; provide the exact copy/diff/validation actions and request explicit
-owner confirmation. opencode roles need no machine profile — model/variant travel on the
-launch command, and the role adapters are project-tracked `.opencode/agents/<role>.md`
+owner confirmation. opencode roles need no machine profile — the MODEL travels on the
+launch command (Effort does not: it is unreachable, see the measured facts above), and
+the role adapters are project-tracked `.opencode/agents/<role>.md`
 files; verify they list via `opencode agent list --pure` from the worktree — `--pure`
 skips external plugins, which can otherwise filter the project agents out of the
 listing (opencode resolves
@@ -208,15 +232,17 @@ herdr agent start "dan:<slice-key>" --kind claude --pane <dan-pane-id> --timeout
 herdr agent start "dan:<slice-key>" --kind codex --pane <dan-pane-id> --timeout 60000 \
   -- --profile dan-senior --yolo
 
-herdr agent start "dan:<slice-key>" --kind opencode --pane <dan-pane-id> --timeout 60000 \
-  -- run -i --auto -m <dan-senior row: Model> --variant <dan-senior row: Effort> \
-  --agent dan-senior
+# opencode: `agent start --kind opencode` FAILS on herdr 0.7.5 (measured) — send-text instead
+herdr pane send-text <dan-pane-id> \
+  "opencode --agent dan-senior -m <dan-senior row: Model> --auto"
+herdr pane send-keys <dan-pane-id> Enter
 ```
 
 Herdr 0.7.5 live smoke verified Codex `agent start` preserves the single-pane topology,
-PATH/CODEX_HOME, and exact argv; `--kind opencode` is a supported herdr agent kind
-(verified in the 0.7.5 CLI) but pends its first live dispatch smoke. If `agent start`
-fails readiness, inspect with `herdr agent read`; the fail-closed fallback is:
+PATH/CODEX_HOME, and exact argv. `--kind opencode` is LISTED by the 0.7.5 CLI but fails
+in practice ("agent no longer owns the target terminal" — measured fact 3 above), so
+opencode launches go through `pane send-text` + `send-keys`. If `agent start` fails
+readiness, inspect with `herdr agent read`; the fail-closed fallback is:
 
 ```bash
 herdr pane run <pane-id> "<exact launcher command>"
@@ -250,9 +276,10 @@ herdr agent start "james:<slice-key>" --kind claude --pane <returned-james-pane-
 herdr agent start "james:<slice-key>" --kind codex --pane <returned-james-pane-id> \
   --timeout 60000 -- --profile james-dev --yolo
 
-herdr agent start "james:<slice-key>" --kind opencode --pane <returned-james-pane-id> \
-  --timeout 60000 -- run -i --auto -m <james-dev row: Model> \
-  --variant <james-dev row: Effort> --agent james-dev
+# opencode: `agent start --kind opencode` FAILS on herdr 0.7.5 (measured) — send-text instead
+herdr pane send-text <returned-james-pane-id> \
+  "opencode --agent james-dev -m <james-dev row: Model> --auto"
+herdr pane send-keys <returned-james-pane-id> Enter
 ```
 
 Dan records the returned James pane ID into the slice handoff (completing the

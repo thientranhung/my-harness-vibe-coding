@@ -50,7 +50,8 @@ Extracted from a production project where it ran the full build → review → d
   (plus `--effort <row Effort>` when set); Codex roles launch
   `codex --profile dan-senior|james-dev --yolo` with the profiles mirroring their rows
   (model + `model_reasoning_effort`); opencode roles launch
-  `opencode run -i --auto -m <row Model> --variant <row Effort> --agent <role>`.
+  `opencode --agent <role> -m <row Model> --auto` (persistent TUI form; opencode Effort
+  is unreachable, so those rows carry a blank Effort).
   opencode itself is the proof of the adapter architecture: adding it was orchestrator
   rows + a launcher mapping + thin project-tracked adapters — zero role-contract changes,
   and the same holds for the next provider. Hidden Codex implementation is an
@@ -66,7 +67,8 @@ Extracted from a production project where it ran the full build → review → d
 - **Branch → PR → review, always.** Never commit product code straight to `main`.
 - **Cross-vendor arm = end-of-phase only, inside Rin's gates.** One adversarial pass at
   plan end, one review pass at review end — never inside an iteration loop. On a Claude
-  root Rin prefers the codex plugin; on failover the gate records which vendor ran.
+  root Rin prefers the codex plugin; when the other vendor is unavailable the arm is
+  recorded `NOT RUN` and only the owner may accept closing without it.
 - **Single source of truth per fact.** `SYSTEM.md` is the map, `INDEX.md` is the router,
   each module doc owns its module, governance docs own the method. Docs-sync happens in
   the same slice as the code change.
@@ -85,14 +87,16 @@ role outcomes, not file lists; any asymmetry NOT in this map is a defect.**
 | Dan (slice lead) | `.claude/agents/dan-senior.md` | `~/.codex/dan-senior.config.toml` (template `.codex/profiles/`) | `.opencode/agents/dan-senior.md` | `.agents/roles/dan-senior.md` |
 | James (executor) | `.claude/agents/james-dev.md` | `~/.codex/james-dev.config.toml` (template `.codex/profiles/`) | `.opencode/agents/james-dev.md` | `.agents/roles/james-dev.md` |
 | Rin (independent gate) | `.claude/agents/rin-reviewer.md` | `.codex/agents/rin-reviewer.toml` | `.opencode/agents/rin-reviewer.md` | gate contract inside the adapters + `/review-with-rin` |
-| Cross-vendor arm | codex plugin invocations (`/codex-gate` mechanics) | native review / `plan-challenger` (**Codex-only by definition**) | — (Rin's own lens, recorded) | Rin's gate rules |
+| Cross-vendor arm | codex plugin invocations (`/codex-gate` mechanics) | isolated read-only `claude -p` gate (native Codex is the SAME vendor, never the arm) | — (no second vendor: arm recorded `NOT RUN`) | Rin's gate rules |
 | Headless implementation | — (unsupported) | `codex-headless-implementor` (**explicit exception**) | — (unsupported) | `codex-dispatch-headless` skill |
 | Scout / advisor / QA | `.claude/agents/{code-scout,governance-advisor,qa-walker}.md` | `.codex/agents/*.toml` (same three) | — (**not ported**; use a Claude/Codex root) | task briefs |
 | Always-on behavior | `.claude/rules/*.md` (auto-loaded) | `AGENTS.md` → `.astraler/AGENTS.harness.md` | native `AGENTS.md` read (docs-confirmed; CLAUDE.md fallback) → same route | `docs/governance/` |
 | Dispatch / models | `/dispatch-slice` | `$dispatch-slice` | same shared skill | `.agents/skills/dispatch-slice/` + `.agents/orchestrator.md` |
 
-Intentional one-sided entries: the cross-vendor arm is Codex-side by definition;
-headless implementation is an explicit owner-requested exception; Claude launchers are
+The cross-vendor arm is symmetric — Claude roots call Codex, Codex roots call an
+isolated read-only `claude -p` gate, and an opencode root records the arm `NOT RUN`.
+Intentional one-sided entries: headless implementation is an explicit owner-requested
+exception; Claude launchers are
 per-repo agent files, Codex launchers are machine-local profiles, and opencode launchers
 are project-tracked `.opencode/agents/` files (no machine provisioning) — different
 native mechanisms, same role contracts; the auxiliary scout/advisor/QA agents are not
@@ -109,7 +113,7 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 | 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for the slice team/Rin |
 | 3 | **herdr 0.7.5+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
-| 5 | **Codex CLI** (`codex`) — *degradable* | The preferred cross-vendor arm of Rin's milestone gates. Absent → single-provider mode: Rin fails over to the same-vendor lens, Codex-assigned roles use fallback rows |
+| 5 | **Codex CLI** (`codex`) — *degradable* | The preferred cross-vendor arm of Rin's milestone gates. Absent → single-provider mode: the arm is recorded `NOT RUN` (the same-vendor lens is advisory, owner accepts closing without it), Codex-assigned roles use fallback rows |
 | 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Rin prefers on a Claude root. Install via `/plugin` in an interactive `claude` session |
 | 7 | **Codex role profiles** — *degradable* | Adaptation compares `.codex/profiles/thomas-leader.config.toml` + `dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
@@ -196,8 +200,8 @@ After installation, opencode reads `AGENTS.md` natively (project `AGENTS.md` pri
 `CLAUDE.md` fallback — per the opencode docs), which routes to
 `.astraler/AGENTS.harness.md`, and discovers the four role adapters in
 `.opencode/agents/`. Launch a root leader with
-`opencode run -i --auto --agent thomas-leader` (add `-m <provider/model>` and
-`--variant <effort>` from the thomas opencode row). Models must be full `provider/model`
+`opencode --agent thomas-leader -m <provider/model> --auto` (Effort stays blank — the
+opencode variant flag is not reachable in the form herdr can see). Models must be full `provider/model`
 IDs as listed by `opencode providers list`; `opencode providers login` manages
 credentials. No machine-local provisioning is needed — the adapters travel with the
 project.

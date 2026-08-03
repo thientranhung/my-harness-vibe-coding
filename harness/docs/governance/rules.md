@@ -104,8 +104,9 @@ The slice pipeline has three phase ends; the cross-vendor arm runs at most TWICE
 2. **Dev loop (Dan + James): author side only.** Dan directs and formatively reviews;
    James builds and fixes; neither counts as independent approval.
 3. **End of review:** Rin `mode=code-review` on the final SHA before merge, including its
-   ONE cross-vendor pass (`--base <ref>`; review ≠ rescue; raw `codex exec` fallback
-   only; on vendor failover Rin's own lens carries the gate and the report records it).
+   ONE cross-vendor pass calling the OTHER vendor (`--base <ref>`; review ≠ rescue;
+   Claude root → codex plugin, raw `codex exec` fallback-only; Codex root → `claude -p`;
+   on vendor failover Rin's own lens carries the gate and the report records it).
    Fix findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a
    loop.
 
@@ -129,10 +130,11 @@ split the branch rather than grind.
 
 Reviewer ≠ author: the gate never runs in the authoring context. Dan's senior review of
 James is formative (author-side); for product code the independent gate is **Rin's
-fresh-context milestone review + its ONE end-of-review cross-vendor pass** (§3; canonical
-runtime `codex-companion.mjs review --wait --base <ref>`, raw `codex exec review`
-fallback-only; vendor failover recorded) — any additional subagent review is advisory,
-never a substitute. Reviewer gets diff + spec, not the self-report. **Exception —
+fresh-context milestone review + its ONE end-of-review cross-vendor pass** (§3; the arm
+calls the OTHER vendor — Claude root: `codex-companion.mjs review --wait --base <ref>`,
+raw `codex exec review` fallback-only; Codex root: `claude -p` on named refs — vendor
+failover recorded) — any additional subagent review is advisory, never a substitute.
+Reviewer gets diff + spec, not the self-report. **Exception —
 governance/docs-only changes:** gated by ONE cross-vendor review pass on the diff +
 explicit human accept (§7); the full Rin gate is not required for doc-only diffs.
 

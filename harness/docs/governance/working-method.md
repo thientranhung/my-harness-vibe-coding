@@ -190,8 +190,9 @@ flow · gotchas, ≤1 page, "code>map · map points, grep confirms"; skeleton
 `scripts/gen-code-map.sh`, prose curated, kept honest by docs-sync rules §2).
 Sequence: (1) load the owning module doc(s) via `docs/INDEX.md` → `docs/SYSTEM.md` module
 table → `docs/modules/*.md` (near-zero cost, no subagent); (2) dispatch the NARROW
-**`code-scout`** via the **`/code-scout`** skill (haiku; brief + report contract live
-there) to MAP the current state of the exact area the plan touches — files, seams, flow —
+**`code-scout`** via the **`/code-scout`** skill (sonnet 4.6 — read-and-conclude, not
+checklist: owner 2026-08-03; brief + report contract live there) to MAP the current
+state of the exact area the plan touches — files, seams, flow —
 cross-checking the codemap's claims in passing; (3) write the plan from both, citing them.
 A plan from the codemap alone inherits doc drift (truth-model §1: code is behavior truth);
 a broad from-scratch survey re-buys what the module docs already paid for.

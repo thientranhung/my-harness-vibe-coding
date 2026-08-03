@@ -15,8 +15,8 @@ an explicit override.
 | Role | Runtime | Model | Effort |
 | :--- | :--- | :--- | :--- |
 | thomas | claude | opus | |
-| dan-senior | claude | opus | medium |
-| james-dev | codex | gpt-5.6-luna | max |
+| dan-senior | claude | claude-sonnet-5 | medium |
+| james-dev | codex | gpt-5.6-luna | high |
 | rin-reviewer | claude | opus | medium |
 
 ## Fallback — used per-session when a role's runtime is unavailable; reported, never saved here
@@ -25,8 +25,10 @@ an explicit override.
 | :--- | :--- | :--- | :--- |
 | thomas | codex | gpt-5.6-sol | high |
 | dan-senior | codex | gpt-5.6-sol | medium |
-| james-dev | claude | claude-sonnet-4-6 | max |
+| james-dev | claude | claude-sonnet-4-6 | high |
 | rin-reviewer | codex | gpt-5.6-sol | medium |
 
-opencode row example (swap into either table to use it):
+Ready-to-swap row examples (paste into either table to use one):
 `| james-dev | opencode | opencode-go/gpt-5.6-luna | max |`
+`| james-dev | opencode | opencode-go/deepseek-v4-flash | high |`
+`| james-dev | codex | gpt-5.6-luna | max |`

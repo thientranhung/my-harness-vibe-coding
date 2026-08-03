@@ -8,7 +8,9 @@ description: Invocation mechanics for the cross-vendor arm inside Rin's mileston
 Policy owner: `docs/governance/rules.md` §3 (Rin's milestone gates). This skill is only
 the HOW of invoking the Codex runtime; it is not an independent gate layer. On a Claude
 root, Rin PREFERS this cross-vendor arm and falls back to the Claude lens when Codex is
-unavailable/out of quota — the gate report records which vendor actually ran.
+unavailable/out of quota — the gate report records which vendor actually ran. The
+symmetric arm (Codex root → ONE `claude -p` pass) lives in the runtime-neutral
+`.agents/skills/codex-plan-gate` + `codex-review-with-rin`.
 
 ## The two legal invocation points — and nowhere else
 1. **Plan END** — ONE adversarial pass on the finalized, COMMITTED plan, inside Rin's

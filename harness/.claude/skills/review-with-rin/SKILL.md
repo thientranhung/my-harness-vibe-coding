@@ -31,6 +31,15 @@ match this root's dispatch path (on a Claude root the Agent tool takes Claude mo
 only), STOP and report the misconfigured row to the owner (FW-030) — never silently
 substitute a model.
 
+**Dispatch path (owner 2026-08-03).** Default: the inline subagent above. Thomas MAY
+instead run Rin as a Herdr pane `rin:<slice-key>` — own worktree, same isolation
+invariants, same read-only contract, same brief and report shape — when: (1) the review
+is long or an epic close (observable, and it doesn't consume Thomas's context); (2)
+cross-vendor mismatch — Rin must run a runtime this root's subagent path can't dispatch
+(the pane is then the ONLY legal path); (3) otherwise by Thomas's judgment (duration,
+need to observe, quota). A pane Rin is retired with the slice tab per the lifecycle
+rules — it never removes its own worktree.
+
 ## 3. Read the report (Rin's contract)
 Expect: mode + reviewed head SHA + base (or plan path) · verdict over the explicit
 artifact · the 8-item PR checklist for `code-review`, every item ticked or N/A · **which

@@ -5,9 +5,13 @@ description: Codex-runtime arm of Rin's adversarial plan gate — an independent
 
 # Codex Plan Gate (Rin's adversarial mode on the Codex runtime)
 
-This is the Codex-native arm of Rin's `mode=adversarial` milestone gate: on a Codex root
-this native pass IS the cross-vendor arm (Claude is the other vendor). Record which
-vendor ran in the gate outcome.
+This is the Codex-runtime workflow for Rin's `mode=adversarial` milestone gate. The
+gate's cross-vendor arm always calls the OTHER vendor: on a Codex root that is ONE
+Claude pass at plan END — `claude -p "<intent-loaded focus + exact <base>...<head>
+refs>" --model sonnet` from the repo root (headless print mode; commit the plan FIRST —
+Claude resolves the diff itself from the refs named in the prompt). Claude
+unavailable/out of quota → the native lens carries the gate. Record which vendor
+actually ran in the gate outcome.
 
 1. Finish the plan and make its scope, acceptance criteria, dependencies, validation, and
    safety floors explicit.

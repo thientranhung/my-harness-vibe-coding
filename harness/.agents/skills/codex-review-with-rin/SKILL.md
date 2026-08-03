@@ -6,8 +6,12 @@ description: Codex-primary workflow for Rin's independent code-review milestone 
 # Review with Rin in Codex (mode=code-review)
 
 Rin is the sole independent gate and fires at milestones only; Dan's in-loop senior
-review of James's work is formative and never substitutes. On a Codex root this native
-review IS the cross-vendor arm (Claude is the other vendor); record which vendor ran.
+review of James's work is formative and never substitutes. The gate's cross-vendor arm
+always calls the OTHER vendor: on a Codex root that is ONE Claude pass at review END —
+`claude -p "<intent-loaded focus + exact <base>...<head> refs>" --model sonnet` from the
+repo root (commit first; Claude resolves the diff itself from the refs named in the
+prompt). Claude unavailable/out of quota → the native lens carries the gate; record
+which vendor actually ran.
 
 1. Resolve and record the exact base ref and candidate head SHA.
 2. Spawn `rin-reviewer` with: base and branch/head refs; spec path and acceptance

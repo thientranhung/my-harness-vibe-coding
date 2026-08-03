@@ -9,17 +9,19 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   per `.agents/orchestrator.md`) orchestrates **James** (executor, sibling pane, same
   worktree, the ONLY writer) with findings-only review — James applies every fix; Dan's
   approval is formative, never independent. **Rin** (subagent
-  `subagent_type:"rin-reviewer"` + `isolation:"worktree"`) is the SOLE independent gate,
-  milestones only: `mode=adversarial` on every finalized plan, `mode=code-review` on the
-  explicit `<base>...<branch>` diff + PR checklist per slice/PR and epic close. Fix
+  `subagent_type:"rin-reviewer"` + `isolation:"worktree"`, or pane `rin:<slice-key>` per
+  `review-with-rin`) is the SOLE independent gate, milestones only: `mode=adversarial`
+  on every finalized plan, `mode=code-review` on the explicit `<base>...<branch>` diff +
+  PR checklist per slice/PR and epic close. Fix
   loop: Rin reports → Dan directs James → fresh Rin re-gates the new SHA. Dispatch is
   always worktree-isolated (FW-016; `.claude/rules/agent-worktree-isolation.md`).
   Non-product work stays with Thomas.
 - **Cross-vendor arm = end-of-phase only, ONE pass, never in a loop** (owner
   2026-07-16). Inside Rin's gates, ≤ 2×/slice: plan END (committed plan; findings
   resolved once under `## Plan gate`; no plan builds ungated) and review END (final SHA;
-  re-gate only for a structural fix). Claude root: prefer the codex plugin, fail over,
-  always record the vendor. Mechanics: `/codex-gate`; review ≠ rescue.
+  re-gate only for a structural fix). The arm calls the OTHER vendor: Claude root →
+  codex plugin; Codex root → `claude -p`; fail over to the native lens, record the
+  vendor. Mechanics: `/codex-gate`; review ≠ rescue.
 - **Branch → PR → review, always.** Slice branch off `main` → build → repo-root full
   typecheck + tests green → findings applied → docs-sync → PR → Rin gate → merge.
   **Never commit product code straight to `main`.** Doc-only governance diffs: ONE

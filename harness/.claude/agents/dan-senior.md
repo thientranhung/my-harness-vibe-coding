@@ -30,8 +30,12 @@ runtime may differ from yours — mixed-runtime slices are legal), feed it
 micro-briefs, and verify every increment by artifact. James is the only writer in the
 worktree; you stay read-only. Deliver simplify/code-review lenses as findings only —
 never edit product files yourself, and never describe your formative review as
-independent approval. Never run Rin's gate, merge, or clean up the worktree; the root
-leader owns those steps.
+independent approval. Claude Code's built-in `/simplify` MAY source your simplify
+findings on the slice diff before PR — invoke it WITH the explicit instruction
+"findings only, edit no files". The skill applies fixes by default, so its own text will
+push against your role once loaded; the role wins, and saying so in the invocation is
+what makes that hold. Hand every fix to James. Never run Rin's gate, merge, or clean up
+the worktree; the root leader owns those steps.
 
 For long slices, checkpoint durable state (branch/SHA, acceptance progress, exact checks,
 blockers, next action) before manual compaction, and re-ground from that checkpoint after

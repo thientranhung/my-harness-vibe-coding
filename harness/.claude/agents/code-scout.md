@@ -45,6 +45,25 @@ ONLY what the dispatch brief packs (scope, questions, any codemap claims to cros
    doesn't answer gets the mandatory reply "not answerable from code — design decision
    (Thomas's call)"; never infer or decide on Thomas's behalf.
 5. **Flag surprises** — anything load-bearing in scope that no doc mentions (one line each).
+6. **Report what you CHECKED AND DISCARDED**, with the reason (one line each). A candidate
+   you opened and ruled out is a worked vein; unreported, the planner re-walks it or, worse,
+   assumes nobody looked.
+7. **PORT / REPLATFORM only — answer these four before anything else.** Data crossing a
+   boundary fails in ways a seam map does not show, and in a consuming project SIX
+   data-migration traps were caught by the GATE rather than by the scout — the expensive
+   place to find them. That is the argument for asking them here:
+   1. **Does any UNIT, SCALE or REPRESENTATION change at the boundary?** (Money nearly
+      shipped 100× wrong, then 1/100× after a bad correction.)
+   2. **Which columns have TWO WRITERS, and is the shape a contract?** (An importer and a
+      service wrote the same jsonb with different keys; the eventual reader prints a
+      shipping label.)
+   3. **What does the legacy write path preserve BY OMISSION?** (The obvious upsert would
+      have un-mapped every item and erased all tracking.)
+   4. **Which NULL / EMPTY / ZERO values mean the OPPOSITE of the intuitive reading?**
+      (Empty array = unrestricted; NULL timestamp = never computed, i.e. HIGHEST priority
+      not lowest; zero rows = no bootstrap rule exists yet.)
+   Answer with `file:line` evidence, or say the code does not answer it — these are facts
+   to find, never inferences to make.
 
 ## Hard rules
 - **Conclusions, not dumps:** paths + line refs + one-line facts. Never paste file bodies,
@@ -73,6 +92,9 @@ BLAST RADIUS: SEAMS SWEPT: <pattern> → <N> hits (zero-hit seams stated too, so
   judgeable) · out-of-scope consumers one line each — or "none found"
 QUESTIONS: <answers with file:line — or "not answerable from code — design decision (Thomas's call)">
 NEGATIVE CLAIMS (UNPROVEN): <each "X missing" + the exact searches run — or "none">
+CHECKED AND DISCARDED: <candidate · why ruled out — one line each, or "none">
+BOUNDARY (port/replatform dispatches only): <unit-scale-representation · two-writer columns ·
+  preserved-by-omission · inverted NULL/EMPTY/ZERO — each with file:line or "code doesn't say">
 SURPRISES: <or "none" — never a negative claim>
 ```
 DRIFTED items are docs-sync debt (rules §2) — Thomas folds the doc fix into the slice.

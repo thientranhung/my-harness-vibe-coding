@@ -1,6 +1,6 @@
 ---
 name: codex-gate
-description: Invocation mechanics for the cross-vendor arm inside Rin's milestone gates — the adversarial pass at plan END and the review pass at review END. Covers the exact runtime invocation, argv/quoting gotchas, intent-loaded focus text, and where to record the outcome. The cross-vendor arm NEVER runs inside an iteration loop (owner 2026-07-16) and is no longer a standalone gate layer: Rin owns the gate, this skill owns only the HOW.
+description: Invocation mechanics for the cross-vendor arm inside Rin's milestone gates — the adversarial pass at plan END and the review pass at review END. Covers the exact runtime invocation, argv/quoting gotchas, intent-loaded focus text, and where to record the outcome. THOMAS fires the arm — never Rin, who is dispatched per round — and only AFTER a gate loop converges; the arm NEVER runs inside an iteration loop (owner 2026-07-16) and is no longer a standalone gate layer: Rin owns the gate, this skill owns only the HOW.
 ---
 
 # Codex invocation (the cross-vendor arm of Rin's gates — two points, ≤2 passes each)

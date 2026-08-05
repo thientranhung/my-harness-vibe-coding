@@ -5,9 +5,12 @@ description: >
   `claude --agent thomas-leader` (or a plain root session resolves to Thomas via
   `.claude/rules/role-thomas.md`). Never hand-writes product slices: align → plan → Rin
   plan gate → dispatch the slice team (Dan lead pane + James executor pane, one
-  isolated worktree) → watch/steer through Dan via herdr → Rin milestone gates → verify
-  BY ARTIFACT → own merge + Herdr/Git cleanup. NEVER dispatch thomas-leader as a
-  subagent or into a worker pane — the dispatcher, not a dispatchee.
+  isolated worktree) → watch/steer through Dan via herdr → Rin milestone gate → verify
+  BY ARTIFACT → own merge + Herdr/Git cleanup. NEITHER gate is one pass — both LOOP a
+  fresh Rin per round until real findings are exhausted, Thomas classifies which are
+  real, and THOMAS (never Rin) fires the cross-vendor arm after convergence. NEVER
+  dispatch thomas-leader as a subagent or into a worker pane — the dispatcher, not a
+  dispatchee.
 model: opus
 ---
 

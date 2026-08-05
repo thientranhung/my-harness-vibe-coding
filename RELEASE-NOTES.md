@@ -168,10 +168,14 @@ the end with what closing each one requires.
 
 ## Validation floors
 
-- No payload text teaches a one-pass plan gate, "resolve findings once", "no re-gate loop",
-  "findings fold ONCE", or diff sizing phrased as a cap on review rounds; plan and review
-  gates both loop and both terminate on real findings exhausted. (The FW-007 ledger entry
-  keeps its original 2026-07-01 wording — the ledger is append-only and records history.)
+- **No ACTIVE guidance** teaches a one-pass plan gate, "resolve findings once", "no re-gate
+  loop", "findings fold ONCE", or diff sizing phrased as a cap on review rounds; plan and
+  review gates both loop and both terminate on real findings exhausted. **The historical
+  ledger is exempt as a category**, not by naming entries: `recurring-failure-modes.md` is
+  append-only and records what was true when each lesson was promoted, so FW-007, FW-011
+  and FW-012 all keep their original superseded wording — several are explicitly headed
+  `superseded`. Editing them to match current law would destroy the history the ledger
+  exists to hold.
 - **Both gates run one ordering everywhere: Rin loop → convergence → cross-vendor arm (≤2)
   → build/merge.** No file runs the arm before the loop converges or inside it.
 - No payload text routes findings from Rin to Dan directly, and no file describes the

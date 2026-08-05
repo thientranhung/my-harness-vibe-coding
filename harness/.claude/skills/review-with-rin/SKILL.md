@@ -1,6 +1,6 @@
 ---
 name: review-with-rin
-description: Thomas-only recipe to run Rin's independent milestone gates — mode=adversarial on a finalized plan/spec, mode=code-review on a product slice/PR or epic close. Pack the context brief (mode, refs, spec, owner intent, UI evidence), dispatch the rin-reviewer subagent with worktree isolation, act on the report, and run the fix loop to convergence. MANDATORY for every plan and every product-code slice. Use when a plan is finalized, the owner says "Review PR với Rin …", or Dan hands back an artifact.
+description: Thomas-only recipe to run Rin's independent milestone gates — mode=adversarial on a finalized plan/spec, mode=code-review on a product slice/PR or epic close. Pack the context brief (mode, refs, spec, owner intent, UI evidence), dispatch the rin-reviewer subagent with worktree isolation, act on the report, and loop a FRESH Rin per round to convergence — then Thomas, never Rin, fires the cross-vendor arm. MANDATORY for every plan and every product-code slice. Use when a plan is finalized, the owner says "Review PR với Rin …", or Dan hands back an artifact.
 ---
 
 # Review with Rin (independent milestone gates, isolated subagent)

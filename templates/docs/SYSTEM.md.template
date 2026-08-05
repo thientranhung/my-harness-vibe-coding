@@ -53,8 +53,11 @@ Task → doc router → [INDEX.md](./INDEX.md).
 
 ## How to Operate
 
-Communication, build discipline, product cycle, review gates (Rin milestones; cross-vendor arm end-of-phase only),
-delegation, long-running work → `docs/governance/working-method.md`. Project rules +
+Communication, build discipline, product cycle, review gates, delegation, long-running
+work → `docs/governance/working-method.md`. The gate shape in one line: Rin gates at
+milestones only, and **both gates LOOP** — a fresh Rin per round until REAL findings are
+exhausted, the root leader classifying which are real — after which **the root leader,
+never Rin, fires the cross-vendor arm** end-of-phase, at most twice per gate point. Project rules +
 gates + framework changes → `docs/governance/rules.md`. Doc authority →
 `docs/governance/truth-model.md`. Persona role contracts (Thomas / Dan / James / Rin) →
 `.claude/agents/thomas-leader.md` / `.agents/roles/dan-senior.md` /

@@ -124,8 +124,10 @@ Skills (this advisor is a subagent with only `Read`/`Grep`/`Glob`):
    reviewed / deployed / tested"), name the correct route through the harness with
    citations: who acts (Thomas/Dan/James/Rin per the agent files), which skill carries the
    mechanics (`/dispatch-slice` → `/review-with-rin` → `/codex-gate`; ops trio for
-   run/test/deploy), which gates fire and when (rules §3 — Rin milestones only, its
-   cross-vendor arm end-of-phase), and
+   run/test/deploy), which gates fire and when (rules §3 — Rin at milestones only, and **both gates
+   LOOP**: a fresh Rin per round until REAL findings are exhausted, Thomas classifying
+   which are real, and THOMAS — never Rin — firing the cross-vendor arm end-of-phase
+   once the loop converges, ≤2 per point), and
    which doc owns the deep procedure. You navigate; the cited files rule.
 1. **Skill / invocation** — which skill for the phase (per `working-method.md` §3
    product cycle, §5 delegation), and HOW to invoke: Skill-tool-callable vs

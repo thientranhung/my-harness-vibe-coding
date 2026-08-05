@@ -11,13 +11,37 @@
 # - stale-task start guard: a previous idle/done cannot complete a new dispatch;
 # - terminal flicker debounce: require the same settled state twice;
 # - blocked is a wake-up state for Thomas, not a failure;
-# - status is a bell, never proof that the artifact is correct.
+# - status is a bell, never proof that the artifact is correct;
+# - the watch holds its OWN idle-sleep assertion (see SELF-CAFFEINATE below).
 set -u
 
 PANE="${1:?usage: herdr-watch-terminal.sh <pane_id> [debounce_s] [max_s] [start_max_s]}"
 DEBOUNCE="${2:-3}"
 MAX="${3:-3600}"
 START_MAX="${4:-120}"
+
+# SELF-CAFFEINATE (investigated 2026-08-04, after five watchers died in one session).
+# macOS renews its sleep-prevention assertion in ~300s windows tied to SESSION ACTIVITY.
+# This watcher is deliberately silent for up to MAX seconds, so it renews nothing: the
+# machine takes an idle sleep and the watch dies mid-run. Measured: a watch started 09:19
+# died to a system sleep at 09:50, 30 minutes into a 35-minute cap; every watch that
+# COMPLETED ran entirely inside an awake window. A dead watcher is worse than a slow one —
+# it reads as a quiet agent rather than a broken signal.
+#
+# `-i` blocks IDLE sleep only: the display still sleeps, and closing the lid still sleeps
+# the machine. `exec` replaces this process so the exit contract above is preserved
+# EXACTLY — caffeinate propagates the child's exit status, so 0/1/2 still mean what the
+# header says. HERDR_WATCH_NO_CAFFEINATE=1 opts out. Linux equivalent, if this harness ever
+# moves: systemd-inhibit --what=idle.
+#
+# Killing `caffeinate` does NOT kill the child it wrapped (FW-032): after any cleanup that
+# targets a caffeinate PID, verify the watcher is actually gone — the child survives
+# orphaned and keeps polling.
+if [ -z "${HERDR_WATCH_CAFFEINATED:-}" ] && [ -z "${HERDR_WATCH_NO_CAFFEINATE:-}" ] \
+   && command -v caffeinate >/dev/null 2>&1; then
+  export HERDR_WATCH_CAFFEINATED=1
+  exec caffeinate -i -- "$0" "$@"
+fi
 
 status_from_json() {
   python3 -c "import json,sys; print(json.load(sys.stdin)['result']['agent']['agent_status'])" 2>/dev/null

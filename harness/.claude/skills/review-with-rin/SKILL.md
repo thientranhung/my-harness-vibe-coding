@@ -51,7 +51,7 @@ herdr tab create --workspace <workspace-id> --label "gate:<slice-key>" \
   --cwd <gate-worktree> --no-focus
 herdr pane rename <returned-root-pane-id> "rin:<slice-key>"
 herdr pane get <returned-root-pane-id>    # foreground_cwd gate — mismatch is STOP (FW-028)
-herdr agent start "rin:<slice-key>" --pane <returned-root-pane-id> --timeout 60000 \
+herdr agent start "rin-<slice-key>" --pane <returned-root-pane-id> --timeout 60000 \
   --kind <rin-reviewer row: Runtime> -- <argv from the dispatch-slice launcher matrix>
 ```
 
@@ -73,21 +73,65 @@ a read-only Rin should never trigger it — inspect what was written before doin
 else. Rin never removes its own worktree.
 
 ## 3. Read the report (Rin's contract)
-Expect: mode + reviewed head SHA + base (or plan path) · verdict over the explicit
-artifact · the 8-item PR checklist for `code-review`, every item ticked or N/A · **which
-vendor ran the cross-vendor arm** (codex plugin on a Claude root / isolated `claude -p`
-gate on a Codex root; unavailable → `cross-vendor arm: NOT RUN — <reason>`, the native
-lens is advisory and only the OWNER may accept closing without the arm) · findings ranked with file:line + failure scenario + fix ·
-CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA. Record a plan
-gate outcome under `## Plan gate` in the plan file (date, verdict, per-finding resolution).
+**Rin WRITES the report to a FILE and replies with only the path + verdict.** Path:
+`.scratch/<epic>/gates/<slice-key>-<short-sha>.md`. Two failures forced this: a pane's
+readable scrollback is ~27 lines, so a verdict or an evidence block read off a screen
+truncates SILENTLY; and a verdict held only in an orchestrator's context dies at the next
+compaction. On file, the gate history is durable and greppable — months later "why did we
+merge this SHA" is answerable from the repo instead of from memory. The rule generalizes:
+**agents write evidence to files; panes and replies carry the pointer, never the artifact.**
+
+The FILE must contain: mode + reviewed head SHA + base (or plan path) · verdict over the
+explicit artifact · the 8-item PR checklist for `code-review`, every item ticked or N/A ·
+**which vendor ran the cross-vendor arm** (codex plugin on a Claude root / isolated
+`claude -p` gate on a Codex root; unavailable → `cross-vendor arm: NOT RUN — <reason>`, the
+native lens is advisory and only the OWNER may accept closing without the arm) · findings
+ranked with file:line + failure scenario + fix · CLEAN / NEEDS-ATTENTION bottom line. A
+verdict is valid ONLY for its SHA. Record a plan gate outcome under `## Plan gate` in the
+plan file (date, verdict, per-finding resolution — appended per ROUND, see §4).
+
+**Read the artifact, never the author's account of it.** A summary table saying a finding
+was "folded" is not evidence the body changed: grep the body. Three times in one session a
+consuming project recorded findings as folded while the text was untouched — all three
+caught only because the reviewer refused to accept the summary as proof.
 
 ## 4. Fix loop — independent gate, author-side fixes
-Findings → relay to **Dan** with `herdr agent prompt <dan-pane> "<guidance>"` (fallback:
-`herdr pane send-text` then `herdr pane send-keys Enter`) → Dan directs **James** to fix
-in the slice worktree + push a new SHA → dispatch a **fresh Rin** against the new SHA
-(never re-bless a stale verdict). Repeat to convergence. Dan's senior review is formative,
-never independent approval. The cross-vendor arm stays end-of-phase: at most one pass at
-plan END and one at review END, never inside this loop.
+**BOTH gates loop.** A plan gate is not one pass: Rin re-gates each revision of the plan
+until findings are exhausted, exactly as the code-review gate re-gates each new SHA. A
+consuming project measured **7 rounds on a single plan, every round yielding real blocking
+findings** — a false premise about imported data, an upsert that would have erased all
+tracking, a mechanically wrong concurrency claim, a reaper predicate that could never fire,
+six data-migration traps, and an interface shape that would have been unfixable one slice
+later. Under a one-pass plan gate, rounds 2–7 do not exist. Nothing verified that the fixes
+closed the findings; now something does.
+
+**Routing: `Rin → Thomas → Dan → James`, and answers back the same way. Rin and Dan never
+communicate directly** (owner, absolute) — the mirror of the existing ban on Thomas
+instructing James. The middle link is a **JUDGEMENT, not a relay**: a raw findings list is
+not a work order, and you triage it (in one round a consuming project rejected 5 of 16
+proposals and deferred a 27-site refactor into the next slice's plan). Skipping the hop
+costs both halves — your triage disappears, and a reviewer that can direct the build is
+steering what it later judges.
+
+Mechanics per round: findings → **your** work order to Dan via `herdr agent prompt
+<dan-pane> "<guidance>"` (fallback: `herdr pane send-text` then `herdr pane send-keys
+Enter`) → Dan directs **James** to fix in the slice worktree + push a new SHA → dispatch a
+**fresh Rin** against the new SHA or revised plan (never re-bless a stale verdict). Dan's
+senior review is formative, never independent approval.
+
+**Terminate on REAL FINDINGS EXHAUSTED — not on "the gate is satisfied."** Rin ADVISES,
+you DECIDE, Dan DIRECTS. A reviewer can always produce one more finding, so "loop until
+the gate is happy" has no natural stop and quietly hands the merge decision to the gate.
+**wontfix-with-a-recorded-reason is a legitimate exit**, and the self-check that keeps it
+honest is: *the reason must survive being written down.* Write it in the gate file.
+
+**Cross-vendor arm: end-of-phase, never inside this loop, and it opens only AFTER Rin
+passes.** Per gate (plan END, review END) at most TWO passes: the first always; a second
+ONLY if the first produced BLOCKING findings, and that second pass reviews the **FULL
+artifact, not just the earlier findings** — a fix can introduce defects of its own, so a
+scoped re-check would be blind to exactly what the revision just created (owner
+2026-08-05). Separating a real finding from noise is the human's call, not a reason to
+skip the pass. Mechanics: `/codex-gate`.
 
 ## 5. After convergence
 Verify by artifact (diff + gate transcripts, including the recorded vendor), then merge +

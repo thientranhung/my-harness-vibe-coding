@@ -206,13 +206,17 @@ Run checks proportional to what changed:
   explicit owner acceptance (never a same-vendor lens standing in), and the vendor that
   actually ran recorded in gate reports — and that no standalone end-of-phase Codex gate layer
   survives as an independent requirement;
-- confirm the 0.11.6 gate laws survived adaptation on EVERY runtime, since a project can
+- confirm the 0.12.0 gate laws survived adaptation on EVERY runtime, since a project can
   pass every check above while still gating once per milestone: **both gates LOOP** to real-
   findings-exhausted (no project text says a plan gate resolves findings once), **the root
   leader — never Rin — fires the arm** after the loop converges and fills its vendor field,
   and **Rin RETURNS its report for the leader to persist** rather than writing it. A local
   adapter still telling Rin the arm is his is a live defect, not drift: it fires the arm
-  every round and burns the ≤2 cap;
+  every round and burns the ≤2 cap. Also confirm the 0.12.0 additions: Rin's dispatch form
+  is a LOOKUP (live slice tab → gate pane, else subagent) with no discretionary clause left
+  anywhere, `.codex/profiles/rin-reviewer.config.toml` is present and provisioned, no
+  `plan-challenger` survives (a Codex root gates plans with Rin in `mode=adversarial`), and
+  every Rin report carries the required GREEN-mutation section;
 - verify all referenced files exist and no `{{PROJECT_NAME}}` or generic runtime
   placeholders remain in project-owned entry/truth docs;
 - run `check-requirements.sh` and relevant harness smoke checks when available;

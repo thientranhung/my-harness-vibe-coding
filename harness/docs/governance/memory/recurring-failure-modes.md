@@ -288,7 +288,12 @@ proof. Never place a command whose exit status IS the signal anywhere that statu
 replaced (pipe, `;`, `&&`/`||`, command substitution); never accept a status field over
 the artifact it claims to describe; and verify against the artifact itself, never against
 an author's account of the artifact.** Corollary for reviewers: a filtered or scoped
-check must report WHAT IT ACTUALLY EXAMINED, not merely that it passed. Bound:
+check must report WHAT IT ACTUALLY EXAMINED, not merely that it passed. The harness's own
+watcher is an instance: it re-execs under `caffeinate`, so `caffeinate` becomes the visible
+PID and `kill <that pid>` leaves the wrapped shell orphaned and still polling (verified
+locally 2026-08-05 — the child survived the parent's death). The whole watch shares one
+process group, so `kill -TERM -<pgid>` and then re-check for survivors: a cleanup command
+that RAN is not a cleanup that WORKED. Bound:
 `scripts/herdr-watch-terminal.sh`, `.claude/agents/thomas-leader.md` (herdr judgment
 items 1 and 4), `.claude/agents/dan-senior.md`, `.agents/roles/dan-senior.md` (duty 3),
 `.claude/agents/rin-reviewer.md` (Tests checklist + report contract),

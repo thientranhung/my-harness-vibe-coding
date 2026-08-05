@@ -34,9 +34,16 @@ START_MAX="${4:-120}"
 # header says. HERDR_WATCH_NO_CAFFEINATE=1 opts out. Linux equivalent, if this harness ever
 # moves: systemd-inhibit --what=idle.
 #
-# Killing `caffeinate` does NOT kill the child it wrapped (FW-032): after any cleanup that
-# targets a caffeinate PID, verify the watcher is actually gone — the child survives
-# orphaned and keeps polling.
+# STOPPING A WATCH — killing the `caffeinate` PID is NOT enough (FW-032, and this script is
+# the harness's own example of it). Verified 2026-08-05: with the wrapper live, `kill <pid
+# of caffeinate>` left the wrapped shell running and orphaned, still polling herdr. The
+# whole watch shares ONE process group, so signal the GROUP and then CHECK:
+#
+#   pgid=$(ps -o pgid= -p <watch-pid> | tr -d ' ')
+#   kill -TERM -"$pgid"                       # note the leading '-' — that is the group
+#   ps -eo pid,pgid,command | grep herdr-watch-terminal   # MUST come back empty
+#
+# A cleanup command that RAN is not a cleanup that WORKED: always re-check for survivors.
 if [ -z "${HERDR_WATCH_CAFFEINATED:-}" ] && [ -z "${HERDR_WATCH_NO_CAFFEINATE:-}" ] \
    && command -v caffeinate >/dev/null 2>&1; then
   export HERDR_WATCH_CAFFEINATED=1

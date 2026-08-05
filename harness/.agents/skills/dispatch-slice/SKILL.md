@@ -353,6 +353,17 @@ IS the signal (`0`+`TERMINAL:<state>` / `1`+`TIMEOUT` / `2`+`NO_START`) — call
 absolute path and never inside a pipe, a `;`/`&&`/`||` chain, or command substitution, all
 of which substitute another command's status (FW-032).
 
+**Stopping a watch takes the process GROUP.** On macOS the watcher re-execs itself under
+`caffeinate` to hold an idle-sleep assertion, so `caffeinate` is the visible PID and
+killing it leaves the wrapped shell orphaned and still polling (verified). Signal the
+group, then confirm nothing survived:
+
+```bash
+pgid=$(ps -o pgid= -p <watch-pid> | tr -d ' ')
+kill -TERM -"$pgid"                                    # leading '-' targets the GROUP
+ps -eo pid,pgid,command | grep herdr-watch-terminal    # must be empty
+```
+
 Steering uses the same `agent prompt` first, inspect-on-stall, then low-level fallback.
 Status is a bell, never the verdict; verify branch movement, diff, tests, final SHA, and
 reported artifact directly. **Observing is unrestricted — reading or watching ANY pane is

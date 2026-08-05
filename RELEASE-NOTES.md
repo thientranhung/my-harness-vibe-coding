@@ -118,8 +118,9 @@ and **deletes one contract**, `plan-challenger`. Everything else is wording.
   existing stalled/orphaned-executor exception. Watching is never exclusive — concurrent
   watchers on one pane run independently (measured upstream).
 - **`herdr agent prompt --wait` is adopted for same-process prompt-and-wait**, verified on
-  the 0.7.5 floor (`--wait`, repeatable `--until`, `--timeout`, 5000 ms start guard
-  returning `agent_prompt_stalled`). It collapses submit + start-guard + settle into one
+  0.7.5 (`--wait`, repeatable `--until`, `--timeout`, 5000 ms start guard returning
+  `agent_prompt_stalled`) and still present under the 0.8.0 floor, where its `timeout`
+  failure path was separately measured. It collapses submit + start-guard + settle into one
   call for a lead driving its own executor. **Two hard limits:** herdr's help states it
   *"does not track turns: if the agent is already working, that active turn's completion
   may match"*, so `--wait` is legal ONLY on a pane whose turn you opened in that same call;
@@ -143,6 +144,44 @@ and **deletes one contract**, `plan-challenger`. Everything else is wording.
   on failure. The instruction stays simple: call it alone and branch on `$?`. Also: `idle`
   is not "handed back"; a `killed` task is not `completed`; a filtered test run that matched
   NOTHING still exits 0; `$(ls -d …)` captures garbage under an `ls` alias.
+- **The herdr floor rises to 0.8.0 — and the doctor now actually checks it.**
+  `check-requirements.sh` surface 3 never compared versions: it probed that
+  `agent prompt|wait|read|start --help` succeed — all four exist in 0.7.5 too — then printed
+  the version without testing it. The floor has therefore been an unverified claim since it
+  was written, inside the script whose job is verifying claims: FW-032 in our own doctor. It
+  now runs a real `sort -V` comparison AND the capability probe, with distinct failure
+  messages. **Nothing in the payload uses a 0.8.0-only command**, so the floor's reason is
+  the #2063 prompt-submission fix — a BEHAVIOUR change no `--help` probe can observe, which
+  is exactly why a version test is required rather than optional.
+- **`herdr agent start --kind opencode` WORKS on 0.8.0 — the previous "it fails" fact is
+  retired.** Re-measured: exit 0, agent detected as `opencode`, process confirmed alive with
+  `pgrep` rather than by trusting `interactive_ready`. `agent start` is now the launch for
+  all three runtimes and the opencode-specific `send-text` launcher is gone; "TUI form"
+  survives only where it names opencode's persistent SHAPE, which is still accurate.
+- **opencode's `idle` is FABRICATED, and this bounds what the harness can promise there.**
+  `agent explain` reports `rule: none · fallback_reason: default_known_agent_idle_fallback`,
+  and `--until idle` returned rc=0 in **8 ms** on an untouched pane. opencode's manifest has
+  3 rules (claude 12, codex 7) covering only `blocked` and `working`; nothing establishes
+  idle, so it is what is left when no rule matches. The start guard still works (`working`
+  is rule-backed); **terminal-state detection does not**, and `--wait --until idle` is
+  meaningless there. This is also the mechanism behind the older "a dead opencode process
+  still reports `interactive_ready: true`" — that status was never measured. **For an
+  opencode executor, verify-by-artifact is the only instrument that works.**
+- **Detection quality is a per-runtime property.** Codex's top rules are `osc_title`
+  (1100, 1050) — the agent's own terminal title, better than scraping. Claude tops out at
+  `osc_title` 1100 then falls to text regions 975–900, including `prompt_box_body` at 950
+  whose evidence is literally `"❯\n"` — **an empty composer reads as idle**, measured live
+  when `--wait --until idle` returned success on a Claude pane whose prompt had not run.
+  That is the concrete mechanism behind the `--wait` restriction, not just herdr's
+  "does not track turns" note.
+- **herdr fails LOUDLY, so branching on its exit status is legitimate.** Measured: exit 1
+  with a JSON `error` for `agent_not_idle` (read above viewport on a working pane, with the
+  fix named), `agent_not_found`, and `timeout`. The exit status is trustworthy; the
+  `agent_status` FIELD returned on success is the thing that lies.
+- **Truncation is mechanically detectable.** `tab create` and `agent get` expose
+  `scroll.viewport_rows` (60 measured); a read returning exactly that many lines IS the
+  truncation signal. The pane-Rin failed-gate rule now has an observable trigger instead of
+  resting on Thomas noticing.
 - **Stopping a watch takes the process GROUP** — the harness's own script is an instance of
   its own law. `caffeinate` is the visible PID after the re-exec, and killing it leaves the
   wrapped shell orphaned and still polling (verified locally). `kill -TERM -<pgid>`, then
@@ -181,6 +220,10 @@ and **deletes one contract**, `plan-challenger`. Everything else is wording.
      clean both up.
   4. Any project scripting `herdr agent start` with a `:` in the agent name was already
      failing and should adopt the `dan-<slice-key>` form.
+- **Upgrade herdr to 0.8.0 before adapting** — the floor is now enforced, so an under-floor
+  herdr fails `check-requirements.sh` surface 3 rather than passing silently as it did
+  before. Projects scripting opencode launches via `pane send-text` can move to
+  `herdr agent start --kind opencode`.
 - **Provision the new Codex profile** if you use a Codex root:
   `.codex/profiles/rin-reviewer.config.toml` → `${CODEX_HOME:-~/.codex}/`, with owner
   confirmation, exactly as for the other three. Adaptation compares all four.
@@ -224,6 +267,11 @@ and **deletes one contract**, `plan-challenger`. Everything else is wording.
 - `harness/scripts/herdr-watch-terminal.sh` differs from the canonical machine copy by ADDED
   COMMENT LINES ONLY: `diff` shows insertions and zero deletions, so the executable code is
   identical. The survivor check in its recipe can actually PASS — it uses `pgrep`.
+- `check-requirements.sh` compares the herdr VERSION against the 0.8.0 floor, not only the
+  command surface; verified across 0.7.5 FAIL / 0.8.0 PASS / 0.9.1 PASS / 0.10.0 PASS /
+  empty FAIL (0.10.0 is the case a lexical compare gets wrong).
+- No payload text claims `herdr agent start --kind opencode` fails, and no opencode launcher
+  routes through `pane send-text`.
 - All 0.11.5 floors remain unchanged; nothing here relaxes one-writer, unconditional
   isolation, or the failover `NOT RUN` semantics.
 
@@ -251,8 +299,13 @@ wording was followed and still produced false confidence.
   plugin's own isolation contract — whether it can be pointed at a worktree, what sandbox it
   runs under — and shipping an untested worktree step would be exactly the
   unverified-mechanism mistake this release removed.
-- **herdr 0.8.0 is not adopted and the floor stays 0.7.5.** The upgrade and the floor raise
-  are the owner's to schedule; 0.8.0's prompt-submission deadlock fix, alternate-screen
-  history reads and the `herdr plugin` exec-on-transition hook are all unadopted. The hook
-  in particular is reported as not proven locally, so by this package's own scout law it is
-  an UNPROVEN claim and cannot become a shipped mechanism.
+- **The `herdr plugin` exec-on-transition hook is NOT adopted.** It is reported as not
+  proven locally, so by this package's own scout law it is an UNPROVEN claim and cannot
+  become a shipped mechanism.
+- **Alternate-screen history reads are NOT claimed to work.** Probing one on an idle Claude
+  pane returned output byte-identical to `--source visible`, which does not establish
+  whether the feature failed or the history was simply empty. The probe was inconclusive and
+  is recorded as inconclusive; **0.8.0 does not resolve the pane truncation limit above.**
+- **Herdr's last-tab refusal is unverified on 0.8.0.** The behaviour was measured on 0.7.5;
+  `dispatch-slice`'s cleanup guidance no longer attaches a version number to it rather than
+  asserting something untested.

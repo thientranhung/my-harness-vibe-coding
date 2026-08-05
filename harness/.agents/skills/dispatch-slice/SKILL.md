@@ -50,7 +50,11 @@ rin-reviewer           → form is a LOOKUP (owner 2026-08-05): live `slice:` ta
                          slice pane, never the slice worktree); no live slice tab →
                          isolated subagent. No judgement enters it.
                          PANE argv — Claude: `--agent rin-reviewer` · Codex:
-                         `codex --profile rin-reviewer` · opencode: TUI form.
+                         `codex --profile rin-reviewer` · opencode: `--kind opencode`
+                         (launches the TUI form; works on the 0.8.0 floor).
+                         CAUTION on opencode: `idle` is fabricated there (fact 4), so a
+                         gate verdict must come from the returned report, never from a
+                         terminal-state signal.
                          SUBAGENT — Claude: Agent tool (`model` accepts Claude models
                          only) · Codex: .codex/agents/rin-reviewer.toml ·
                          opencode: .opencode/agents/rin-reviewer.md.
@@ -89,24 +93,38 @@ Effort row is misconfigured: STOP and ask the owner. Codex effort is not a CLI f
 the machine profile TOML pins `model_reasoning_effort`
 (none|minimal|low|medium|high|xhigh|max|ultra).
 
-**Measured opencode/herdr facts — from a consuming project's four-arm executor bake-off
-on opencode 1.18.11 / herdr 0.7.5.** The package verified only that the flags EXIST; the
-runtime behaviours below are that project's end-to-end measurements:
+**Measured opencode/herdr facts.** Items 1–2 and 5 come from a consuming project's
+four-arm executor bake-off (opencode 1.18.11); items 3–4 were re-measured on **herdr
+0.8.0** and REPLACE the 0.7.5-era claims that shipped before:
 
 1. `opencode run` requires a positional message, so it cannot start a persistent,
-   message-less executor at all. The persistent form is the TUI above — no `run`
+   message-less executor at all. The persistent form is the TUI — no `run`
    subcommand, and no `--variant`.
 2. `run -i --variant …` is NOT herdr-visible (no `agent_status`; `agent read` and
    `agent prompt` both fail against it); the TUI form IS visible. Effort and orchestration
    visibility are mutually exclusive on opencode — visibility wins, so opencode Effort is
    unreachable (this is why a non-blank opencode Effort row is misconfigured).
-3. `herdr agent start --kind opencode` FAILS ("agent no longer owns the target terminal")
-   even though the kind is listed by the 0.7.5 CLI. The working launch is
-   `herdr pane send-text` + `herdr pane send-keys Enter`.
-4. A DEAD opencode process still reports `agent_started` AND `interactive_ready: true`
-   for at least one poll interval — a dead executor reads as live. The reliable
-   discriminators are the pane's `agent` FIELD and the produced artifact, never the start
-   response.
+3. **`herdr agent start --kind opencode` WORKS on 0.8.0** — measured: exit 0, the agent
+   detected as `opencode`, and the process confirmed genuinely alive with `pgrep` rather
+   than by trusting `interactive_ready`. This supersedes the 0.7.5 finding that it failed
+   with "agent no longer owns the target terminal"; `agent start` is now the launch for
+   every runtime, opencode included. No opencode-specific `send-text` launcher is needed —
+   if `agent start` fails readiness, use the same fail-closed fallback as any other kind.
+4. **opencode's `idle` is FABRICATED, and this bounds what you may conclude from any
+   opencode pane.** Measured on 0.8.0: `herdr agent explain <opencode-pane>` reports
+   `state: idle · rule: none · fallback_reason: default_known_agent_idle_fallback`, and
+   `agent wait <untouched-pane> --until idle` returned rc=0 in **8 ms** on a pane nobody
+   had touched. The opencode manifest carries **3 rules** (claude 12, codex 7) and they
+   cover only `blocked` (a permission prompt) and `working` (the "esc to interrupt" hint).
+   **No rule establishes idle** — idle is simply what is left when nothing matches. So on
+   an opencode pane `working` and `blocked` are OBSERVED while `idle`/done is ASSUMED.
+   Consequences, all of them binding: the watcher's start guard (`--until working`) still
+   works because `working` has a rule; **terminal-state detection does NOT**;
+   `--wait --until idle` against an opencode pane is meaningless. This is also the
+   mechanism behind the older observation that a DEAD opencode process still reported
+   `interactive_ready: true` — that status was never measured in the first place.
+   **For an opencode executor, verify-by-artifact is not best practice; it is the only
+   thing that works** (FW-032).
 5. Reading an opencode TUI transcript via `herdr agent read` is unreliable (only the input
    box and footer render). Tolerable under verify-by-artifact, but the lead reviews
    DIFFS, never pane narration.
@@ -241,17 +259,14 @@ herdr agent start "dan-<slice-key>" --kind claude --pane <dan-pane-id> --timeout
 herdr agent start "dan-<slice-key>" --kind codex --pane <dan-pane-id> --timeout 60000 \
   -- --profile dan-senior --yolo
 
-# opencode: `agent start --kind opencode` FAILS on herdr 0.7.5 (measured) — send-text instead
-herdr pane send-text <dan-pane-id> \
-  "opencode --agent dan-senior -m <dan-senior row: Model> --auto"
-herdr pane send-keys <dan-pane-id> Enter
+herdr agent start "dan-<slice-key>" --kind opencode --pane <dan-pane-id> --timeout 60000 \
+  -- --agent dan-senior -m <dan-senior row: Model> --auto
 ```
 
-Herdr 0.7.5 live smoke verified Codex `agent start` preserves the single-pane topology,
-PATH/CODEX_HOME, and exact argv. `--kind opencode` is LISTED by the 0.7.5 CLI but fails
-in practice ("agent no longer owns the target terminal" — measured fact 3 above), so
-opencode launches go through `pane send-text` + `send-keys`. If `agent start` fails
-readiness, inspect with `herdr agent read`; the fail-closed fallback is:
+Live smoke verified Codex `agent start` preserves the single-pane topology,
+PATH/CODEX_HOME, and exact argv, and `--kind opencode` was re-measured working on 0.8.0
+(fact 3 above), so `agent start` is the launch for all three runtimes. If `agent start`
+fails readiness, inspect with `herdr agent read`; the fail-closed fallback is:
 
 ```bash
 herdr pane run <pane-id> "<exact launcher command>"
@@ -285,10 +300,8 @@ herdr agent start "james-<slice-key>" --kind claude --pane <returned-james-pane-
 herdr agent start "james-<slice-key>" --kind codex --pane <returned-james-pane-id> \
   --timeout 60000 -- --profile james-dev --yolo
 
-# opencode: `agent start --kind opencode` FAILS on herdr 0.7.5 (measured) — send-text instead
-herdr pane send-text <returned-james-pane-id> \
-  "opencode --agent james-dev -m <james-dev row: Model> --auto"
-herdr pane send-keys <returned-james-pane-id> Enter
+herdr agent start "james-<slice-key>" --kind opencode --pane <returned-james-pane-id> \
+  --timeout 60000 -- --agent james-dev -m <james-dev row: Model> --auto
 ```
 
 Dan records the returned James pane ID into the slice handoff (completing the
@@ -316,14 +329,19 @@ herdr agent prompt <james-pane> "<micro-brief>" \
   --wait --until done --until blocked --until idle --timeout <ms>
 ```
 
-**The limit is not cosmetic.** Herdr's own help says it *"does not track turns: if the
-agent is already working, that active turn's completion may match"* — so on a pane you did
-not just prompt, `--wait` can return on a PREVIOUS turn's completion and report success for
-work you never submitted. That is a signal incapable of failing (FW-032). Therefore: for
-any pane you did not prompt in that same call — watching another role's pane, resuming
-after a break, waiting on an artifact — **the hand-rolled start guard
-(`scripts/herdr-watch-terminal.sh`) stays MANDATORY**, because its guard observes `working`
-for THIS turn before it will bless anything.
+**The limit is not cosmetic, and the mechanism is worse than the warning sounds.** Herdr's
+help says it *"does not track turns: if the agent is already working, that active turn's
+completion may match"*. Underneath that: `--until idle` is satisfied by whatever the
+detection rules call idle, and those rules differ by runtime. On CLAUDE, `prompt_box_body`
+(priority 950) matches on the evidence `"❯\n"` — **an empty composer**. Measured on 0.8.0:
+`agent prompt --wait --until idle` returned SUCCESS on a Claude pane whose prompt had not
+run, because an empty composer looks finished. On OPENCODE it is worse still — no rule
+establishes idle at all, so `--until idle` there is meaningless (fact 4). Either way you
+get a signal incapable of failing (FW-032). Therefore: for any pane you did not prompt in
+that same call — watching another role's pane, resuming after a break, waiting on an
+artifact — **the hand-rolled start guard (`scripts/herdr-watch-terminal.sh`) stays
+MANDATORY**, because it observes `working` for THIS turn before it will bless anything, and
+`working` is a rule-backed state on all three runtimes.
 
 If it returns `agent_prompt_stalled` or the TUI is blocked by a modal, inspect first:
 
@@ -370,6 +388,16 @@ or Dan for validation output) writes into the worktree it owns and replies with 
 a READ-ONLY agent (Rin, `code-scout`) RETURNS its report and the DISPATCHER persists it —
 never instruct a read-only agent to write a file, and never leave an artifact inside a
 disposable gate worktree that cleanup is about to delete (FW-031, FW-032).
+
+**Runtime detection quality is NOT uniform, and it decides what a signal is worth
+(measured on 0.8.0).** Codex's two highest-priority rules are `osc_title` (1100, 1050) —
+the terminal title the agent sets about ITSELF, which beats scraping. Claude also tops out
+at `osc_title` 1100 but then falls to text regions 975–900, including `prompt_box_body` at
+950 whose evidence is literally `"❯\n"` — so **an empty Claude composer reads as idle**.
+opencode has 3 rules total and none of them establishes idle at all (fact 4). Read that as
+a ladder: on opencode a terminal state proves nothing, on Claude it can be an empty box, on
+Codex it is the agent's own title. **Verify by artifact everywhere; on opencode there is no
+alternative.**
 
 **Watching.** `scripts/herdr-watch-terminal.sh` is a watcher for a
 NEWLY SUBMITTED turn: it first waits to observe `working`, so pointing it at an already-idle

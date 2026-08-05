@@ -89,8 +89,8 @@ rin-reviewer`; Codex → `codex --profile rin-reviewer` for the PANE form (the p
 `.codex/profiles/rin-reviewer.config.toml`; `.codex/agents/rin-reviewer.toml` is the
 SUBAGENT form and is not a `--profile`) — both carry the same contract, so pick the one
 matching the dispatch form the lookup chose;
-opencode → `agent start --kind opencode` FAILS on herdr 0.7.5, so launch the TUI form via
-`pane send-text` + `send-keys Enter`. No adapter for the needed runtime → STOP and tell
+opencode → `herdr agent start --kind opencode` (re-measured working on 0.8.0; it launches
+opencode's persistent TUI form). No adapter for the needed runtime → STOP and tell
 the owner; never improvise a launcher or a permission flag.
 
 NEVER `--dangerously-skip-permissions` on a gate. The brief carries everything §1 lists

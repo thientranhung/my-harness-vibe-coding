@@ -73,18 +73,36 @@ Judgment that stays with you:
 1. **Bell ≠ verdict (FW-022).** The watcher (`scripts/herdr-watch-terminal.sh`) only
    says WHEN to look: `blocked` = the agent asks YOU; `done`/`idle` = judge the
    ARTIFACT. `done` mis-fires while a worker runs sub-agents — the real end-signal is
-   artifact progress, never agent-status alone. Call it by ABSOLUTE path and NEVER
-   piped: a pipeline returns the last command's status, so `watch.sh <pane> | tail -3`
-   exits 0 whether the watcher hit a terminal state or never ran.
-2. **Steer through Dan, don't wait:** drift/stall/question → `herdr agent prompt
-   <dan-pane> "<guidance>"`, read the resulting state; steer the James pane directly
-   only for a stalled/orphaned executor, and tell Dan. Composer stalled/modal →
-   `pane send-text` + `send-keys Enter`. Long slice: durable checkpoint before manual
-   `/compact`, re-ground after any compaction — both panes; `/clear` never continues or
-   crosses a slice.
-3. **Verify BY ARTIFACT, then merge + cleanup — yours alone:** read the diff, check
-   gate transcripts (incl. which vendor ran Rin's arm), re-run a lens if in doubt;
-   merge when verified; then the two-sided cleanup per
+   artifact progress, never agent-status alone. **`idle` is not "handed back"**: a
+   subagent that has written its report and not yet SENT it reads as idle/available, so
+   reacting to idle either re-tasks a finished agent or banks work it never delivered.
+   A background task reported `killed` is not `completed`.
+   - **Its exit status is the signal — never put it where something else replaces
+     that status.** Call it by ABSOLUTE path, alone, and read `$?`: `0`+`TERMINAL:<state>`
+     / `1`+`TIMEOUT` / `2`+`NO_START`. A pipe (`| tail -3`), a `;` or `&&`/`||` chain, and
+     command substitution (`$(watch.sh …)`) all return something else's status, so the
+     watcher exits 0 whether it hit a terminal state or never ran (FW-032).
+   - **Point it at the pane whose turn you just opened.** It is a watcher for a NEWLY
+     SUBMITTED turn: its start guard waits to observe `working`, so `NO_START` on a pane
+     that was already idle is the script telling the TRUTH, not breaking. Waiting on an
+     artifact rather than a turn → watch the pane that PRODUCES it.
+   - **One pane, one watcher** — a second watcher on the same pane kills the first
+     (measured). Dan watches James; you watch Dan.
+2. **Observing is always yours; only COMMANDING is restricted.** Reading any pane —
+   `herdr agent read`, `herdr pane get`, arming the watcher on it — is legal on every
+   pane in the slice, and duty 3 REQUIRES it: you cannot verify by artifact through a
+   keyhole. What is restricted is who you may TASK.
+3. **Steer through Dan, don't wait:** drift/stall/question → `herdr agent prompt
+   <dan-pane> "<guidance>"`, read the resulting state. `agent prompt` is Dan-only —
+   prompt the James pane directly only for a stalled/orphaned executor, and tell Dan.
+   Composer stalled/modal → `pane send-text` + `send-keys Enter`. Long slice: durable
+   checkpoint before manual `/compact`, re-ground after any compaction — both panes;
+   `/clear` never continues or crosses a slice.
+4. **Verify BY ARTIFACT — never against the author's ACCOUNT of the artifact.** A fix
+   REPORT is not a fix: a summary table saying "folded" is not evidence the body
+   changed, so grep the body (same discipline you already apply to commit messages).
+   Read the diff, check gate transcripts (incl. which vendor ran Rin's arm), re-run a
+   lens if in doubt; merge when verified; then the two-sided cleanup per
    `.claude/rules/agent-worktree-isolation.md` + `/dispatch-slice` (slice tab first,
    both panes verified gone, then worktree + `branch -d`; `-D` only on approved
    abandon). Merge backstop: source files/seams moved without `apps/<app>/CODE-MAP.md`

@@ -297,9 +297,14 @@ that RAN is not a cleanup that WORKED. Another instance, and the reason this rep
 hand-rolled start guard: herdr's `events.wait` is LEVEL-triggered, and was measured
 matching a STALE `idle` in 0 ms on a pane untouched for hours — there is no edge-triggered
 wait in the API (`state_change_seq` exists on `AgentInfo`, but no method accepts it), so a
-wait that returns instantly proves nothing about the turn you just submitted. A corollary
-runs the other way: when a signal misbehaves, prefer the mundane cause already known over a
-new theory — an invented mechanism is itself an unfalsifiable claim. Bound:
+wait that returns instantly proves nothing about the turn you just submitted. The law has a
+MIRROR, and this release shipped an instance of it inside its own remedy: the survivor check
+`ps -eo pid,pgid,command | grep herdr-watch-terminal` matches its own command line, so it
+can never return empty — a VERIFICATION step incapable of passing is as worthless as a
+signal incapable of failing. Ask of any check what a pass and a fail each look like; if
+either is impossible, it is decoration (`pgrep -f` / `grep '[h]erdr-…'` fix this one). A
+corollary runs the other way: when a signal misbehaves, prefer the mundane cause already
+known over a new theory — an invented mechanism is itself an unfalsifiable claim. Bound:
 `scripts/herdr-watch-terminal.sh`, `.claude/agents/thomas-leader.md` (herdr judgment
 items 1 and 4), `.claude/agents/dan-senior.md`, `.agents/roles/dan-senior.md` (duty 3),
 `.claude/agents/rin-reviewer.md` (Tests checklist + report contract),

@@ -60,5 +60,7 @@ as the arm is not. Never fake a vendor verdict.
 
 ## Record the outcome
 Plan gate → `## Plan gate` section in the plan file (date, verdict, per-finding resolution,
-vendor that ran). Review gate → the merge decision trail (PR/commit message). Findings fold
-ONCE; escalate to the owner only a genuine fork.
+vendor that ran), one section per ROUND. Review gate → the merge decision trail (PR/commit
+message). Folding findings is the canonical fix loop, NOT a single pass — it is owned by
+`/review-with-rin` §4 (Rin → Thomas → Dan → James, re-gate, terminate on real findings
+exhausted). Escalate to the owner on a genuine fork or when rounds stop converging.

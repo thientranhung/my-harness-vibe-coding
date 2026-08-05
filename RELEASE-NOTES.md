@@ -136,19 +136,29 @@ queued for 0.12.0.
 
 ## Validation floors
 
-- No payload text teaches a one-pass plan gate, "resolve findings once", or "no re-gate
-  loop"; plan and review gates both loop and both terminate on real findings exhausted.
+- No payload text teaches a one-pass plan gate, "resolve findings once", "no re-gate loop",
+  "findings fold ONCE", or diff sizing phrased as a cap on review rounds; plan and review
+  gates both loop and both terminate on real findings exhausted. (The FW-007 ledger entry
+  keeps its original 2026-07-01 wording — the ledger is append-only and records history.)
+- **Both gates run one ordering everywhere: Rin loop → convergence → cross-vendor arm (≤2)
+  → build/merge.** No file runs the arm before the loop converges or inside it.
 - No payload text routes findings from Rin to Dan directly, and no file describes the
   Thomas hop as a relay.
 - Every `herdr agent start` invocation in the payload uses a `:`-free agent name.
-- No contract instructs Rin (or any read-only agent) to WRITE a file, on any runtime; the
-  dispatcher persists the report, and nothing is written inside a gate worktree. The
-  persist step creates its directory and verifies a non-empty file BEFORE cleanup.
+- No contract instructs Rin (or any read-only agent) to WRITE a file, on any runtime, and
+  **Rin's REPORT is never written inside the gate worktree** — it is returned and persisted
+  by the dispatcher. (The dispatcher's own `GATE-DIFF.patch` / `GATE-LOG.txt` DO live in
+  that worktree by design since 0.11.5; it writes them and deletes them before removal.)
+  Both persist paths — Claude and Codex — create the directory and verify a non-empty file
+  BEFORE cleanup.
 - No document claims Rin is permission-enforced read-only on Claude. Where the claim is
   made it names the runtime: enforcement on Codex and opencode, CONTRACT on Claude.
-- Exactly one file states the report schema (`working-method.md` §4, including the
-  blocking / non-blocking label the loop terminates on); every adapter and skill
-  references it rather than restating it.
+- **`working-method.md` §4 is the sole OWNER of the report schema** — it names the required
+  fields, the eight checklist items, and the blocking / non-blocking label the loop
+  terminates on. `rin-reviewer.md` additionally carries per-item OPERATING GUIDANCE for
+  ticking those items (the reviewer's working instrument, deliberately kept); §4 wins on
+  conflict and that file says so. Every other adapter and skill references §4 without
+  restating it.
 - **The ARM cap and the doc-only rule are distinct and both consistent.** Checked by
   enumerating every payload line where `one` appears in a sentence with
   `pass|arm|gate|vendor|review` and reading each: inside a Rin gate the arm is ≤2 per
@@ -156,8 +166,11 @@ queued for 0.12.0.
   `codex-gate`, `review-with-rin`, `working-method.md` §4/§7, `rules.md` §5/§7). Historical
   FW ledger entries record superseded caps as history and are not edited.
 - Always-on rules stay within the 0.11.0 word budget — **1097/1100 words**.
-- `harness/scripts/herdr-watch-terminal.sh` matches the canonical machine copy apart from
-  the FW-032 orphan note added here.
+- `harness/scripts/herdr-watch-terminal.sh` differs from the canonical machine copy by
+  ADDED COMMENT LINES ONLY (the FW-032 stop-a-watch recipe): `diff` shows insertions and
+  zero deletions, so the executable code is identical.
+- The survivor check in that recipe can actually PASS — it uses `pgrep`, not a bare
+  `ps | grep <pattern>`, which would match its own command line and never return empty.
 - All 0.11.5 floors remain unchanged; nothing in this release relaxes one-writer,
   unconditional isolation, or the failover `NOT RUN` semantics.
 

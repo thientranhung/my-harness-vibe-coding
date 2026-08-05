@@ -40,8 +40,17 @@ START_MAX="${4:-120}"
 # whole watch shares ONE process group, so signal the GROUP and then CHECK:
 #
 #   pgid=$(ps -o pgid= -p <watch-pid> | tr -d ' ')
-#   kill -TERM -"$pgid"                       # note the leading '-' — that is the group
-#   ps -eo pid,pgid,command | grep herdr-watch-terminal   # MUST come back empty
+#   kill -TERM -"$pgid"          # leading '-' targets the GROUP, not a pid
+#   pgrep -g "$pgid" >/dev/null && echo SURVIVORS || echo clean
+#
+# Use `pgrep`, NOT `ps | grep herdr-watch-terminal`: that grep matches its own command line,
+# so it can never return empty — a check incapable of passing, which is the same defect
+# class as a signal incapable of failing. (`grep '[h]erdr-watch-terminal'` also works; the
+# brackets stop the pattern matching itself, so do not "simplify" them away.)
+#
+# Check the PGID before killing it: if the watch was launched inline from a caller's shell,
+# the group may contain THAT SHELL too. A watch you intend to kill by group should be
+# started in its own group.
 #
 # A cleanup command that RAN is not a cleanup that WORKED: always re-check for survivors.
 if [ -z "${HERDR_WATCH_CAFFEINATED:-}" ] && [ -z "${HERDR_WATCH_NO_CAFFEINATE:-}" ] \

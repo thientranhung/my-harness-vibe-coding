@@ -364,10 +364,17 @@ killing it leaves the wrapped shell orphaned and still polling (verified). Signa
 group, then confirm nothing survived:
 
 ```bash
-pgid=$(ps -o pgid= -p <watch-pid> | tr -d ' ')
-kill -TERM -"$pgid"                                    # leading '-' targets the GROUP
-ps -eo pid,pgid,command | grep herdr-watch-terminal    # must be empty
+pgid=$(ps -o pgid= -p <watch-pid> | tr -d ' ')   # inspect it first — see caveat below
+kill -TERM -"$pgid"                              # leading '-' targets the GROUP
+pgrep -g "$pgid" >/dev/null && echo SURVIVORS || echo clean
 ```
+
+Verify with `pgrep`, never `ps | grep herdr-watch-terminal`: that grep matches its OWN
+command line, so it can never return empty — a check incapable of passing, which is the
+mirror of a signal incapable of failing (FW-032). `grep '[h]erdr-watch-terminal'` works too;
+the brackets are what stop the pattern matching itself, so don't "simplify" them away. And
+read the PGID before you kill it: a watch launched inline from your own shell may share
+that shell's group, so a watch you intend to group-kill should be started in its own.
 
 Steering uses the same `agent prompt` first, inspect-on-stall, then low-level fallback.
 Status is a bell, never the verdict; verify branch movement, diff, tests, final SHA, and

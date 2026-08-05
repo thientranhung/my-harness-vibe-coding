@@ -54,9 +54,18 @@ silently counting a same-vendor lens as the arm is not; record which vendor actu
 3. Rin is read-only and never writes its report. It reviews the explicit net diff and
    RETURNS findings plus the exact SHA reviewed, to the schema owned by
    `docs/governance/working-method.md` §4. A verdict for an older SHA cannot authorize a
-   merge. The PRIMARY AGENT persists the returned report to
-   `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the checkout it owns — never
-   inside the gate worktree, which is deleted at cleanup.
+   merge. The PRIMARY AGENT persists the returned report into the checkout IT owns —
+   never inside the gate worktree, which is deleted at cleanup — creating the directory
+   and verifying the write landed BEFORE any cleanup runs:
+
+   ```bash
+   mkdir -p .scratch/<epic>/gates
+   # write the returned report to the path below
+   test -s .scratch/<epic>/gates/<slice-key>-<short-sha>.md   # MUST pass before cleanup
+   ```
+
+   On a fresh project that directory does not exist, and cleanup destroys the only other
+   copy — a write that "ran" is not a write that landed (FW-032).
 4. **The primary agent — never Rin — judges the findings and directs Dan** (`dan-senior`),
    who directs James (`james-dev`) to fix in the slice worktree. **Rin and Dan never
    communicate directly** (owner, absolute): one link per hop, and the middle link is a

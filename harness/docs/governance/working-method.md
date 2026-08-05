@@ -39,9 +39,10 @@ runtime/model/effort lives in the owner-editable `.agents/orchestrator.md`.**
 - **Branch → PR → Review, always.** One slice → one short-lived branch off `main` → one PR
   → gates (§4, rules §3) → merge when clean. **Never commit product code straight to
   `main`** (discipline rule, no local hook — owner 2026-07-12; the machine tier if ever
-  needed is GitHub branch protection). Keep each PR diff small enough to converge in one
-  (or few) review passes — a gate that won't converge is usually a too-big-diff signal,
-  split the branch (FW-007).
+  needed is GitHub branch protection). Keep each PR diff small enough to REVIEW WELL —
+  guidance about DIFF SIZE, not a cap on review rounds, which are uncapped. A gate that
+  won't converge (different pre-existing findings each round) is a too-big-diff signal:
+  split the branch, and take persistent non-convergence to the owner (FW-007).
 - **Design tokens are law.** Never re-hardcode a size/spacing/color/variant a sibling
   already parametrizes; missing token → add it to the one owner and point callers at
   intent. Enforced projection: `docs/stakeholder/design-guidelines/frontend-gate-rubric.md`.
@@ -157,20 +158,22 @@ ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor ar
 file:line + concrete failure scenario + suggested fix + a blocking / non-blocking label;
 (f) a clear CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA.
 
+**Both gates run the same sequence: Rin loop → convergence → cross-vendor arm (≤2) → go.**
+
 1. **Plan gate (end of plan, every plan) — Rin `mode=adversarial`.** Hand the finalized
    plan/spec/design to Rin for an **adversarial** gate — attack it: wrong assumptions,
    missing cases, simpler design, hidden coupling. Deterministic scoping: **commit the
-   plan file first** (`.scratch` state commits are gate-exempt, §7), run the cross-vendor
-   arm with `--base <ref>`; focus text is advisory, NOT a scope filter. Record the outcome
+   plan file first** (`.scratch` state commits are gate-exempt, §7). Record the outcome
    **in the plan file** under `## Plan gate` (date, verdict, vendor that ran, each finding
-   fix/wontfix-with-reason), **appending a section per ROUND** — the plan gate loops until
-   findings are exhausted, then the arm runs, then build.
+   fix/wontfix-with-reason), **appending a section per ROUND**, and re-gate the revised
+   plan until findings are exhausted. ONLY THEN the cross-vendor arm with `--base <ref>`
+   (focus text is advisory, NOT a scope filter) → build.
 2. **PR gate (end of review, every slice) — Rin `mode=code-review`.** Dan converges the
    slice formatively (findings loop with James), then Rin gates the explicit
-   `<base>...<branch>` diff + PR checklist, looping on each new SHA, and runs the
-   cross-vendor arm on the final SHA before merge (fix loop Rin → Thomas → Dan → James;
-   authors never approve their own work). Doc-only governance diffs: ONE cross-vendor pass
-   + human accept, no full Rin gate (rules §5/§7).
+   `<base>...<branch>` diff + PR checklist, looping on each new SHA until findings are
+   exhausted (fix loop Rin → Thomas → Dan → James; authors never approve their own work).
+   ONLY THEN the cross-vendor arm on the final SHA → merge. Doc-only governance diffs: ONE
+   cross-vendor pass + human accept, no full Rin gate (rules §5/§7).
 
 **Thin plan + hard gate beats thick plan.** Measured across two slices in a consuming
 project: 13 findings on one plan, 21 across seven rounds on the next, each round 2–6

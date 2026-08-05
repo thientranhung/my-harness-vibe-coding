@@ -107,7 +107,8 @@ Integrate the smallest coherent result:
 ### Codex role profiles — explicit machine-local provisioning
 
 The candidate owns `.codex/profiles/thomas-leader.config.toml`,
-`.codex/profiles/dan-senior.config.toml`, and `.codex/profiles/james-dev.config.toml`;
+`.codex/profiles/dan-senior.config.toml`, `.codex/profiles/james-dev.config.toml`, and
+`.codex/profiles/rin-reviewer.config.toml` (new in 0.12.0 — the gate's pane launcher);
 the machine-local destinations are the matching
 `${CODEX_HOME:-$HOME/.codex}/<name>.config.toml` files. A machine-local
 `dan-implementor.config.toml` from ≤0.8.1 is superseded — report it and ask the owner
@@ -130,6 +131,11 @@ whether to remove it.
    cmp -s .codex/profiles/james-dev.config.toml \
      "${CODEX_HOME:-$HOME/.codex}/james-dev.config.toml"
    codex --profile james-dev features list
+   cp .codex/profiles/rin-reviewer.config.toml \
+     "${CODEX_HOME:-$HOME/.codex}/rin-reviewer.config.toml"
+   cmp -s .codex/profiles/rin-reviewer.config.toml \
+     "${CODEX_HOME:-$HOME/.codex}/rin-reviewer.config.toml"
+   codex --profile rin-reviewer features list
    ```
 
 4. Provision `thomas-leader.config.toml` the same way (it mirrors the thomas fallback
@@ -147,7 +153,7 @@ Run checks proportional to what changed:
 
 - inspect `git diff` and ensure unrelated project work remains untouched;
 - parse shell scripts and Codex TOML;
-- compare all three Codex role profile templates (thomas-leader, dan-senior, james-dev)
+- compare all four Codex role profile templates (thomas-leader, dan-senior, james-dev, rin-reviewer)
   with their machine-local destinations, verify they match their
   `.agents/orchestrator.md` codex rows, and record provisioned, drifted, missing, or
   declined status;

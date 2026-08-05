@@ -20,7 +20,7 @@ Extracted from a production project where it ran the full build → review → d
 | `harness/scripts/` | `herdr-watch-terminal.sh` (watch a dispatched pane for terminal state), `docs-staleness-audit.sh`, `gen-code-map.sh` |
 | `harness/.agents/skills/` | Shared methods and orchestration, including runtime-neutral `/dispatch-slice`; the installer exposes applicable shared skills to each runtime |
 | `harness/.claude/settings.json` | Per-repo plugin enablement (Codex plugin on) — installed only if the target has none |
-| `harness/.codex/` | Codex project config, explicit headless custom agents, and the tracked slice-team profile templates under `.codex/profiles/` |
+| `harness/.codex/` | Codex project config, explicit headless custom agents, and the tracked role profile templates under `.codex/profiles/` (Thomas, Dan, James + **Rin**, the gate's pane launcher) |
 | `harness/.opencode/` | opencode role adapters (`.opencode/agents/{thomas-leader,dan-senior,james-dev,rin-reviewer}.md`) — project-tracked, staged by install, no machine provisioning |
 | `harness/.agents/skills/codex-*` | Codex-native plan/review/team recipes plus the explicitly named headless implementation exception |
 | `harness/docs/governance/distilled/` | Self-contained BMAD department roster and capability library, loaded selectively as spawn/team context |
@@ -94,7 +94,7 @@ role outcomes, not file lists; any asymmetry NOT in this map is a defect.**
 | Thomas (root leader) | `.claude/agents/thomas-leader.md` | `~/.codex/thomas-leader.config.toml` (template `.codex/profiles/`) | `.opencode/agents/thomas-leader.md` | `AGENTS.harness.md` invariants + `.agents/orchestrator.md` |
 | Dan (slice lead) | `.claude/agents/dan-senior.md` | `~/.codex/dan-senior.config.toml` (template `.codex/profiles/`) | `.opencode/agents/dan-senior.md` | `.agents/roles/dan-senior.md` |
 | James (executor) | `.claude/agents/james-dev.md` | `~/.codex/james-dev.config.toml` (template `.codex/profiles/`) | `.opencode/agents/james-dev.md` | `.agents/roles/james-dev.md` |
-| Rin (independent gate) | `.claude/agents/rin-reviewer.md` | `.codex/agents/rin-reviewer.toml` | `.opencode/agents/rin-reviewer.md` | gate contract inside the adapters + `/review-with-rin` |
+| Rin (independent gate) | `.claude/agents/rin-reviewer.md` | `.codex/agents/rin-reviewer.toml` (subagent) + `~/.codex/rin-reviewer.config.toml` (pane; template `.codex/profiles/`) | `.opencode/agents/rin-reviewer.md` | gate contract inside the adapters + `/review-with-rin` |
 | Cross-vendor arm | codex plugin invocations (`/codex-gate` mechanics) | isolated read-only `claude -p` gate (native Codex is the SAME vendor, never the arm) | — (no second vendor: arm recorded `NOT RUN`) | Rin's gate rules |
 | Headless implementation | — (unsupported) | `codex-headless-implementor` (**explicit exception**) | — (unsupported) | `codex-dispatch-headless` skill |
 | Scout / advisor / QA | `.claude/agents/{code-scout,governance-advisor,qa-walker}.md` | `.codex/agents/*.toml` (same three) | — (**not ported**; use a Claude/Codex root) | task briefs |
@@ -123,7 +123,7 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
 | 5 | **Codex CLI** (`codex`) — *degradable* | The preferred cross-vendor arm of Rin's milestone gates. Absent → single-provider mode: the arm is recorded `NOT RUN` (the same-vendor lens is advisory, owner accepts closing without it), Codex-assigned roles use fallback rows |
 | 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Thomas uses on a Claude root (Rin never fires the arm). Install via `/plugin` in an interactive `claude` session |
-| 7 | **Codex role profiles** — *degradable* | Adaptation compares `.codex/profiles/thomas-leader.config.toml` + `dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
+| 7 | **Codex role profiles** — *degradable* | Adaptation compares `.codex/profiles/thomas-leader.config.toml` + `dan-senior.config.toml` + `james-dev.config.toml` + `rin-reviewer.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
 | 9 | **opencode CLI** (`opencode`) — *optional* | Third provider; needed only when `orchestrator.md` assigns roles to opencode. Role adapters are project files — no machine provisioning |
 

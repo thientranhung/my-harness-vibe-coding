@@ -89,8 +89,8 @@ else
   codex_gap "Codex plugin not installed in Claude Code" "in an interactive claude session: /plugin → install 'codex' (marketplace: openai-codex)"
 fi
 
-# 7. Codex role profiles (thomas-leader + dan-senior + james-dev) — machine-local, never silently provisioned
-for CODEX_PROFILE_NAME in thomas-leader dan-senior james-dev; do
+# 7. Codex role profiles (thomas-leader + dan-senior + james-dev + rin-reviewer) — machine-local, never silently provisioned
+for CODEX_PROFILE_NAME in thomas-leader dan-senior james-dev rin-reviewer; do
   if [ -f ".codex/profiles/${CODEX_PROFILE_NAME}.config.toml" ]; then
     CODEX_PROFILE_TEMPLATE=".codex/profiles/${CODEX_PROFILE_NAME}.config.toml"
   else

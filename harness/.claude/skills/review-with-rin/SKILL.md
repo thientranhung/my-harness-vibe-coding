@@ -72,9 +72,10 @@ herdr agent start "rin-<artifact-key>" --pane <returned-root-pane-id> --timeout 
 
 The argv comes from the launcher matrix in `.agents/skills/dispatch-slice/` (rows carry
 runtime/model/effort, never argv) with the gate substitutions: Claude → `--agent
-rin-reviewer`; Codex → the package ships `.codex/agents/rin-reviewer.toml` (a custom
-agent, NOT a `--profile`) and no `rin-reviewer` profile exists, so a Codex pane-Rin has
-NO verified launcher — STOP and tell the owner rather than improvising one;
+rin-reviewer`; Codex → `codex --profile rin-reviewer` for the PANE form (the package ships
+`.codex/profiles/rin-reviewer.config.toml`; `.codex/agents/rin-reviewer.toml` is the
+SUBAGENT form and is not a `--profile`) — both carry the same contract, so pick the one
+matching the dispatch form the lookup chose;
 opencode → `agent start --kind opencode` FAILS on herdr 0.7.5, so launch the TUI form via
 `pane send-text` + `send-keys Enter`. No adapter for the needed runtime → STOP and tell
 the owner; never improvise a launcher or a permission flag.

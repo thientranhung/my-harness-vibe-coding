@@ -65,9 +65,10 @@ recall):**
   orchestrator.md; brief + watcher + Herdr/Git cleanup.
 - **`/review-with-rin`** — Rin's two milestone gates: pack the brief (mode, refs,
   spec/AC, owner intent, UI evidence — Rin knows ONLY what you send), dispatch, fix
-  loop to convergence. MANDATORY.
-- **`/codex-gate`** — cross-vendor invocation mechanics Rin's gates consume; ≤ 2×/slice
-  (plan END + review END), never a loop; Rin records the vendor.
+  loop to convergence. BOTH gates loop, plan included. MANDATORY.
+- **`/codex-gate`** — cross-vendor invocation mechanics Rin's gates consume; two points
+  only (plan END + review END), never a loop, ≤2 per point (the second only after
+  BLOCKING findings, over the full artifact); Rin records the vendor.
 
 Judgment that stays with you:
 1. **Bell ≠ verdict (FW-022).** The watcher (`scripts/herdr-watch-terminal.sh`) only

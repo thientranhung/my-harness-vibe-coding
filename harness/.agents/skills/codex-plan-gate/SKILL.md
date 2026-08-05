@@ -48,8 +48,12 @@ gate outcome.
 2. Spawn `plan-challenger` with the plan path, owner intent, relevant system-doc paths,
    and safety floors. It challenges assumptions, missing cases, unnecessary complexity,
    hidden coupling, rollback, and whether the plan serves the stated intent.
-3. Run one pass at the end of planning. Resolve each finding as fixed or
-   `wontfix` with a reason; do not turn the gate into an iteration loop.
+3. Resolve each finding as fixed or `wontfix` with a reason, then **re-gate the revised
+   plan and repeat until REAL findings are exhausted** — a plan gate is not one pass;
+   nothing else verifies that the fixes closed the findings. The loop ends on findings
+   exhausted, not on the reviewer being satisfied: a recorded wontfix is a legal exit.
+   The CROSS-VENDOR pass is what stays capped — it runs once the loop has converged, at
+   most twice, the second only after BLOCKING findings and over the FULL artifact.
 4. Record the date, verdict, reviewed plan path, vendor that ran, and finding resolutions
-   under `## Plan gate` in the plan artifact.
+   under `## Plan gate` in the plan artifact, one section per ROUND.
 5. Dispatch implementation only after blocking findings are resolved.

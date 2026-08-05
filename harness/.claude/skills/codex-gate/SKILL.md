@@ -3,7 +3,7 @@ name: codex-gate
 description: Invocation mechanics for the cross-vendor arm inside Rin's milestone gates — the adversarial pass at plan END and the review pass at review END. Covers the exact runtime invocation, argv/quoting gotchas, intent-loaded focus text, and where to record the outcome. The cross-vendor arm NEVER runs inside an iteration loop (owner 2026-07-16) and is no longer a standalone gate layer: Rin owns the gate, this skill owns only the HOW.
 ---
 
-# Codex invocation (the cross-vendor arm of Rin's gates — at most 2× per slice)
+# Codex invocation (the cross-vendor arm of Rin's gates — two points, ≤2 passes each)
 
 Policy owner: `docs/governance/rules.md` §3 (Rin's milestone gates). This skill is only
 the HOW of invoking the Codex runtime; it is not an independent gate layer. On a Claude
@@ -14,12 +14,17 @@ symmetric arm (Codex root → ONE `claude -p` pass) lives in the runtime-neutral
 `.agents/skills/codex-plan-gate` + `codex-review-with-rin`.
 
 ## The two legal invocation points — and nowhere else
-1. **Plan END** — ONE adversarial pass on the finalized, COMMITTED plan, inside Rin's
-   `mode=adversarial` gate. Findings resolve once (fix or wontfix-with-reason) under a
-   `## Plan gate` heading in the plan file → build. No re-gate loop.
-2. **Review END** — ONE review pass on the final SHA, inside Rin's `mode=code-review`
-   gate after the slice converges → fix → merge. Re-gate only for a structural fix
-   (judgment, not a loop).
+Rin's OWN gate loops at both points; the arm opens only AFTER that loop converges, and at
+each point runs at most TWICE — the second pass ONLY when the first produced BLOCKING
+findings, and it re-reviews the **FULL artifact**, not merely those findings, since a fix
+can introduce defects of its own (owner 2026-08-05).
+
+1. **Plan END** — adversarial pass on the finalized, COMMITTED plan, inside Rin's
+   `mode=adversarial` gate, once that gate has run to findings-exhausted. Record each
+   round under a `## Plan gate` heading in the plan file (fix or wontfix-with-reason)
+   → build.
+2. **Review END** — review pass on the final SHA, inside Rin's `mode=code-review`
+   gate after the slice converges → fix → merge.
 Doc-only governance diff: ONE review pass + owner accept (no full Rin gate, no /code-review).
 
 ## Invocation (plugin runtime — raw `codex exec` is fallback-only, it has hung)

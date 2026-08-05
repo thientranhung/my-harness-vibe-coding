@@ -102,23 +102,31 @@ Ownership is durable, never inferred from finish order. A survivor records owner
 reason, next action.
 
 **Independent gate frequency — Rin at milestones only; its cross-vendor arm end-of-phase,
-ONE pass, never inside an iteration loop** (owner 2026-07-16: continuous cross-vendor
+never inside an iteration loop** (owner 2026-07-16: continuous cross-vendor
 gates stalled delivery; Dan's formative senior review of James carries the in-loop work).
-The slice pipeline has three phase ends; the cross-vendor arm runs at most TWICE:
+The slice pipeline has three phase ends; the cross-vendor arm runs at the two gate ends
+only, and at each end at most TWICE — the second pass ONLY when the first produced
+BLOCKING findings, re-reviewing the FULL artifact rather than just those findings, because
+a fix can introduce defects of its own (owner 2026-08-05). **Rin's own gate LOOPS at both
+ends; the arm opens only after that loop converges.**
 
-1. **End of plan:** Rin `mode=adversarial` on the finalized plan — ONE cross-vendor
+1. **End of plan:** Rin `mode=adversarial` on the finalized plan, then the cross-vendor
    adversarial pass (commit the plan first, `--base <ref>`; focus text advisory, not
-   scope). Resolve findings once (fix or wontfix-with-reason under `## Plan gate` in the
-   plan file, vendor recorded) → build. No plan re-gate loop.
+   scope). Resolve each finding (fix or wontfix-with-reason under `## Plan gate` in the
+   plan file, vendor recorded, one section per ROUND) and **re-gate the revised plan until
+   REAL findings are exhausted** → build. A plan gate is not one pass: nothing else
+   verifies that the fixes closed the findings.
 2. **Dev loop (Dan + James): author side only.** Dan directs and formatively reviews;
    James builds and fixes; neither counts as independent approval.
-3. **End of review:** Rin `mode=code-review` on the final SHA before merge, including its
-   ONE cross-vendor pass calling the OTHER vendor (`--base <ref>`; review ≠ rescue;
+3. **End of review:** Rin `mode=code-review` on the final SHA before merge, looping on
+   each new SHA, including its cross-vendor pass calling the OTHER vendor
+   (`--base <ref>`; review ≠ rescue;
    Claude root → codex plugin, raw `codex exec` fallback-only; Codex root → `claude -p`;
    on vendor failover the arm DID NOT RUN — the native lens is advisory, the report
    records `cross-vendor arm: NOT RUN — <reason>`, and only the OWNER may accept it).
-   Fix findings → merge. Re-gate only if the fix was structural — Thomas's judgment, not a
-   loop.
+   Fix findings → **re-gate the new SHA with a fresh Rin, repeating until REAL findings
+   are exhausted** (a recorded wontfix is a legal exit) → merge. What is capped is the
+   CROSS-VENDOR pass, not Rin's own gate.
 
 **Keep the PR diff small enough to converge in one (or few) review passes** (memory
 `FW-007`). A gate surfacing *different* pre-existing findings every pass = too-big diff —

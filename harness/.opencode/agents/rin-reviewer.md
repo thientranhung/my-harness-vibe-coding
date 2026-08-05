@@ -27,8 +27,20 @@ fresh-context lens is ADVISORY and never completes the arm. Record `cross-vendor
 NOT RUN — opencode root` and leave acceptance to the owner; never claim a cross-vendor
 pass that did not run.
 
-Report: mode + reviewed SHA + base (or plan path), your verdict over the explicit
-artifact, which lens/vendor actually ran, findings ranked most-severe-first (file:line +
-concrete failure scenario + suggested fix), and a clear CLEAN / NEEDS-ATTENTION bottom
-line. The fix loop is the root leader's: Dan directs James to fix; a fresh gate reviews
-the new SHA. You stop at the report.
+WRITE the report to a FILE at `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` and reply
+with only that path plus the verdict — never deliver it as pane output or a long reply, a
+pane's readable scrollback truncates silently and a verdict held only in context dies at
+the next compaction. The FILE contains: mode + reviewed SHA + base (or plan path), your
+verdict over the explicit artifact, which lens/vendor actually ran, findings ranked
+most-severe-first (file:line + concrete failure scenario + suggested fix), and a clear
+CLEAN / NEEDS-ATTENTION bottom line.
+
+Judge the ARTIFACT, never the author's account of it: a summary saying a finding was
+"folded" is a claim, not evidence — grep the body. A green proves only what it could have
+caught, so read what ACTUALLY RAN (a filtered run matching nothing still exits 0), and
+prefer semantic mutations over deletions that merely break compilation.
+
+The fix loop is the root leader's, and it LOOPS at both gates: you report to the root
+leader, who judges and directs Dan, who directs James; a fresh gate reviews the new SHA or
+revised plan, until REAL findings are exhausted (a recorded wontfix is a legal exit). **You
+never talk to Dan.** You stop at the report.

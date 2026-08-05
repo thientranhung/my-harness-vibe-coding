@@ -33,7 +33,9 @@ Governance core (`docs/governance/`):
   discipline (branch → PR → review, always), §3 Product cycle (issue-driven skills; Plan
   gate before build; Dan's simplify findings before PR), §4 Review gates (**Rin owns the
   milestone gates — `mode=adversarial` at plan END, `mode=code-review` at review END; its
-  cross-vendor arm runs ONE pass per phase end, never in an iteration loop, prefers the
+  gates themselves LOOP to findings-exhausted, while the cross-vendor arm runs at phase
+  ends only — never in an iteration loop, ≤2 per end (second only after BLOCKING findings,
+  over the full artifact) — and prefers the
   codex plugin on a Claude root; unavailable → arm recorded NOT RUN, owner accepts**; in-loop review is
   Dan's formative senior lens over James; agent-driven runtime = `codex-companion.mjs`;
   raw `codex exec` fallback only; review ≠ rescue), §5 Delegation (role →

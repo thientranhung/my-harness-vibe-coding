@@ -265,3 +265,32 @@ result.** Scope honestly: where the forbidden role legitimately needs broad capa
 (Dan MUST run typecheck/tests/build, all of which write), the enforceable line is the
 tool's PURPOSE, not raw capability — do not sell a purpose boundary as a sandbox. Bound:
 `.agents/roles/dan-senior.md` (step 4), `.claude/agents/dan-senior.md`.
+
+### FW-032 — A signal that cannot fail is not evidence · promoted 2026-08-05
+A consuming project ran two real product slices through the framework and hit the same
+shape seven times in one session, each time in a different costume. The watcher script
+was invoked as `watch.sh <pane> | tail -3`, and a pipeline returns the LAST command's
+status, so it reported success whether the watcher reached a terminal state or never
+started. A DEAD opencode process still answered `interactive_ready: true` for at least
+one poll interval. `go test -run <pattern>` with a pattern that matched NOTHING printed
+"no tests to run" and exited 0 — a green that meant nothing, which nearly got a working
+test reported as broken. Subagents reported `idle`/`available` three separate times
+WITHOUT having sent their result (each had written its report and simply not handed it
+back), so reacting to idle either re-tasks a finished agent or banks work that was never
+delivered. A background task reported `killed` was read as `completed`. `caffeinate` was
+killed while the child process it wrapped survived orphaned — a cleanup command that RAN
+is not a cleanup that WORKED. And three times a fix was recorded as "folded" in a summary
+table while the body text was untouched; the reviewer caught all three only by grepping
+the body and refusing to read the summary table as evidence. Lesson: **a signal is
+evidence only if it was CAPABLE of saying no. Before trusting one, ask what it would have
+looked like had the thing failed — if the answer is "the same", it is decoration, not
+proof. Never place a command whose exit status IS the signal anywhere that status gets
+replaced (pipe, `;`, `&&`/`||`, command substitution); never accept a status field over
+the artifact it claims to describe; and verify against the artifact itself, never against
+an author's account of the artifact.** Corollary for reviewers: a filtered or scoped
+check must report WHAT IT ACTUALLY EXAMINED, not merely that it passed. Bound:
+`scripts/herdr-watch-terminal.sh`, `.claude/agents/thomas-leader.md` (herdr judgment
+items 1 and 4), `.claude/agents/dan-senior.md`, `.agents/roles/dan-senior.md` (duty 3),
+`.claude/agents/rin-reviewer.md` (Tests checklist + report contract),
+`.agents/skills/dispatch-slice/SKILL.md` (brief/watch/steer), `docs/governance/rules.md`
+§2, `templates/AGENTS.md.template`.

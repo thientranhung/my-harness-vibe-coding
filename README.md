@@ -65,10 +65,15 @@ Extracted from a production project where it ran the full build → review → d
   when the slice tab is last, before retiring the worktree/branch. Workspace ownership
   persists across parallel slices.
 - **Branch → PR → review, always.** Never commit product code straight to `main`.
-- **Cross-vendor arm = end-of-phase only, inside Rin's gates.** One adversarial pass at
-  plan end, one review pass at review end — never inside an iteration loop. On a Claude
-  root Rin prefers the codex plugin; when the other vendor is unavailable the arm is
-  recorded `NOT RUN` and only the owner may accept closing without it.
+- **Rin's gates LOOP; the cross-vendor arm does not.** Both gates — adversarial at plan
+  end, code-review at review end — re-run on each revision until real findings are
+  exhausted (a recorded wontfix is a legal exit). The arm then runs at that phase end
+  only, never inside the loop, at most twice per end and only twice if the first pass
+  produced blocking findings. On a Claude root Rin prefers the codex plugin; when the
+  other vendor is unavailable the arm is recorded `NOT RUN` and only the owner may accept
+  closing without it.
+- **Findings route `Rin → Thomas → Dan → James`.** Rin and Dan never talk directly, and
+  Rin delivers every report as a FILE — panes truncate and context compacts.
 - **Single source of truth per fact.** `SYSTEM.md` is the map, `INDEX.md` is the router,
   each module doc owns its module, governance docs own the method. Docs-sync happens in
   the same slice as the code change.

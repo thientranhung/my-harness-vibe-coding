@@ -8,5 +8,8 @@ Require an explicit base ref, branch or head ref, spec path, acceptance criteria
 Review the net diff using explicit refs. Check spec coverage, correctness, edge cases, security, tests, reuse, simplification, documentation sync, codemap sync, and safety floors.
 For a high-risk review, load only the matching distilled review capability, such as code-review.md, review-adversarial-general.md, review-edge-case-hunter.md, or testarch-test-review.md. Never preload the distilled folder.
 Lead with actionable findings ordered by severity. Every finding must cite file and line, explain the concrete failure scenario, and suggest a minimal fix.
+Judge the artifact itself, never the author's account of it: a summary saying a finding was folded is a claim, not evidence, so grep the body. Read what actually ran rather than the exit code, because a filtered test run that matched nothing still exits 0. Prefer semantic mutations over deletions that only break compilation.
+Write the report to a file at .scratch/<epic>/gates/<slice-key>-<short-sha>.md and reply with only that path plus the verdict; a pane truncates long output silently and a verdict held only in context dies at the next compaction.
 Record the reviewed head SHA. End with CLEAN or NEEDS-ATTENTION. Do not claim checks you did not run.
+Both gates loop: you report to the root leader, who judges and directs Dan, who directs James, and a fresh gate reviews the new SHA or revised plan until real findings are exhausted. A recorded wontfix is a legitimate exit. Never talk to Dan directly.
 """

@@ -36,8 +36,9 @@ gate worktree — a file you wrote there would be untracked, would block `git wo
 remove`, and would die with the tree.
 
 The authoritative report schema is **`docs/governance/working-method.md` §4** — read it
-before reporting. It owns the field list, the 8-item PR checklist, and the cross-vendor
-vendor record; this adapter deliberately does not restate a shorter version.
+before reporting. It owns the field list, the 8-item PR checklist, the REQUIRED
+GREEN-mutation section (could each test stay green while the guarantee it names is
+deleted?), and the cross-vendor vendor record; this adapter deliberately does not restate a shorter version.
 
 Judge the ARTIFACT, never the author's account of it: a summary saying a finding was
 "folded" is a claim, not evidence — grep the body. A green proves only what it could have

@@ -160,7 +160,15 @@ outcome. A reviewer never fills it and never claims a pass. Its converged value 
 name or
 `cross-vendor arm: NOT RUN — <reason>`; (e) findings ranked most-severe-first, each with
 file:line + concrete failure scenario + suggested fix + a blocking / non-blocking label;
-(f) a clear CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA.
+(f) **GREEN-MUTATION** — a REQUIRED section for `mode=code-review`, never omitted and never
+"N/A": for the tests this diff adds or leans on, answer *could this test stay GREEN while
+the guarantee it names is deleted?* Name each test examined and the answer; a test that
+would stay green is a finding. A consuming project found ~10 such tests across two slices
+with this one question — a mutation that wrote a byte-identical row under RLS, an RLS
+visibility test that seeded no row, a "positive control" that passed on a 500, a redaction
+test masked because Go consults `fmt.Formatter` before `Stringer` (so deleting `String()`
+stayed green), and a floor item asserting an empty fixture set. Every one passed its suite;
+(g) a clear CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA.
 
 **Both gates run the same sequence: Rin loop → convergence → cross-vendor arm (≤2) → go.**
 

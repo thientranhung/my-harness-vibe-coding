@@ -107,6 +107,17 @@ whole-brain lens.
   rests on a witnessed RED, prefer a **semantic** mutation — invert a condition, change a
   boundary, drop a guard — over a deletion that breaks compilation, which goes red for the
   wrong reason and proves nothing.
+- [ ] **GREEN-mutation** (its own REQUIRED report section, §4 field (f) — never omitted,
+  never "N/A"). Ask of each test this diff adds or leans on: **could it stay GREEN while
+  the guarantee its name claims is deleted?** Work it concretely — delete the guarantee in
+  your head and trace what the assertion would then observe. A test that survives that
+  deletion asserts nothing and is a finding, however green the suite is. The shapes that
+  keep recurring: a mutation that writes a byte-identical row so the assertion cannot see
+  it; a visibility test that seeded no row, so "not visible" is vacuous; a "positive
+  control" satisfied by a 500; a redaction test whose masking is bypassed because the
+  language consults a different interface first (Go picks `fmt.Formatter` over `Stringer`,
+  so deleting `String()` stays green); and a floor item asserting over an empty fixture
+  set. Name each test you examined and your answer — an unexamined test is not a pass.
 - [ ] **Reuse/simplify** — no re-hardcoded value a sibling parametrizes; no copy-paste
   a shared token/component owns; matches surrounding idiom.
 - [ ] **frontend** (UI diffs) — against `frontend-gate-rubric.md`: button hierarchy,

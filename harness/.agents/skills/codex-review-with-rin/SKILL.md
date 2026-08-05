@@ -6,8 +6,13 @@ description: Codex-primary workflow for Rin's independent code-review milestone 
 # Review with Rin in Codex (mode=code-review)
 
 Rin is the sole independent gate and fires at milestones only; Dan's in-loop senior
-review of James's work is formative and never substitutes. The gate's cross-vendor arm
-always calls the OTHER vendor: on a Codex root that is ONE Claude pass at review END.
+review of James's work is formative and never substitutes. **Rin's own gate LOOPS** —
+re-gate each new SHA until REAL findings are exhausted (the root leader classifies which
+are real; a round with no blocking finding closes the loop; non-convergence escalates to
+the OWNER, never to a round counter). The gate's cross-vendor arm always calls the OTHER
+vendor: on a Codex root that is a Claude pass at review END, opening only AFTER the loop
+converges, at most twice — the second only if the first produced BLOCKING findings, and it
+re-reviews the FULL artifact.
 
 `claude -p` is a FULL agent with Edit and Bash, so it NEVER runs in the shared checkout —
 isolation is unconditional and explicitly binds read-only reviewers with shell access
@@ -46,9 +51,17 @@ silently counting a same-vendor lens as the arm is not; record which vendor actu
 2. Spawn `rin-reviewer` with: base and branch/head refs; spec path and acceptance
    criteria; one paragraph of owner intent; required validation evidence; and UI evidence
    when applicable.
-3. Rin is read-only. It reviews the explicit net diff and returns findings plus the exact
-   SHA reviewed. A verdict for an older SHA cannot authorize a merge.
-4. Send valid findings back to Dan (`dan-senior`), who directs James (`james-dev`) to fix
-   in the slice worktree. After changes, request a fresh Rin review of the new SHA.
+3. Rin is read-only and never writes its report. It reviews the explicit net diff and
+   RETURNS findings plus the exact SHA reviewed, to the schema owned by
+   `docs/governance/working-method.md` §4. A verdict for an older SHA cannot authorize a
+   merge. The PRIMARY AGENT persists the returned report to
+   `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the checkout it owns — never
+   inside the gate worktree, which is deleted at cleanup.
+4. **The primary agent — never Rin — judges the findings and directs Dan** (`dan-senior`),
+   who directs James (`james-dev`) to fix in the slice worktree. **Rin and Dan never
+   communicate directly** (owner, absolute): one link per hop, and the middle link is a
+   JUDGEMENT, not a relay — a raw findings list is not a work order, and a reviewer that
+   can direct the build steers what it later judges. After changes, request a fresh Rin
+   review of the new SHA and repeat until real findings are exhausted.
 5. The primary agent verifies the final artifact and runs the repository's required tests.
    Merge only when the final SHA is clean and all required evidence is present.

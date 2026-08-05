@@ -29,8 +29,15 @@ owning documentation for the task.
   orchestrates, read-only, findings-only review) and `.agents/roles/james-dev.md`
   (executor — the only writer). All launchers are adapters of these contracts.
 - **Rin:** the sole independent gate, milestones only (finalized plan → adversarial;
-  slice/PR + epic close → code-review). Claude root: prefer the codex plugin for the
-  cross-vendor arm; Codex root: an isolated read-only `claude -p` gate. The arm always
+  slice/PR + epic close → code-review). **Both gates LOOP** — re-gate each revision until
+  REAL findings are exhausted; the ROOT LEADER classifies which are real, a round with no
+  blocking finding closes the loop, and rounds that stop converging go to the OWNER, not to
+  a counter. **Rin RETURNS its report** (schema: `docs/governance/working-method.md` §4)
+  and the root leader persists it — Rin is read-only and never writes. **Findings route
+  Rin → root leader → Dan → James; Rin and Dan never talk directly.** Claude root: prefer
+  the codex plugin for the cross-vendor arm; Codex root: an isolated read-only `claude -p`
+  gate, opening only after the loop converges, ≤2 per gate point (the second only after
+  blocking findings, over the FULL artifact). The arm always
   calls the OTHER vendor; on failover it DID NOT RUN — the native lens is advisory, the
   report records `cross-vendor arm: NOT RUN — <reason>`, and only the owner may accept
   closing without it.

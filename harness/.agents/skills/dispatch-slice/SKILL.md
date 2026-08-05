@@ -335,8 +335,12 @@ herdr agent read <pane-id> --source recent-unwrapped --lines <N>
 
 **A pane is for OBSERVATION, never for artifact transfer.** Readable scrollback is roughly
 27 lines, so anything longer — a gate report, three witnessed-RED proofs, a findings list —
-truncates SILENTLY when read off the screen. Agents write evidence to FILES and reply with
-the path; the pane says only that the file is ready.
+truncates SILENTLY when read off the screen. Evidence goes to FILES, and the pane says only
+that the file is ready. **Who writes it follows the role:** an agent that may write (James,
+or Dan for validation output) writes into the worktree it owns and replies with the path;
+a READ-ONLY agent (Rin, `code-scout`) RETURNS its report and the DISPATCHER persists it —
+never instruct a read-only agent to write a file, and never leave an artifact inside a
+disposable gate worktree that cleanup is about to delete (FW-031, FW-032).
 
 **Watching, and who watches whom.** `scripts/herdr-watch-terminal.sh` is a watcher for a
 NEWLY SUBMITTED turn: it first waits to observe `working`, so pointing it at an already-idle

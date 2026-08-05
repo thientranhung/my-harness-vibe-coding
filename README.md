@@ -72,8 +72,9 @@ Extracted from a production project where it ran the full build → review → d
   produced blocking findings. On a Claude root Rin prefers the codex plugin; when the
   other vendor is unavailable the arm is recorded `NOT RUN` and only the owner may accept
   closing without it.
-- **Findings route `Rin → Thomas → Dan → James`.** Rin and Dan never talk directly, and
-  Rin delivers every report as a FILE — panes truncate and context compacts.
+- **Findings route `Rin → Thomas → Dan → James`.** Rin and Dan never talk directly. Rin is
+  read-only and RETURNS its report; Thomas persists it to a path he owns — panes truncate,
+  context compacts, and the reviewer's own worktree gets deleted at cleanup.
 - **Single source of truth per fact.** `SYSTEM.md` is the map, `INDEX.md` is the router,
   each module doc owns its module, governance docs own the method. Docs-sync happens in
   the same slice as the code change.

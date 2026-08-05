@@ -77,30 +77,41 @@ a read-only Rin should never trigger it — inspect what was written before doin
 else. Rin never removes its own worktree.
 
 ## 3. Read the report (Rin's contract)
-**Rin RETURNS the report; YOU persist it.** Rin is read-only by permission on every runtime
-and runs inside a detached gate worktree you are about to delete, so it can neither write
-the file nor keep it — asking it to would repeat FW-031 exactly. Instead you write Rin's
-returned report to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` **in the checkout YOU
-own**, before you clean up. Two failures make this mandatory rather than nice: a pane's
-readable scrollback is ~27 lines, so a verdict or evidence block read off a screen
-truncates SILENTLY; and a verdict held only in your context dies at the next compaction.
-The rule generalizes: **evidence goes to files owned by the dispatcher; panes and replies
-carry pointers, never artifacts.** (Whether that path is committed is the project's call —
-many projects gitignore `.scratch/`; if you want gate history in git, track that subpath
-deliberately and apply `no-secrets-in-exports`.)
+**Rin RETURNS the report; YOU persist it.** The decisive reason is mechanical and holds
+whatever Rin's permissions are: Rin works inside a DETACHED GATE WORKTREE you delete at
+cleanup, so anything written there is untracked, makes `git worktree remove` refuse, and
+dies with the tree. Permissions reinforce it where they exist — `sandbox_mode="read-only"`
+on Codex and `edit: deny` on opencode make the write impossible; on **Claude, Rin's
+read-only status is CONTRACT, not enforcement** (its `tools:` include Bash, which can
+write). Never build a guarantee on the Claude case (FW-031).
+
+So write Rin's returned report yourself, into the checkout YOU own:
+
+```bash
+mkdir -p .scratch/<epic>/gates
+# write the returned report to the path below
+test -s .scratch/<epic>/gates/<slice-key>-<short-sha>.md   # MUST pass before cleanup
+```
+
+**Verify the file exists and is NON-EMPTY before you clean up** — on a fresh project the
+directory does not exist yet, and a write that "ran" is not a write that landed (FW-032
+applied to this very step). Cleanup destroys the only other copy. Two failures make this
+mandatory rather than nice: a pane's readable scrollback is ~27 lines, so a verdict or
+evidence block read off a screen truncates SILENTLY; and a verdict held only in your
+context dies at the next compaction. The rule generalizes: **evidence goes to files owned
+by the dispatcher; panes and replies carry pointers, never artifacts.** (Whether that path
+is committed is the project's call — many projects gitignore `.scratch/`; if you want gate
+history in git, track that subpath deliberately and apply `no-secrets-in-exports`.)
 
 **Pane-Rin's honest limit:** a pane cannot hand back more than its scrollback holds. A
 long report is a reason to use the SUBAGENT path, whose result returns whole. Do not
 reconstruct a truncated report from a pane and treat it as the gate.
 
-The REPORT must contain: mode + reviewed head SHA + base (or plan path) · verdict over the
-explicit artifact · the 8-item PR checklist for `code-review`, every item ticked or N/A ·
-**which vendor ran the cross-vendor arm** (codex plugin on a Claude root / isolated
-`claude -p` gate on a Codex root; unavailable → `cross-vendor arm: NOT RUN — <reason>`, the
-native lens is advisory and only the OWNER may accept closing without the arm) · findings
-ranked with file:line + failure scenario + fix · CLEAN / NEEDS-ATTENTION bottom line. A
-verdict is valid ONLY for its SHA. Record a plan gate outcome under `## Plan gate` in the
-plan file (date, verdict, per-finding resolution — appended per ROUND, see §4).
+**The report schema has ONE owner: `docs/governance/working-method.md` §4.** Check the
+returned report against it there rather than against a copy here — a restatement drifts,
+and this one already had (it omitted the blocking/non-blocking label the loop terminates
+on). A verdict is valid ONLY for its SHA. Record a plan gate outcome under `## Plan gate`
+in the plan file (date, verdict, per-finding resolution — appended per ROUND, see §4).
 
 **Read the artifact, never the author's account of it.** A summary table saying a finding
 was "folded" is not evidence the body changed: grep the body. Three times in one session a

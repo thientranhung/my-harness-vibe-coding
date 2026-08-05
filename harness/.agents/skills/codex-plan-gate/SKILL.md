@@ -6,8 +6,9 @@ description: Codex-runtime arm of Rin's adversarial plan gate — an independent
 # Codex Plan Gate (Rin's adversarial mode on the Codex runtime)
 
 This is the Codex-runtime workflow for Rin's `mode=adversarial` milestone gate. The
-gate's cross-vendor arm always calls the OTHER vendor: on a Codex root that is ONE
-Claude pass at plan END.
+gate's cross-vendor arm always calls the OTHER vendor: on a Codex root that is a Claude
+pass at plan END, opening only AFTER Rin's own gate loop converges, at most twice — the
+second only if the first produced BLOCKING findings, and it re-reviews the FULL artifact.
 
 `claude -p` is a FULL agent with Edit and Bash, so it NEVER runs in the shared checkout —
 isolation is unconditional and explicitly binds read-only reviewers with shell access

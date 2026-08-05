@@ -10,7 +10,8 @@ the HOW of invoking the Codex runtime; it is not an independent gate layer. On a
 root, Rin's cross-vendor arm IS this Codex invocation. Codex unavailable/out of quota →
 the arm DID NOT RUN (see Failover below); Rin's own Claude lens is advisory and never
 completes it. The
-symmetric arm (Codex root → ONE `claude -p` pass) lives in the runtime-neutral
+symmetric arm (Codex root → a `claude -p` pass, same ≤2-per-point cap) lives in the
+runtime-neutral
 `.agents/skills/codex-plan-gate` + `codex-review-with-rin`.
 
 ## The two legal invocation points — and nowhere else

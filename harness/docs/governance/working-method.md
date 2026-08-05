@@ -126,16 +126,27 @@ that can direct the build steers what it later judges).
 ### The gate report — this section owns the schema
 
 Every Rin adapter on every runtime points HERE rather than restating a shorter version.
-**Rin RETURNS the report; the DISPATCHER persists it.** Rin is read-only by permission on
-all three runtimes (no Write/Edit tool on Claude, `sandbox_mode="read-only"` on Codex,
-`edit: deny` on opencode) and runs in a detached gate worktree the dispatcher then deletes
-— so instructing Rin to write a file would both contradict its permissions (FW-031) and
-put an untracked file in a tree that `git worktree remove` refuses and then destroys.
+
+**Rin RETURNS the report; the DISPATCHER persists it.** The reason that decides this is
+MECHANICAL and independent of permissions: Rin runs in a detached gate worktree the
+dispatcher deletes at cleanup, so a file written there is untracked, makes `git worktree
+remove` refuse, and is destroyed with the tree. Permissions reinforce it only where they
+actually exist — **Codex enforces it (`sandbox_mode="read-only"`) and opencode enforces it
+(`edit: deny`), while on Claude Rin's read-only status is CONTRACT, not enforcement**: its
+`tools:` grant Bash, and Bash writes (`git diff --output=<path>` is the case 0.11.5 already
+burned us on). Rin keeps Bash deliberately — reviewing by explicit refs needs git, and
+FW-031 settled that the line is the tool's PURPOSE, not raw capability — so the honest
+statement is that no Rin is *given a writing tool as a writing tool*, not that every Rin is
+sandboxed. Never let a guarantee rest on the Claude case.
+
 Thomas writes the returned report to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in
-the checkout HE owns, BEFORE cleanup. Whether that path is committed is the project's call
-(`.scratch/` is commonly gitignored; tracking it deliberately means applying
-`no-secrets-in-exports`). A pane cannot hand back more than its ~27-line scrollback, so a
-long report is a reason to use the subagent path, never to accept a truncated one.
+the checkout HE owns, BEFORE cleanup: **create the directory, write, then verify the file
+exists and is non-empty** — on a fresh project that directory does not exist, and cleanup
+destroys the only other copy, so an unverified write loses the gate (FW-032 applied to this
+step). Whether that path is committed is the project's call (`.scratch/` is commonly
+gitignored; tracking it deliberately means applying `no-secrets-in-exports`). A pane cannot
+hand back more than its ~27-line scrollback, so a long report is a reason to use the
+subagent path, never to accept a truncated one.
 
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
 independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,
@@ -167,8 +178,9 @@ cross-vendor passes CUT scope rather than adding it. Worth stating explicitly be
 instinct under delivery pressure is the opposite — to thicken the plan and thin the gate.
 
 **Vendor resolution (Rin's arm) — the arm always calls the OTHER vendor.** On a Claude
-Code root, PREFER the codex-in-Claude plugin runtime; on a Codex root, ONE isolated
-`claude -p` pass in a detached gate worktree (`.agents/skills/codex-review-with-rin/`) —
+Code root, PREFER the codex-in-Claude plugin runtime; on a Codex root, an isolated
+`claude -p` pass in a detached gate worktree (`.agents/skills/codex-review-with-rin/`),
+subject to the same ≤2-per-point cap above —
 native Codex on a Codex root is the SAME vendor and is never the arm. Preferred vendor
 unavailable/out of quota → **the arm DID NOT RUN**: the native lens is ADVISORY and
 never completes it. Record `cross-vendor arm: NOT RUN — <reason>` plus which vendor

@@ -148,7 +148,8 @@ split the branch rather than grind.
 
 Reviewer ≠ author: the gate never runs in the authoring context. Dan's senior review of
 James is formative (author-side); for product code the independent gate is **Rin's
-fresh-context milestone review + its ONE end-of-review cross-vendor pass** (§3; the arm
+fresh-context milestone review (which LOOPS to findings-exhausted) + its end-of-review
+cross-vendor pass, ≤2 at that point** (§3; the arm
 calls the OTHER vendor — Claude root: `codex-companion.mjs review --wait --base <ref>`,
 raw `codex exec review` fallback-only; Codex root: `claude -p` on named refs — vendor
 unavailable → arm `NOT RUN — <reason>`, owner accepts) — any additional subagent review

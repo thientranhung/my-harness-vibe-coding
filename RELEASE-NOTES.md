@@ -40,16 +40,19 @@ queued for 0.12.0.
   means the artifact or the brief is wrong, not that the loop should run longer.
 - **The gate report is persisted by the DISPATCHER, not written by Rin.** Rin RETURNS its
   report; Thomas writes it to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the
-  checkout HE owns, before cleanup. This is the mechanism, stated plainly because the
-  obvious alternative is broken: Rin is read-only by PERMISSION on all three runtimes (no
-  Write/Edit tool on Claude, `sandbox_mode="read-only"` on Codex, `edit: deny` on
-  opencode), so telling Rin to write the file would be prose against enforcement —
-  FW-031, the law this package shipped one release ago. It would also fail mechanically:
-  Rin runs in a detached gate worktree, so the file would be untracked inside the tree
-  Thomas must delete, and `git worktree remove` refuses a worktree holding untracked
-  files. Persisting from the dispatcher side mirrors what 0.11.5 already proved with
-  `GATE-DIFF.patch`, needs no new file and no permission grant, and leaves cleanup
-  untouched. **Honest limits:** whether that path is committed is the project's call
+  checkout HE owns, before cleanup — creating the directory and verifying the file is
+  non-empty BEFORE cleanup destroys the only other copy. **The reason is mechanical and
+  does not depend on Rin's permissions at all:** Rin works inside a detached gate worktree
+  that Thomas deletes, so a report written there is untracked, makes `git worktree remove`
+  refuse, and dies with the tree. Persisting from the dispatcher side mirrors what 0.11.5
+  proved with `GATE-DIFF.patch`, needs no new file and no permission grant, and leaves
+  cleanup untouched. Permissions reinforce the design only where they genuinely exist:
+  **Codex enforces read-only (`sandbox_mode="read-only"`) and opencode enforces it
+  (`edit: deny`), but on Claude Rin is read-only by CONTRACT, not enforcement** — its
+  `tools:` grant Bash, and Bash writes. Rin keeps Bash on purpose (reviewing by explicit
+  refs needs git; FW-031 settled that the line is a tool's PURPOSE, not raw capability),
+  so the honest claim is that no Rin is handed a writing tool AS a writing tool — not that
+  every Rin is sandboxed. **Honest limits:** whether that path is committed is the project's call
   (`.scratch/` is commonly gitignored — tracking it deliberately means applying
   `no-secrets-in-exports`), and a PANE cannot hand back more than its ~27-line
   scrollback, so a long report is a reason to use the subagent path rather than to accept
@@ -139,12 +142,20 @@ queued for 0.12.0.
   Thomas hop as a relay.
 - Every `herdr agent start` invocation in the payload uses a `:`-free agent name.
 - No contract instructs Rin (or any read-only agent) to WRITE a file, on any runtime; the
-  dispatcher persists the report, and nothing is written inside a gate worktree.
-- Exactly one file states the report schema; every adapter references it rather than
-  restating it.
-- The cross-vendor arm's per-point cap reads the same in `rin-reviewer.md`,
-  `review-with-rin`, `working-method.md` §4, and `build-loop-gates.md`.
-- Always-on rules stay within the 0.11.0 word budget — **1095/1100 words**.
+  dispatcher persists the report, and nothing is written inside a gate worktree. The
+  persist step creates its directory and verifies a non-empty file BEFORE cleanup.
+- No document claims Rin is permission-enforced read-only on Claude. Where the claim is
+  made it names the runtime: enforcement on Codex and opencode, CONTRACT on Claude.
+- Exactly one file states the report schema (`working-method.md` §4, including the
+  blocking / non-blocking label the loop terminates on); every adapter and skill
+  references it rather than restating it.
+- **The ARM cap and the doc-only rule are distinct and both consistent.** Checked by
+  enumerating every payload line where `one` appears in a sentence with
+  `pass|arm|gate|vendor|review` and reading each: inside a Rin gate the arm is ≤2 per
+  point; the doc-only governance path stays ONE pass + human accept (`thomas-leader.md`,
+  `codex-gate`, `review-with-rin`, `working-method.md` §4/§7, `rules.md` §5/§7). Historical
+  FW ledger entries record superseded caps as history and are not edited.
+- Always-on rules stay within the 0.11.0 word budget — **1097/1100 words**.
 - `harness/scripts/herdr-watch-terminal.sh` matches the canonical machine copy apart from
   the FW-032 orphan note added here.
 - All 0.11.5 floors remain unchanged; nothing in this release relaxes one-writer,

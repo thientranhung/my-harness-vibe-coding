@@ -49,11 +49,14 @@ gate outcome.
 
 1. Finish the plan and make its scope, acceptance criteria, dependencies, validation, and
    safety floors explicit.
-2. Spawn `plan-challenger` with the plan path, owner intent, relevant system-doc paths,
-   and safety floors. It challenges assumptions, missing cases, unnecessary complexity,
-   hidden coupling, rollback, and whether the plan serves the stated intent. It reports to
-   the schema owned by `docs/governance/working-method.md` §4 and **labels every finding
-   blocking / non-blocking** — the label the loop below terminates on. It is read-only and
+2. Dispatch **Rin in `mode=adversarial`** — the same single gate identity every runtime
+   uses — via `.codex/agents/rin-reviewer.toml` (subagent) or the
+   `rin-reviewer` profile (pane, per `review-with-rin`'s dispatch lookup). Send the plan
+   path, owner intent, relevant system-doc paths, and safety floors. Rin attacks
+   assumptions, missing cases, unnecessary complexity, hidden coupling, rollback, and
+   whether the plan serves the stated intent; it reports to the schema owned by
+   `docs/governance/working-method.md` §4 and **labels every finding blocking /
+   non-blocking** — the label the loop below terminates on. It is read-only and
    RETURNS its report; YOU persist it, creating the directory and verifying the write
    landed before any cleanup:
 

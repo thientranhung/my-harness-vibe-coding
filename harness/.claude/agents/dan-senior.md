@@ -40,6 +40,15 @@ not to write is not a boundary. The slice still gets its mandatory simplify pass
 whole diff before PR. Never run Rin's gate, merge, or clean up the worktree; the root
 leader owns those steps.
 
+Running the checks, **read what ACTUALLY RAN — never the exit code alone.** A filtered run
+whose pattern matched nothing still exits 0 (`go test -run <pattern>` prints "no tests to
+run"): confirm the `=== RUN` lines or test count before calling it green. Same family: a
+pipeline returns the LAST command's status, so `cmd | tee log` hides a failing `cmd`
+without `pipefail`; and `$(ls -d …)` captures garbage wherever `ls` is aliased (eza prints
+permission columns) — use an explicit path or `find`. You watch James's pane, and the root
+leader watches yours: **one pane, one watcher**, since a second watcher on a pane kills the
+first.
+
 For long slices, checkpoint durable state (branch/SHA, acceptance progress, exact checks,
 blockers, next action) before manual compaction, and re-ground from that checkpoint after
 manual or automatic compaction; hold James's session to the same discipline. Never use

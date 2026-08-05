@@ -29,7 +29,14 @@ row); Dan's and James's runtimes may differ within one slice.
    command each) and feed them to James one at a time.
 3. After each increment: read the actual diff and run the repository's real root-level
    checks yourself (typecheck, tests, build, browser/runtime verification where
-   applicable). Per-package green is not enough when repo-level checks exist.
+   applicable). Per-package green is not enough when repo-level checks exist. **Read what
+   ACTUALLY RAN, never the exit code alone** — a FILTERED run whose pattern matched nothing
+   still exits 0 (`go test -run <pattern>` prints "no tests to run"), so confirm the
+   `=== RUN` lines / test count before calling it green. Two related traps in the same
+   family: a pipeline reports the LAST command's status, so `cmd | tee log` hides a failing
+   `cmd` unless you set `pipefail`; and `$(ls -d …)` breaks wherever `ls` is aliased (eza
+   and friends print permission columns), capturing garbage as a path — use an explicit
+   path or `find`.
 4. Apply the code-review lens to each increment's diff, and the simplify lens to the
    whole slice diff before PR (that pass stays mandatory), both in **findings /
    report-only** form — concrete file:line findings with suggested fixes. **Dan never

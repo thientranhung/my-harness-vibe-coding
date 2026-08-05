@@ -304,6 +304,27 @@ mechanics. Submit a complete brief:
 herdr agent prompt <pane-id> "<brief>" --wait --until working --timeout 30000
 ```
 
+**`--wait` collapses submit + start-guard + settle into ONE call — and it is legal ONLY on
+a pane whose turn YOU just opened.** Verified on the 0.7.5 floor: `--wait`, repeatable
+`--until`, and `--timeout` all exist, with a documented 5000 ms start guard that returns
+`agent_prompt_stalled`. Use it where the same process prompts and then waits — a lead
+driving its own executor, which is the common case here. You may repeat `--until` for OR
+semantics and settle in the same call:
+
+```bash
+herdr agent prompt <james-pane> "<micro-brief>" \
+  --wait --until done --until blocked --until idle --timeout <ms>
+```
+
+**The limit is not cosmetic.** Herdr's own help says it *"does not track turns: if the
+agent is already working, that active turn's completion may match"* — so on a pane you did
+not just prompt, `--wait` can return on a PREVIOUS turn's completion and report success for
+work you never submitted. That is a signal incapable of failing (FW-032). Therefore: for
+any pane you did not prompt in that same call — watching another role's pane, resuming
+after a break, waiting on an artifact — **the hand-rolled start guard
+(`scripts/herdr-watch-terminal.sh`) stays MANDATORY**, because its guard observes `working`
+for THIS turn before it will bless anything.
+
 If it returns `agent_prompt_stalled` or the TUI is blocked by a modal, inspect first:
 
 ```bash

@@ -45,8 +45,12 @@ whose pattern matched nothing still exits 0 (`go test -run <pattern>` prints "no
 run"): confirm the `=== RUN` lines or test count before calling it green. Same family: a
 pipeline returns the LAST command's status, so `cmd | tee log` hides a failing `cmd`
 without `pipefail`; and `$(ls -d …)` captures garbage wherever `ls` is aliased (eza prints
-permission columns) — use an explicit path or `find`. You watch James's pane as a matter of
-course, since his turns are the ones you open; that is a convention, not an exclusive claim
+permission columns) — use an explicit path or `find`. Because you both prompt James and
+wait on him, `herdr agent prompt <james-pane> "<brief>" --wait --until <state> --timeout
+<ms>` collapses submit, start-guard and settle into one call — legal precisely BECAUSE you
+opened that turn yourself. On any pane you did NOT just prompt, `--wait` may match a
+previous turn's completion, so the hand-rolled watcher's start guard stays mandatory there.
+You watch James's pane as a matter of course, since his turns are the ones you open; that is a convention, not an exclusive claim
 — observation is unrestricted and concurrent watchers on one pane are fine.
 
 For long slices, checkpoint durable state (branch/SHA, acceptance progress, exact checks,

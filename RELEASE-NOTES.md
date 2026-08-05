@@ -13,10 +13,9 @@ returns only the pane's visible row count no matter what `--lines` asks for, and
 success while truncating, while a verdict held only in an orchestrator's context dies at
 the next compaction.
 
-Two structural items from that report — inverting Rin's default dispatch form to a
-visible pane, and shipping the Codex `rin-reviewer` profile that inversion would require —
-are deliberately NOT in this release; they change the default dispatch shape and are
-queued for 0.12.0.
+Several structural items are deliberately NOT in this release — they change dispatch
+shape or need empirical work first, and they are listed under **Known limitations** at
+the end with what closing each one requires.
 
 ## Behavioral changes
 
@@ -73,6 +72,23 @@ queued for 0.12.0.
   a fix can introduce defects of its own, so a scoped re-check would be blind to exactly
   what the revision just created. The arm stays end-of-phase and never runs inside the fix
   loop. Separating a real finding from noise is the human's call.
+- **THOMAS fires the cross-vendor arm — never Rin.** This follows directly from the loop
+  and is the change most likely to bite an existing install. Rin's contract used to open
+  "Cross-vendor arm — yours, at the two legal points", which was coherent when a gate was
+  ONE pass. Now that a fresh Rin is dispatched per round, a self-firing Rin would run the
+  arm **every round**: inside the loop, before Thomas classifies findings, and straight
+  through the ≤2 cap — burning the other vendor's quota on every revision. Rin keeps what
+  it needs to judge whether a milestone may close (which vendor is legal, that a
+  same-vendor lens is never the arm, the `NOT RUN` semantics) and fires nothing. Thomas
+  fires the arm after convergence and fills the vendor field, which is the one report
+  field no single round can supply.
+- **Gate resources are keyed by `<artifact-key>`, not `<slice-key>`.** A `mode=adversarial`
+  gate reviews a finalized PLAN, which has no slice — so the old key left a plan gate
+  writing its report to a path with a literal placeholder in it, or to an invented slice
+  key nobody would look under. `<artifact-key>` is resolved at dispatch (plan slug for
+  adversarial, slice key for code-review) and names Rin's gate tab, gate pane, gate agent,
+  gate worktree and report filename. **Slice-team resources are unchanged** and keep
+  `<slice-key>`: the slice tab, the `dan:`/`james:` panes, the slice worktree and branch.
 - **Observing is always permitted; only COMMANDING is restricted.** Thomas's contract
   named the James pane exactly once, and only to restrict it — so a Thomas reading it
   carefully could conclude the pane was off-limits entirely, while duty 3 (verify by
@@ -134,10 +150,18 @@ queued for 0.12.0.
 
 - Doc/script diff only; **no new files, no new skills**. Consumers on 0.11.5 converge by
   staging this release and running the adaptation agent.
-- **Two items change what an operator does, not just what a document says**: the plan gate
-  now loops (budget for it — rounds are minutes, findings are lines), and any project
-  scripting `herdr agent start` with a `:` in the agent name was already failing and
-  should adopt the `dan-<slice-key>` form.
+- **Three items change what an operator does, not just what a document says.** (1) The plan
+  gate now loops — budget for it; rounds are minutes and findings are lines. (2) **Thomas
+  fires the cross-vendor arm.** A project whose local Rin adapter still says the arm is
+  Rin's has a live defect, not stale prose: it fires the arm every round and blows the ≤2
+  cap. Grep your adapters for arm ownership before the next slice. (3) Any project
+  scripting `herdr agent start` with a `:` in the agent name was already failing and should
+  adopt the `dan-<slice-key>` form.
+- **Adaptation now checks the gate laws it used to miss.** `ADAPT-HARNESS.md`'s conformance
+  step verified the arm's vendor rules but neither of the laws this release exists for — so
+  a project could pass conformance while still gating once per milestone. It now checks that
+  both gates loop, that the root leader (not Rin) fires the arm, and that Rin returns rather
+  than writes its report.
 - Projects that keep a copy of `herdr-watch-terminal.sh` at the canonical machine path
   should compare it against this release's copy; adaptation syncs it rather than the
   package mutating machine-local state.
@@ -192,3 +216,33 @@ prevents an agent from piping the watcher, reading a verdict off a pane, or reco
 finding as folded without touching the body — these are laws a model is asked to follow,
 and the reason FW-032 exists is that the previous wording was followed and still produced
 false confidence. The one exception is the watcher's caffeinate block, which is real code.
+
+## Known limitations — deferred to 0.12.0, named rather than left silent
+
+- **The cross-vendor arm is isolated on a Codex root but NOT on a Claude root.** A
+  Codex-root arm runs `claude -p` inside a detached `gate-arm-<artifact-key>` worktree with
+  `--allowedTools "Read,Grep,Glob"`. A Claude-root arm invokes the codex plugin
+  (`codex-companion.mjs review --base <ref>`) **from the shared checkout**. That is
+  asymmetric with FW-016, which says isolation is unconditional. It is NOT fixed here on
+  purpose: closing it means knowing the plugin's own isolation contract — whether it can be
+  pointed at a worktree, what sandbox it runs under — and nobody has measured that.
+  Inventing a worktree step for an invocation we have not tested would be precisely the
+  unverified-mechanism mistake this release spent its whole review cycle removing. Closing
+  it needs empirical work on the plugin first.
+- **A Codex-root plan gate has a second independent reviewer identity.** `plan-challenger`
+  is a distinct persona with its own model row and report, while the harness states Rin is
+  the SOLE independent gate. 0.11.6 made it CONFORM (§4 schema, blocking/non-blocking
+  label, return-don't-write, dispatcher persistence) but conformance is not resolution.
+  Predates this release.
+- **Rin's default dispatch form stays the subagent**, with the pane as the sanctioned
+  exception. Inverting it — and shipping the `.codex/profiles/rin-reviewer.config.toml`
+  that inversion needs, since a Codex pane-Rin currently has no verified launcher — changes
+  the default dispatch shape and is the owner's call.
+- **Not adopted, unverified on our floor:** herdr 0.8.0 (raising the documented floor from
+  0.7.5 forces every consuming project to upgrade), its alternate-screen history reads, and
+  the `herdr plugin` exec-on-transition hook — the last reported as not proven locally, so
+  by this package's own scout law it is an UNPROVEN claim and cannot become a shipped
+  mechanism. No new `herdr agent prompt --wait` usage was introduced either.
+- **Two field-report items are queued, not dropped:** making "could this test stay GREEN
+  while the guarantee it names is deleted?" a required review section, and the four
+  port/replatform standing questions for `code-scout`.

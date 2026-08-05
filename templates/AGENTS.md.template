@@ -6,10 +6,17 @@ Read `.astraler/AGENTS.harness.md` before operating in this repository.
 
 ## Agent Terminal Watching
 
-Invoke `scripts/herdr-watch-terminal.sh` with an ABSOLUTE path and NEVER piped: a
-pipeline returns the last command's status, so `watch.sh <pane> | tail -3` exits 0
-whether the watcher hit a real terminal state or never ran at all. Read its exit code
-directly.
+Invoke `scripts/herdr-watch-terminal.sh` with an ABSOLUTE path, ALONE, and read its exit
+code directly: `0` + `TERMINAL:<state>`, `1` + `TIMEOUT`, `2` + `NO_START`. That status is
+the entire signal, so never place the watcher anywhere something else replaces it — a pipe
+(`watch.sh <pane> | tail -3`), a `;` or `&&`/`||` chain, and command substitution
+(`$(watch.sh …)`) all report another command's status, and the watcher then "succeeds"
+whether it hit a real terminal state or never ran at all.
+
+It watches a NEWLY SUBMITTED turn: it waits to observe the pane start working, so
+`NO_START` on an already-idle pane is correct output, not a failure. Point it at the pane
+whose turn you just opened — or, when waiting on an artifact, at the pane that produces it.
+One pane, one watcher: a second watcher on the same pane kills the first.
 
 ## Project-Specific Guidance
 

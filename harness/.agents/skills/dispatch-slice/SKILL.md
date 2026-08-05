@@ -222,14 +222,20 @@ dan_pane=<root pane id>
 james_pane=<pending — recorded after Dan creates it>
 ```
 
+**AGENT names and PANE labels are not the same string.** `herdr agent start` accepts only
+lowercase letters, digits, `-` and `_` in the agent name — **no `:`** — while pane labels
+do take `:`. So the agent is `dan-<slice-key>` / `james-<slice-key>` while the pane stays
+`dan:<slice-key>` / `james:<slice-key>`. Passing the pane label as the agent name fails the
+dispatch (measured in a consuming project).
+
 Launch Dan in the tab's root pane:
 
 ```bash
-herdr agent start "dan:<slice-key>" --kind claude --pane <dan-pane-id> --timeout 60000 \
+herdr agent start "dan-<slice-key>" --kind claude --pane <dan-pane-id> --timeout 60000 \
   -- --dangerously-skip-permissions --agent dan-senior --model <dan-senior row: Model> \
   --effort <dan-senior row: Effort>
 
-herdr agent start "dan:<slice-key>" --kind codex --pane <dan-pane-id> --timeout 60000 \
+herdr agent start "dan-<slice-key>" --kind codex --pane <dan-pane-id> --timeout 60000 \
   -- --profile dan-senior --yolo
 
 # opencode: `agent start --kind opencode` FAILS on herdr 0.7.5 (measured) — send-text instead
@@ -268,12 +274,12 @@ The mandatory cwd gate applies to this pane too: verify `foreground_cwd` equals
 (`herdr pane run <returned-james-pane-id> "cd <worktree-path>"` to fix). Then:
 
 ```bash
-herdr agent start "james:<slice-key>" --kind claude --pane <returned-james-pane-id> \
+herdr agent start "james-<slice-key>" --kind claude --pane <returned-james-pane-id> \
   --timeout 60000 \
   -- --dangerously-skip-permissions --agent james-dev --model <james-dev row: Model> \
   --effort <james-dev row: Effort>
 
-herdr agent start "james:<slice-key>" --kind codex --pane <returned-james-pane-id> \
+herdr agent start "james-<slice-key>" --kind codex --pane <returned-james-pane-id> \
   --timeout 60000 -- --profile james-dev --yolo
 
 # opencode: `agent start --kind opencode` FAILS on herdr 0.7.5 (measured) — send-text instead
@@ -327,10 +333,28 @@ Read progress/result:
 herdr agent read <pane-id> --source recent-unwrapped --lines <N>
 ```
 
+**A pane is for OBSERVATION, never for artifact transfer.** Readable scrollback is roughly
+27 lines, so anything longer — a gate report, three witnessed-RED proofs, a findings list —
+truncates SILENTLY when read off the screen. Agents write evidence to FILES and reply with
+the path; the pane says only that the file is ready.
+
+**Watching, and who watches whom.** `scripts/herdr-watch-terminal.sh` is a watcher for a
+NEWLY SUBMITTED turn: it first waits to observe `working`, so pointing it at an already-idle
+pane returns `NO_START` — truthful output, not a fault. Point it at the pane whose turn you
+just opened; when you are waiting on an artifact instead of a turn, watch the pane that
+PRODUCES it. **One pane, one watcher** — arming a second watcher on a pane kills the first
+(measured), so the assignment follows the role model: **the lead watches the executor, the
+root watches the lead** (same family as one writable resource, one driver). Its exit status
+IS the signal (`0`+`TERMINAL:<state>` / `1`+`TIMEOUT` / `2`+`NO_START`) — call it by
+absolute path and never inside a pipe, a `;`/`&&`/`||` chain, or command substitution, all
+of which substitute another command's status (FW-032).
+
 Steering uses the same `agent prompt` first, inspect-on-stall, then low-level fallback.
 Status is a bell, never the verdict; verify branch movement, diff, tests, final SHA, and
-reported artifact directly. The root leader steers the slice through Dan; direct root
-steering of the James pane is reserved for a stalled/orphaned executor, and Dan is told.
+reported artifact directly. **Observing is unrestricted — reading or watching ANY pane is
+always legal, and verify-by-artifact requires it; only TASKING is restricted.** The root
+leader steers the slice through Dan; direct root `agent prompt` to the James pane is
+reserved for a stalled/orphaned executor, and Dan is told.
 
 ## Long slice context
 

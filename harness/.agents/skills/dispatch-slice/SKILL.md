@@ -389,6 +389,19 @@ a READ-ONLY agent (Rin, `code-scout`) RETURNS its report and the DISPATCHER pers
 never instruct a read-only agent to write a file, and never leave an artifact inside a
 disposable gate worktree that cleanup is about to delete (FW-031, FW-032).
 
+**herdr fails LOUDLY, so branching on its EXIT STATUS is legitimate — unlike its status
+FIELD, which is the thing that lies.** Measured on 0.8.0, each exits 1 with a JSON `error`:
+`agent read --lines N` above the viewport on a WORKING pane → `agent_not_idle`, with a
+message naming the fix; a bad target → `agent_not_found`; `agent prompt --wait` with no
+state change → `timeout`. Treat a non-zero herdr exit as a real failure worth reading, and
+keep your scepticism for the `agent_status` value it returns on success.
+
+**Truncation is mechanically DETECTABLE — check it, don't eyeball it.** `herdr tab create`
+and `agent get` expose `scroll.viewport_rows` (60 on the machine this was measured on). A
+read that returns exactly `viewport_rows` lines is the truncation signal: compare the
+returned line count against that number rather than judging by eye. Hitting it means you
+are looking at a screen, not at the whole artifact.
+
 **Runtime detection quality is NOT uniform, and it decides what a signal is worth
 (measured on 0.8.0).** Codex's two highest-priority rules are `osc_title` (1100, 1050) —
 the terminal title the agent sets about ITSELF, which beats scraping. Claude also tops out

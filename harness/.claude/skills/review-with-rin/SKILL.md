@@ -133,14 +133,26 @@ by the dispatcher; panes and replies carry pointers, never artifacts.** (Whether
 is committed is the project's call — many projects gitignore `.scratch/`; if you want gate
 history in git, track that subpath deliberately and apply `no-secrets-in-exports`.)
 
-**Pane-Rin's honest limit, and it now bites the DEFAULT path.** A pane read returns only
-the pane's visible row count, so a report longer than the viewport comes back cut — with
-the read reporting success. The lookup deliberately removes "use the subagent instead" as
-an escape, because that was the discretion it replaced. So: read the pane report, and if
-it is truncated or you cannot tell, **treat that as a failed gate and re-dispatch — never
-reconstruct a partial report and treat it as the verdict.** A verdict you cannot read in
-full is not a verdict. This is a known limitation of the pane form recorded in the release
-notes, not a licence to fall back to your own judgement.
+**Pane-Rin's honest limit, and it now bites the DEFAULT path — but the check is
+mechanical.** A pane read returns only the pane's visible row count, and reports SUCCESS
+while doing so. Do not judge truncation by eye: `herdr agent get <pane>` exposes
+`scroll.viewport_rows`, and **a read returning exactly `viewport_rows` lines is the
+truncation signal.**
+
+```bash
+herdr agent get <rin-pane>          # note scroll.viewport_rows
+herdr agent read <rin-pane> --source recent-unwrapped --lines <viewport_rows + 1>
+# returned line count == viewport_rows  →  TRUNCATED
+```
+
+The lookup deliberately removes "use the subagent instead" as an escape, because that was
+the discretion it replaced. So when the check trips — or when you cannot establish that it
+did not — **treat it as a FAILED gate and re-dispatch; never reconstruct a partial report
+and treat it as the verdict.** A verdict you cannot read in full is not a verdict. Giving
+the pane form a real transfer mechanism, without letting a read-only reviewer write, is
+open work recorded in the release notes; this check makes the failure visible, it does not
+remove it. (On an OPENCODE pane, also remember `idle` is fabricated — never let a terminal
+state stand in for having read the report.)
 
 **The report schema has ONE owner: `docs/governance/working-method.md` §4.** Check the
 returned report against it there rather than against a copy here — a restatement drifts,

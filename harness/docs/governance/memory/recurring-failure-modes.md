@@ -300,7 +300,18 @@ that RAN is not a cleanup that WORKED. Another instance, and the reason this rep
 hand-rolled start guard: herdr's `events.wait` is LEVEL-triggered, and was measured
 matching a STALE `idle` in 0 ms on a pane untouched for hours — there is no edge-triggered
 wait in the API (`state_change_seq` exists on `AgentInfo`, but no method accepts it), so a
-wait that returns instantly proves nothing about the turn you just submitted. The law has a
+wait that returns instantly proves nothing about the turn you just submitted. The purest
+instance yet, measured on herdr 0.8.0: **opencode's `idle` is FABRICATED.** `agent explain`
+on an opencode pane reports `state: idle · rule: none · fallback_reason:
+default_known_agent_idle_fallback`, and `agent wait --until idle` returned rc=0 in 8 ms on
+a pane nobody had touched. Its manifest carries 3 rules (claude 12, codex 7) covering only
+`blocked` and `working`; NOTHING establishes idle, so idle is merely what is left when no
+rule matches — a state that cannot say no, and the mechanism behind the earlier
+observation that a dead opencode process still reported `interactive_ready: true`. Claude
+is better but not clean: `prompt_box_body` (priority 950) matches on the evidence `"❯\n"`,
+so an EMPTY COMPOSER reads as idle. Consequence: **detection quality is a per-runtime
+property that must be checked, not assumed, and where a state has no rule behind it,
+verify-by-artifact is the only instrument that works.** The law has a
 MIRROR, and this release shipped an instance of it inside its own remedy: the survivor check
 `ps -eo pid,pgid,command | grep herdr-watch-terminal` matches its own command line, so it
 can never return empty — a VERIFICATION step incapable of passing is as worthless as a

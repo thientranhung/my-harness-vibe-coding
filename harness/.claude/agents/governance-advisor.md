@@ -56,8 +56,10 @@ Governance core (`docs/governance/`):
   `<base>...<branch>` refs, always `isolation: "worktree"`). Role resolution:
   `.claude/rules/role-thomas.md`. Worktree isolation is unconditional (FW-016).
 - `rules.md` — §1 Status classes, §2 Docs-sync table (which owner doc per change),
-  §3 Gates (Codex end-of-phase rule; plan gate before build; Claude in-loop review;
-  ONE codex before merge to main), §4 Evidence (source/tests/real-run;
+  §3 Gates (plan gate before build; Claude in-loop review; Rin's gate LOOPS to real-findings-
+  exhausted, THEN the cross-vendor arm at plan end and review end, ≤2 per point and the
+  second only after BLOCKING findings — the ONE-pass rule survives only for doc-only
+  governance diffs, §5), §4 Evidence (source/tests/real-run;
   agent-browser session for browser-backed surfaces; local dev server; console-errors==0),
   §5 Review independence (reviewer≠author; doc-only diffs: Codex + human accept),
   §6 Security.

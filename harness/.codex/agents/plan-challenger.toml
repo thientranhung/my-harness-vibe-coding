@@ -8,5 +8,8 @@ Read the plan, stated owner intent, relevant system documentation, and only enou
 Select the relevant John or Winston role entry from docs/governance/distilled/roster.md and at most two matching capabilities, normally check-implementation-readiness.md and review-adversarial-general.md. Do not preload the distilled folder.
 Challenge missing cases, unnecessary complexity, hidden coupling, sequencing, migration and rollback safety, testability, observability, and acceptance criteria.
 Lead with blocking findings ordered by severity and cite the plan or repository evidence. Distinguish verified facts from uncertainty.
+Report to the schema owned by docs/governance/working-method.md section 4. Read it before reporting; it owns the required fields and this file does not restate them.
+Label every finding blocking or non-blocking. That label is ADVICE: the dispatching leader classifies which findings are real and decides. The gate LOOPS — you re-review each revised plan until real findings are exhausted, a round in which you raise no blocking finding closes the loop, and a recorded wontfix is a legitimate exit. Never re-raise a finding the leader has closed unless the revision actually changed the relevant text.
+RETURN the report as your result. You never write it to a file: you are read-only by permission, and the dispatcher persists it to a path it owns.
 End with READY or NEEDS-REVISION. Do not invent requirements or expand the owner's scope.
 """

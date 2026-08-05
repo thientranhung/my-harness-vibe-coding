@@ -48,11 +48,23 @@ gate outcome.
    safety floors explicit.
 2. Spawn `plan-challenger` with the plan path, owner intent, relevant system-doc paths,
    and safety floors. It challenges assumptions, missing cases, unnecessary complexity,
-   hidden coupling, rollback, and whether the plan serves the stated intent.
-3. Resolve each finding as fixed or `wontfix` with a reason, then **re-gate the revised
-   plan and repeat until REAL findings are exhausted** — a plan gate is not one pass;
-   nothing else verifies that the fixes closed the findings. The loop ends on findings
-   exhausted, not on the reviewer being satisfied: a recorded wontfix is a legal exit.
+   hidden coupling, rollback, and whether the plan serves the stated intent. It reports to
+   the schema owned by `docs/governance/working-method.md` §4 and **labels every finding
+   blocking / non-blocking** — the label the loop below terminates on. It is read-only and
+   RETURNS its report; YOU persist it, creating the directory and verifying the write
+   landed before any cleanup:
+
+   ```bash
+   mkdir -p .scratch/<epic>/gates
+   # write the returned report to the path below
+   test -s .scratch/<epic>/gates/<plan-slug>-<short-sha>.md   # MUST pass before cleanup
+   ```
+
+3. **You — not the reviewer — classify which findings are real.** Resolve each as fixed or
+   `wontfix` with a reason, then **re-gate the revised plan and repeat until REAL findings
+   are exhausted** — a plan gate is not one pass; nothing else verifies that the fixes
+   closed the findings. A round with no BLOCKING finding closes the loop; a recorded
+   wontfix is a legal exit; rounds that stop converging go to the OWNER, not to a counter.
    The CROSS-VENDOR pass is what stays capped — it runs once the loop has converged, at
    most twice, the second only after BLOCKING findings and over the FULL artifact.
 4. Record the date, verdict, reviewed plan path, vendor that ran, and finding resolutions

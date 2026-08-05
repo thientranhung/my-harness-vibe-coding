@@ -8,9 +8,10 @@ it defects in this package, some of it laws the package never wrote down. Two th
 through nearly all of it. First, **a signal that cannot fail is not evidence** (new ledger
 entry FW-032): a watcher in a pipeline, a dead process still reporting ready, a filtered
 test run that matched nothing, a subagent reporting idle without having handed back its
-result. Second, **evidence belongs in files, not in panes and not in context** — a pane's
-readable scrollback is about 27 lines, and a verdict held only in an orchestrator's
-context dies at the next compaction.
+result. Second, **evidence belongs in files, not in panes and not in context** — a pane read
+returns only the pane's visible row count no matter what `--lines` asks for, and reports
+success while truncating, while a verdict held only in an orchestrator's context dies at
+the next compaction.
 
 Two structural items from that report — inverting Rin's default dispatch form to a
 visible pane, and shipping the Codex `rin-reviewer` profile that inversion would require —
@@ -54,9 +55,9 @@ queued for 0.12.0.
   so the honest claim is that no Rin is handed a writing tool AS a writing tool — not that
   every Rin is sandboxed. **Honest limits:** whether that path is committed is the project's call
   (`.scratch/` is commonly gitignored — tracking it deliberately means applying
-  `no-secrets-in-exports`), and a PANE cannot hand back more than its ~27-line
-  scrollback, so a long report is a reason to use the subagent path rather than to accept
-  a truncated one. Generalized in `dispatch-slice`: panes are for OBSERVATION, never for
+  `no-secrets-in-exports`), and a PANE cannot hand back more than its visible row count,
+  so a long report is a reason to use the subagent path rather than to accept a truncated
+  one. Generalized in `dispatch-slice`: panes are for OBSERVATION, never for
   artifact transfer; an agent that may write persists its own evidence, a read-only agent
   returns it and its dispatcher persists it.
 - **Rin and Dan never communicate** (owner, absolute). Findings route
@@ -78,13 +79,12 @@ queued for 0.12.0.
   artifact) requires reading it. Reading or watching ANY pane is now explicitly legal;
   `herdr agent prompt` remains Dan-only, with the existing stalled/orphaned-executor
   exception.
-- **Watcher targeting and ownership.** The watcher is a watcher for a NEWLY SUBMITTED
-  turn — its start guard waits to observe `working`, so `NO_START` on an already-idle pane
-  is the script telling the truth, not failing. Point it at the pane whose turn you just
-  opened; when waiting on an artifact, watch its PRODUCER. **One pane, one watcher** — a
-  second watcher on a pane kills the first (measured twice in one session), so the
-  assignment follows the role model: the lead watches the executor, the root watches the
-  lead.
+- **Watcher targeting.** The watcher is a watcher for a NEWLY SUBMITTED turn — its start
+  guard waits to observe `working`, so `NO_START` on an already-idle pane is the script
+  telling the truth, not failing. Point it at the pane whose turn you just opened; when
+  waiting on an artifact, watch its PRODUCER. Watching is never exclusive: concurrent
+  watchers on one pane run independently (measured upstream), so no role's observation
+  blocks another's.
 - **`herdr agent start` names cannot contain `:`.** Only lowercase, digits, `-`, `_`. All
   five launcher snippets in `dispatch-slice` and `review-with-rin` passed the PANE LABEL
   as the agent name and would have failed the dispatch; the agent is now `dan-<slice-key>`

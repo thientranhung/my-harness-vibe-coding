@@ -16,7 +16,6 @@ whether it hit a real terminal state or never ran at all.
 It watches a NEWLY SUBMITTED turn: it waits to observe the pane start working, so
 `NO_START` on an already-idle pane is correct output, not a failure. Point it at the pane
 whose turn you just opened — or, when waiting on an artifact, at the pane that produces it.
-One pane, one watcher: a second watcher on the same pane kills the first.
 
 ## Project-Specific Guidance
 

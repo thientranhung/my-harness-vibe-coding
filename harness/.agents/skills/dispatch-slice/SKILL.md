@@ -333,22 +333,27 @@ Read progress/result:
 herdr agent read <pane-id> --source recent-unwrapped --lines <N>
 ```
 
-**A pane is for OBSERVATION, never for artifact transfer.** Readable scrollback is roughly
-27 lines, so anything longer — a gate report, three witnessed-RED proofs, a findings list —
-truncates SILENTLY when read off the screen. Evidence goes to FILES, and the pane says only
+**A pane is for OBSERVATION, never for artifact transfer.** A pane read returns only what
+is ON SCREEN — the pane's visible ROW COUNT, whatever that pane happens to be — and no
+`--lines` value or `--source` gets past it (measured: `--lines 200` and `--lines 1000` both
+returned 78 rows on a 78-row pane; a socket `pane.read lines:5000` returned
+`truncated:false` and still only the screen). That last detail is the real trap: the read
+reports SUCCESS, so anything longer than the viewport — a gate report, three witnessed-RED
+proofs, a findings list — comes back silently cut with no error to notice. Evidence goes to
+FILES, and the pane says only
 that the file is ready. **Who writes it follows the role:** an agent that may write (James,
 or Dan for validation output) writes into the worktree it owns and replies with the path;
 a READ-ONLY agent (Rin, `code-scout`) RETURNS its report and the DISPATCHER persists it —
 never instruct a read-only agent to write a file, and never leave an artifact inside a
 disposable gate worktree that cleanup is about to delete (FW-031, FW-032).
 
-**Watching, and who watches whom.** `scripts/herdr-watch-terminal.sh` is a watcher for a
+**Watching.** `scripts/herdr-watch-terminal.sh` is a watcher for a
 NEWLY SUBMITTED turn: it first waits to observe `working`, so pointing it at an already-idle
 pane returns `NO_START` — truthful output, not a fault. Point it at the pane whose turn you
 just opened; when you are waiting on an artifact instead of a turn, watch the pane that
-PRODUCES it. **One pane, one watcher** — arming a second watcher on a pane kills the first
-(measured), so the assignment follows the role model: **the lead watches the executor, the
-root watches the lead** (same family as one writable resource, one driver). Its exit status
+PRODUCES it. Observation is unrestricted — any role may read or watch any pane, and
+concurrent watchers on one pane are fine (measured: three simultaneous waits on the same
+pane ran independently and timed out cleanly). Its exit status
 IS the signal (`0`+`TERMINAL:<state>` / `1`+`TIMEOUT` / `2`+`NO_START`) — call it by
 absolute path and never inside a pipe, a `;`/`&&`/`||` chain, or command substitution, all
 of which substitute another command's status (FW-032).

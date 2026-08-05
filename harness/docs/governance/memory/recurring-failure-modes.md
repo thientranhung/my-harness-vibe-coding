@@ -293,7 +293,13 @@ watcher is an instance: it re-execs under `caffeinate`, so `caffeinate` becomes 
 PID and `kill <that pid>` leaves the wrapped shell orphaned and still polling (verified
 locally 2026-08-05 — the child survived the parent's death). The whole watch shares one
 process group, so `kill -TERM -<pgid>` and then re-check for survivors: a cleanup command
-that RAN is not a cleanup that WORKED. Bound:
+that RAN is not a cleanup that WORKED. Another instance, and the reason this repo keeps a
+hand-rolled start guard: herdr's `events.wait` is LEVEL-triggered, and was measured
+matching a STALE `idle` in 0 ms on a pane untouched for hours — there is no edge-triggered
+wait in the API (`state_change_seq` exists on `AgentInfo`, but no method accepts it), so a
+wait that returns instantly proves nothing about the turn you just submitted. A corollary
+runs the other way: when a signal misbehaves, prefer the mundane cause already known over a
+new theory — an invented mechanism is itself an unfalsifiable claim. Bound:
 `scripts/herdr-watch-terminal.sh`, `.claude/agents/thomas-leader.md` (herdr judgment
 items 1 and 4), `.claude/agents/dan-senior.md`, `.agents/roles/dan-senior.md` (duty 3),
 `.claude/agents/rin-reviewer.md` (Tests checklist + report contract),

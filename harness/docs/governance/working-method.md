@@ -145,8 +145,9 @@ exists and is non-empty** — on a fresh project that directory does not exist, 
 destroys the only other copy, so an unverified write loses the gate (FW-032 applied to this
 step). Whether that path is committed is the project's call (`.scratch/` is commonly
 gitignored; tracking it deliberately means applying `no-secrets-in-exports`). A pane cannot
-hand back more than its ~27-line scrollback, so a long report is a reason to use the
-subagent path, never to accept a truncated one.
+hand back more than its VISIBLE ROW COUNT — whatever that pane's height happens to be, with
+no `--lines` value or `--source` exceeding it, and the read reporting success either way —
+so a long report is a reason to use the subagent path, never to accept a truncated one.
 
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
 independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,

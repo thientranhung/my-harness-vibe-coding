@@ -96,9 +96,10 @@ test -s .scratch/<epic>/gates/<slice-key>-<short-sha>.md   # MUST pass before cl
 **Verify the file exists and is NON-EMPTY before you clean up** — on a fresh project the
 directory does not exist yet, and a write that "ran" is not a write that landed (FW-032
 applied to this very step). Cleanup destroys the only other copy. Two failures make this
-mandatory rather than nice: a pane's readable scrollback is ~27 lines, so a verdict or
-evidence block read off a screen truncates SILENTLY; and a verdict held only in your
-context dies at the next compaction. The rule generalizes: **evidence goes to files owned
+mandatory rather than nice: a pane read returns only the pane's VISIBLE ROW COUNT — no
+`--lines` value or `--source` gets past it — and it reports SUCCESS while doing so, so a
+verdict or evidence block longer than the viewport comes back silently cut with no error;
+and a verdict held only in your context dies at the next compaction. The rule generalizes: **evidence goes to files owned
 by the dispatcher; panes and replies carry pointers, never artifacts.** (Whether that path
 is committed is the project's call — many projects gitignore `.scratch/`; if you want gate
 history in git, track that subpath deliberately and apply `no-secrets-in-exports`.)

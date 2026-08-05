@@ -87,12 +87,12 @@ Judgment that stays with you:
      SUBMITTED turn: its start guard waits to observe `working`, so `NO_START` on a pane
      that was already idle is the script telling the TRUTH, not breaking. Waiting on an
      artifact rather than a turn → watch the pane that PRODUCES it.
-   - **One pane, one watcher** — a second watcher on the same pane kills the first
-     (measured). Dan watches James; you watch Dan.
 2. **Observing is always yours; only COMMANDING is restricted.** Reading any pane —
    `herdr agent read`, `herdr pane get`, arming the watcher on it — is legal on every
    pane in the slice, and duty 3 REQUIRES it: you cannot verify by artifact through a
-   keyhole. What is restricted is who you may TASK.
+   keyhole. Nothing is exclusive: concurrent watchers on one pane are fine (measured), so
+   Dan watching James never blocks you from watching the same pane. What is restricted is
+   who you may TASK.
 3. **Steer through Dan, don't wait:** drift/stall/question → `herdr agent prompt
    <dan-pane> "<guidance>"`, read the resulting state. `agent prompt` is Dan-only —
    prompt the James pane directly only for a stalled/orphaned executor, and tell Dan.

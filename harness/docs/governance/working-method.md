@@ -57,7 +57,7 @@ Bare-name skills (the shared `.agents/skills/` set) drive product work from the 
 | **Align** | `grilling` (agent-operated, §3a) | fuzzy intent / high risk — interrogate till every branch resolves |
 | **Investigate** | `research` | facts missing before Align/Specify |
 | **Specify** | `to-spec` → `to-tickets` (agent-operated, §3a; `request-refactor-plan` for refactors) | feature-scale work → spec → tracer-bullet tickets under `.scratch/<slug>/issues/` |
-| **Plan gate** | ONE Rin `mode=adversarial` gate at plan END (§4), dispatched by Thomas | **EVERY plan/spec/design before build — no plan goes to build ungated; resolve findings once, no re-gate loop** |
+| **Plan gate** | Rin `mode=adversarial` at plan END (§4), dispatched by Thomas, re-gating each revision | **EVERY plan/spec/design before build — no plan goes to build ungated; loop until REAL findings are exhausted, then the cross-vendor arm, then build** |
 | **Triage** | `triage` | label state machine (`docs/agents/triage-labels.md`) |
 | **Prototype (customer UI)** | party-mode · `design-an-interface` · `prototype` | customer-facing surfaces, between to-tickets and Build; review with stakeholder before Build |
 | **Build** | **Dan + James** — contracts in `.agents/roles/dan-senior.md` / `james-dev.md` | Thomas dispatches one fresh visible slice tab `slice:<slice-key>` (Dan lead pane + James executor pane) + isolated worktree/branch per slice, each role on the runtime/model/effort its `.agents/orchestrator.md` row names (mixing legal); Dan orchestrates: micro-briefs to James (the only writer) → tdd at agreed seams → repo-root full typecheck + tests green (e.g. `pnpm -r typecheck` + `pnpm -r test`; per-package green ≠ enough, FW-017) → Dan's simplify + code-review findings applied by James → docs-sync → push on Dan's approval |
@@ -101,24 +101,46 @@ isolated context that never sees the slice team's self-report, and its cross-ven
 prefers the other vendor's runtime. **Formative vs summative:** Dan's in-loop senior
 review of James's increments is author-side quality control and never counts as a gate;
 Rin fires at milestones only. **Frequency rule (owner 2026-07-16): the cross-vendor arm
-runs ONE pass at the END of a phase, never inside an iteration loop** — continuous
-cross-vendor gates stalled delivery; Dan's formative loop carries the in-loop work. Per
-slice pipeline the cross-vendor arm runs at most 2×:
+runs at the END of a phase, never inside an iteration loop** — continuous cross-vendor
+gates stalled delivery; Dan's formative loop carries the in-loop work. The arm has two
+legal points, and at each one it runs at most twice: the first pass always, a second ONLY
+when the first produced BLOCKING findings, re-reviewing the **FULL artifact** rather than
+just those findings, because a fix can introduce defects of its own (owner 2026-08-05).
+
+**Rin's own gate, by contrast, LOOPS at both points**, and the arm opens only after that
+loop converges. Rin re-gates each revision until findings are exhausted; **the loop
+terminates on REAL FINDINGS EXHAUSTED, not on the gate being satisfied** — a reviewer can
+always produce one more finding, so "loop until the gate is happy" has no natural stop and
+hands the merge decision to the gate. Rin ADVISES, Thomas DECIDES, Dan DIRECTS.
+**Wontfix-with-a-recorded-reason is a legitimate exit**; the self-check is that *the reason
+must survive being written down*. Findings route `Rin → Thomas → Dan → James` and answers
+return the same way — **Rin and Dan never communicate directly** (owner): one link per hop,
+and the middle link is a judgement, not a relay (a raw findings list is not a work order,
+and a reviewer that can direct the build steers what it later judges). Rin delivers every
+report as a FILE at `.scratch/<epic>/gates/<slice-key>-<short-sha>.md`, replying with only
+the path + verdict — pane scrollback truncates silently at ~27 lines, and a verdict held
+only in context dies at the next compaction.
 
 1. **Plan gate (end of plan, every plan) — Rin `mode=adversarial`.** Hand the finalized
-   plan/spec/design to Rin for ONE **adversarial** gate — attack it: wrong assumptions,
+   plan/spec/design to Rin for an **adversarial** gate — attack it: wrong assumptions,
    missing cases, simpler design, hidden coupling. Deterministic scoping: **commit the
    plan file first** (`.scratch` state commits are gate-exempt, §7), run the cross-vendor
    arm with `--base <ref>`; focus text is advisory, NOT a scope filter. Record the outcome
    **in the plan file** under `## Plan gate` (date, verdict, vendor that ran, each finding
-   fix/wontfix-with-reason) — resolve once, then build. No plan re-gate loop.
+   fix/wontfix-with-reason), **appending a section per ROUND** — the plan gate loops until
+   findings are exhausted, then the arm runs, then build.
 2. **PR gate (end of review, every slice) — Rin `mode=code-review`.** Dan converges the
    slice formatively (findings loop with James), then Rin gates the explicit
-   `<base>...<branch>` diff + PR checklist and runs its ONE cross-vendor pass on the
-   final SHA before merge (fix loop Rin → Dan → James; authors never approve their own
-   work). Fix findings → merge; re-gate only for a structural fix (Thomas's judgment, not
-   a loop). Doc-only governance diffs: ONE cross-vendor pass + human accept, no full Rin
-   gate (rules §5/§7).
+   `<base>...<branch>` diff + PR checklist, looping on each new SHA, and runs the
+   cross-vendor arm on the final SHA before merge (fix loop Rin → Thomas → Dan → James;
+   authors never approve their own work). Doc-only governance diffs: ONE cross-vendor pass
+   + human accept, no full Rin gate (rules §5/§7).
+
+**Thin plan + hard gate beats thick plan.** Measured across two slices in a consuming
+project: 13 findings on one plan, 21 across seven rounds on the next, each round 2–6
+minutes of wall time, and nearly every finding a one-to-three-line fix. Three separate
+cross-vendor passes CUT scope rather than adding it. Worth stating explicitly because the
+instinct under delivery pressure is the opposite — to thicken the plan and thin the gate.
 
 **Vendor resolution (Rin's arm) — the arm always calls the OTHER vendor.** On a Claude
 Code root, PREFER the codex-in-Claude plugin runtime; on a Codex root, ONE isolated

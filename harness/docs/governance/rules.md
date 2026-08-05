@@ -55,6 +55,15 @@ them (reviewer ≠ author, §5). Run docs-sync in the same slice, then the gates
 **Links:** cite only docs that **exist**. Verify path with `rg` + read before
 citing.
 
+**When a decision REVERSES, delete the superseded prose — never stack the correction on
+top of it.** A document holding both a claim and its retraction is WORSE than one holding
+only the wrong claim: the reader cannot tell which line is live, and a decision cell that
+asserts both directions at once will be read either way. Edit the original sentence, or
+delete it and write the new one; record the history in the commit message, the ADR, or a
+dated changelog entry — not as a contradictory layer in the body. A consuming project hit
+this four times in a single plan (a related trap: a summary table marked "folded" while
+the body text was untouched — a fix REPORT is not a fix, so verify against the body).
+
 ## 3. Gates (plan gate before build; PR gate before merge to `main`)
 
 **Flow per slice: branch off `main` → build (James under Dan's direction) → Dan's

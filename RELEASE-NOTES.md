@@ -29,16 +29,33 @@ queued for 0.12.0.
   reaper predicate that could never fire, six data-migration traps, and an interface shape
   that would have been unfixable one slice later. Under the old wording, rounds 2–7 did
   not exist.
-- **The loop terminates on REAL FINDINGS EXHAUSTED, not on the gate being satisfied.** A
-  reviewer can always produce one more finding, so "loop until Rin is happy" has no
-  natural stop and quietly transfers the merge decision to the gate. Rin ADVISES, Thomas
-  DECIDES, Dan DIRECTS. **Wontfix-with-a-recorded-reason is a legitimate exit**, and the
-  self-check that keeps it honest is that *the reason must survive being written down*.
-- **Rin writes its report to a FILE and replies with only the path + verdict**
-  (`.scratch/<epic>/gates/<slice-key>-<short-sha>.md`). Generalized in `dispatch-slice`:
-  panes are for OBSERVATION, never for artifact transfer. A slice lead could not verify
-  three witnessed-RED proofs because the raw output had scrolled past and had to make the
-  executor reproduce them; the gate history is now durable and greppable in the repo.
+- **The loop terminates on REAL FINDINGS EXHAUSTED, not on the gate being satisfied — and
+  THOMAS classifies which findings are real.** Rin labels each finding blocking /
+  non-blocking as ADVICE; Thomas decides and may overrule. **A round that raises no
+  blocking finding closes the loop**, and **wontfix-with-a-recorded-reason is a legitimate
+  exit** whose self-check is that *the reason must survive being written down*. There is
+  deliberately **no round cap** — seven rounds were measured productive, so a counter would
+  cut real findings. Instead, rounds that stop CONVERGING (a finding returning after its
+  fix, or each round opening more than it closes) escalate to the **OWNER**: that pattern
+  means the artifact or the brief is wrong, not that the loop should run longer.
+- **The gate report is persisted by the DISPATCHER, not written by Rin.** Rin RETURNS its
+  report; Thomas writes it to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the
+  checkout HE owns, before cleanup. This is the mechanism, stated plainly because the
+  obvious alternative is broken: Rin is read-only by PERMISSION on all three runtimes (no
+  Write/Edit tool on Claude, `sandbox_mode="read-only"` on Codex, `edit: deny` on
+  opencode), so telling Rin to write the file would be prose against enforcement —
+  FW-031, the law this package shipped one release ago. It would also fail mechanically:
+  Rin runs in a detached gate worktree, so the file would be untracked inside the tree
+  Thomas must delete, and `git worktree remove` refuses a worktree holding untracked
+  files. Persisting from the dispatcher side mirrors what 0.11.5 already proved with
+  `GATE-DIFF.patch`, needs no new file and no permission grant, and leaves cleanup
+  untouched. **Honest limits:** whether that path is committed is the project's call
+  (`.scratch/` is commonly gitignored — tracking it deliberately means applying
+  `no-secrets-in-exports`), and a PANE cannot hand back more than its ~27-line
+  scrollback, so a long report is a reason to use the subagent path rather than to accept
+  a truncated one. Generalized in `dispatch-slice`: panes are for OBSERVATION, never for
+  artifact transfer; an agent that may write persists its own evidence, a read-only agent
+  returns it and its dispatcher persists it.
 - **Rin and Dan never communicate** (owner, absolute). Findings route
   `Rin → Thomas → Dan → James` and answers return the same way — the mirror of the
   existing ban on Thomas instructing James. The word "relay" is gone from `review-with-rin`
@@ -78,8 +95,16 @@ queued for 0.12.0.
   `&&`/`||`, command substitution. `idle` is not "handed back" (a subagent that wrote its
   report and never sent it reads as idle). A `killed` background task is not `completed`.
   A filtered test run that matched NOTHING still exits 0, so read what actually ran, never
-  the exit code alone. `$(ls -d …)` captures garbage wherever `ls` is aliased. Killing
-  `caffeinate` leaves the child it wrapped orphaned.
+  the exit code alone. `$(ls -d …)` captures garbage wherever `ls` is aliased.
+- **Stopping a watch takes the process GROUP** — the harness's own script is an instance of
+  FW-032. Because the watcher re-execs under `caffeinate`, `caffeinate` is the visible PID
+  and killing it leaves the wrapped shell orphaned and still polling (verified locally:
+  the child outlived the parent). `kill -TERM -<pgid>`, then re-check for survivors. The
+  script's structure and exit contract are unchanged — the exit codes 0/1/2 do survive
+  `exec caffeinate`, and `HERDR_WATCH_CAFFEINATED=1` prevents recursion.
+- **One report schema, one owner.** `working-method.md` §4 now owns the field list, the
+  8-item PR checklist and the vendor record; the Claude, Codex and opencode Rin adapters
+  point at it instead of each restating a shorter, drifting version.
 - **Verify against the ARTIFACT, never the author's ACCOUNT of it.** A fix REPORT is not a
   fix: a summary table saying "folded" is not evidence the body changed. Added to Thomas's
   and Rin's contracts.
@@ -113,8 +138,10 @@ queued for 0.12.0.
 - No payload text routes findings from Rin to Dan directly, and no file describes the
   Thomas hop as a relay.
 - Every `herdr agent start` invocation in the payload uses a `:`-free agent name.
-- Rin's report contract names a FILE path in every file that states it; no contract
-  accepts a pane or a chat reply as the delivery form.
+- No contract instructs Rin (or any read-only agent) to WRITE a file, on any runtime; the
+  dispatcher persists the report, and nothing is written inside a gate worktree.
+- Exactly one file states the report schema; every adapter references it rather than
+  restating it.
 - The cross-vendor arm's per-point cap reads the same in `rin-reviewer.md`,
   `review-with-rin`, `working-method.md` §4, and `build-loop-gates.md`.
 - Always-on rules stay within the 0.11.0 word budget — **1095/1100 words**.

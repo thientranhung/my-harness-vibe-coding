@@ -10,12 +10,15 @@ gate's cross-vendor arm always calls the OTHER vendor: on a Codex root that is a
 pass at plan END, opening only AFTER Rin's own gate loop converges, at most twice — the
 second only if the first produced BLOCKING findings, and it re-reviews the FULL artifact.
 
-`claude -p` is a FULL agent with Edit and Bash, so it NEVER runs in the shared checkout —
-isolation is unconditional and explicitly binds read-only reviewers with shell access
-(FW-016). Commit the plan FIRST, then run the gate in its own detached worktree:
+**The ROOT LEADER fires this pass, never the reviewer** — the reviewer is dispatched per
+round and would run it inside the loop. `claude -p` is a FULL agent with Edit and Bash, so
+it NEVER runs in the shared checkout — isolation is unconditional and explicitly binds
+read-only reviewers with shell access (FW-016). Commit the plan FIRST, then run the arm in
+its OWN detached worktree — `gate-arm-<artifact-key>`, distinct from the reviewer's own
+gate worktree so the two can never collide:
 
 ```bash
-git worktree add --detach <repo-parent>/<repo-dir-name>.worktrees/gate-<slug> <head-sha>
+git worktree add --detach <repo-parent>/<repo-dir-name>.worktrees/gate-arm-<artifact-key> <head-sha>
 cd <that worktree>
 git diff <base>...<head> > <gate-worktree>/GATE-DIFF.patch
 git log --oneline <base>..<head> > <gate-worktree>/GATE-LOG.txt

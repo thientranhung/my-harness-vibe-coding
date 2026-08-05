@@ -218,8 +218,10 @@ lives on in Dan's formative senior review).
 **Role contracts live in the agent files** (single owners — do not restate elsewhere):
 
 - **Thomas** (`.claude/agents/thomas-leader.md`) — root leader/PM: align → plan → plan gate
-  (via Rin) → dispatch → watch/steer via herdr → verify by artifact → merge + Herdr/Git
-  cleanup.
+  (via Rin, LOOPING a fresh Rin per revision, then Thomas fires the arm) → dispatch →
+  watch/steer via herdr → review gate (looping likewise, then the arm) → verify by
+  artifact → merge + Herdr/Git cleanup. Neither gate is a single pass, and the arm is
+  Thomas's to fire, never Rin's.
 - **Dan** (`.agents/roles/dan-senior.md`) — runtime-neutral senior slice lead: leads one
   slice from the pane `dan:<slice-key>` of the visible slice tab **`slice:<slice-key>`**,
   orchestrating James over one worktree/branch; read-only, delivers simplify/code-review

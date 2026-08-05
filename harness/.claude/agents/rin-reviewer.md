@@ -53,8 +53,9 @@ review can judge "is it clean", never "is it the RIGHT change".
 
 ## Review by EXPLICIT REFS, not your worktree HEAD (the key mechanic)
 
-Your worktree is created at Thomas's HEAD, not the PR branch, and you may not
-`git checkout` another branch. Review via the shared object store: `git fetch` if
+Your worktree's HEAD is not the artifact: as a subagent it is created at Thomas's HEAD,
+as a pane it is detached at the reviewed SHA — either way it is NOT the PR branch, and you
+may not `git checkout` another branch. Review via the shared object store: `git fetch` if
 needed → **`git diff <base>...<branch>`** (net diff, never commit-by-commit). Record
 the exact `<branch>` head **SHA** — your verdict is valid ONLY for that SHA. Confirm
 `git rev-parse <branch>` and the diff are non-empty; otherwise STOP and tell Thomas.

@@ -15,8 +15,9 @@ exception: doc-only governance diffs → ONE cross-vendor pass + owner accept in
 The dispatch prompt MUST carry (a context-starved Rin judges "clean", never "right"):
 - (a) **Mode**: `adversarial` (finalized, COMMITTED plan/spec — pass the plan path + base
   ref) or `code-review` (slice/PR/epic — pass explicit base + branch; Rin reviews
-  `git diff <base>...<branch>` — three-dot, works from its main-based worktree; never rely
-  on its HEAD).
+  `git diff <base>...<branch>` — three-dot, works from any worktree whatever its HEAD
+  (subagent: created at your HEAD; pane: detached at the reviewed SHA); never rely on its
+  HEAD).
 - (b) **Spec/issue file path** + acceptance criteria (usually `.scratch/<slug>/issues/*.md`).
 - (c) **Owner intent, one paragraph** — what the milestone is FOR + must-not-break floors
   (intent not packed = invisible to the reviewer).
@@ -170,8 +171,9 @@ rounds stop CONVERGING — the same finding returning after a fix, or each round
 than it closes — that is not a longer loop, it is a signal the artifact or the brief is
 wrong. **Escalate to the OWNER**, never to a counter.
 
-**Cross-vendor arm: end-of-phase, never inside this loop, and it opens only AFTER Rin
-passes.** Per gate (plan END, review END) at most TWO passes: the first always; a second
+**Cross-vendor arm: YOURS to fire — never Rin's — end-of-phase, never inside this loop, and
+only AFTER Rin passes.** (Rin is dispatched per round; a self-firing Rin would run the arm
+every round.) Per gate (plan END, review END) at most TWO passes: the first always; a second
 ONLY if the first produced BLOCKING findings, and that second pass reviews the **FULL
 artifact, not just the earlier findings** — a fix can introduce defects of its own, so a
 scoped re-check would be blind to exactly what the revision just created (owner

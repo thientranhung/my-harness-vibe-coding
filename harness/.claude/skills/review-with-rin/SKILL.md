@@ -66,22 +66,34 @@ the owner; never improvise a launcher or a permission flag.
 
 NEVER `--dangerously-skip-permissions` on a gate. The brief carries everything §1 lists
 PLUS an explicit "stay inside this worktree, never touch another agent's checkout" line.
-Cleanup is Thomas's, after the report: `herdr tab close <gate-tab-id>` → verify the pane
-is gone → `git worktree remove <gate-worktree>` (never `--force`). A REFUSAL is a signal,
+Cleanup is Thomas's, after the report: **persist Rin's returned report to
+`.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in YOUR checkout FIRST** (the gate
+worktree is about to be deleted, and nothing inside it survives) → `herdr tab close
+<gate-tab-id>` → verify the pane is gone → `git worktree remove <gate-worktree>` (never
+`--force`). Nothing should ever be written INSIDE the gate worktree by the reviewer, so
+the tree stays clean and the remove succeeds. A REFUSAL is a signal,
 not an obstacle: git only refuses when the worktree holds modified or untracked files, so
 a read-only Rin should never trigger it — inspect what was written before doing anything
 else. Rin never removes its own worktree.
 
 ## 3. Read the report (Rin's contract)
-**Rin WRITES the report to a FILE and replies with only the path + verdict.** Path:
-`.scratch/<epic>/gates/<slice-key>-<short-sha>.md`. Two failures forced this: a pane's
-readable scrollback is ~27 lines, so a verdict or an evidence block read off a screen
-truncates SILENTLY; and a verdict held only in an orchestrator's context dies at the next
-compaction. On file, the gate history is durable and greppable — months later "why did we
-merge this SHA" is answerable from the repo instead of from memory. The rule generalizes:
-**agents write evidence to files; panes and replies carry the pointer, never the artifact.**
+**Rin RETURNS the report; YOU persist it.** Rin is read-only by permission on every runtime
+and runs inside a detached gate worktree you are about to delete, so it can neither write
+the file nor keep it — asking it to would repeat FW-031 exactly. Instead you write Rin's
+returned report to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` **in the checkout YOU
+own**, before you clean up. Two failures make this mandatory rather than nice: a pane's
+readable scrollback is ~27 lines, so a verdict or evidence block read off a screen
+truncates SILENTLY; and a verdict held only in your context dies at the next compaction.
+The rule generalizes: **evidence goes to files owned by the dispatcher; panes and replies
+carry pointers, never artifacts.** (Whether that path is committed is the project's call —
+many projects gitignore `.scratch/`; if you want gate history in git, track that subpath
+deliberately and apply `no-secrets-in-exports`.)
 
-The FILE must contain: mode + reviewed head SHA + base (or plan path) · verdict over the
+**Pane-Rin's honest limit:** a pane cannot hand back more than its scrollback holds. A
+long report is a reason to use the SUBAGENT path, whose result returns whole. Do not
+reconstruct a truncated report from a pane and treat it as the gate.
+
+The REPORT must contain: mode + reviewed head SHA + base (or plan path) · verdict over the
 explicit artifact · the 8-item PR checklist for `code-review`, every item ticked or N/A ·
 **which vendor ran the cross-vendor arm** (codex plugin on a Claude root / isolated
 `claude -p` gate on a Codex root; unavailable → `cross-vendor arm: NOT RUN — <reason>`, the
@@ -120,10 +132,17 @@ Enter`) → Dan directs **James** to fix in the slice worktree + push a new SHA 
 senior review is formative, never independent approval.
 
 **Terminate on REAL FINDINGS EXHAUSTED — not on "the gate is satisfied."** Rin ADVISES,
-you DECIDE, Dan DIRECTS. A reviewer can always produce one more finding, so "loop until
-the gate is happy" has no natural stop and quietly hands the merge decision to the gate.
-**wontfix-with-a-recorded-reason is a legitimate exit**, and the self-check that keeps it
-honest is: *the reason must survive being written down.* Write it in the gate file.
+**YOU classify**, Dan DIRECTS: Rin labels each finding blocking / non-blocking, but that
+label is advice and the decision to treat one as real is yours. A reviewer can always
+produce one more finding, so "loop until the gate is happy" has no natural stop and quietly
+hands the merge decision to the gate. **A round that yields no BLOCKING finding closes the
+loop.** **wontfix-with-a-recorded-reason is a legitimate exit**, and the self-check that
+keeps it honest is: *the reason must survive being written down.* Write it in the gate file.
+
+**No round cap — rounds are cheap and productive** (7 productive rounds measured). But if
+rounds stop CONVERGING — the same finding returning after a fix, or each round opening more
+than it closes — that is not a longer loop, it is a signal the artifact or the brief is
+wrong. **Escalate to the OWNER**, never to a counter.
 
 **Cross-vendor arm: end-of-phase, never inside this loop, and it opens only AFTER Rin
 passes.** Per gate (plan END, review END) at most TWO passes: the first always; a second

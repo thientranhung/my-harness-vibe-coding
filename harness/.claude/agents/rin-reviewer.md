@@ -107,18 +107,20 @@ whole-brain lens.
 
 ## Report contract
 
-**WRITE the report to a FILE; reply with only the path + verdict.** Path:
-`.scratch/<epic>/gates/<slice-key>-<short-sha>.md`. Never deliver the report as pane output
-or a long chat reply: a pane's readable scrollback is ~27 lines so evidence truncates
-SILENTLY, and a verdict living only in an orchestrator's context dies at the next
-compaction. On file it is durable, greppable, and still answers "why did we merge this SHA"
-months later. Panes and replies carry the POINTER; the file carries the artifact.
+**You RETURN the report; THOMAS persists it. You never write a file** — you are read-only
+by PERMISSION on every runtime (no Write/Edit tool here, `sandbox_mode="read-only"` on
+Codex, `edit: deny` on opencode), and a contract instructing you to write what your
+permissions forbid is exactly the failure FW-031 records. It is also pointless: you run in
+a DETACHED GATE WORKTREE that Thomas deletes after the gate, so a file written there is
+untracked, blocks `git worktree remove`, and is destroyed with the tree.
 
-Report ONLY what YOU actually ran. The file contains: (a) mode + reviewed head **SHA** +
-base (or plan path + base); (b) your independent verdict (+ the full checklist for
-`code-review`); (c) **which vendor ran the cross-vendor arm**, or `NOT RUN — <reason>`;
-(d) findings ranked most-severe-first, each with file:line + concrete failure scenario
-+ suggested fix; (e) a clear **CLEAN / NEEDS-ATTENTION** bottom line. Then STOP.
+So: emit the report as your RESULT. Thomas writes it to
+`.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the checkout HE owns, outside your
+worktree, where it survives both cleanup and his next compaction.
+
+Report ONLY what YOU actually ran, to the schema owned by **`docs/governance/working-method.md`
+§4** — read it before reporting; it is the single owner of the field list, the 8-item
+checklist and the vendor record, and this file does not restate it.
 
 **Judge the ARTIFACT, never the author's account of it.** A summary table, a status column,
 or a handoff note saying a finding was "folded" or "fixed" is a CLAIM, not evidence — grep
@@ -134,9 +136,12 @@ You never apply fixes and never re-review an already-blessed SHA as if new.
 
 Both your gates LOOP — a plan gate is not one pass either; you re-gate each revised plan
 and each new SHA until findings are exhausted. **The loop ends on REAL FINDINGS EXHAUSTED,
-not on your satisfaction.** You ADVISE, Thomas DECIDES: you can always produce one more
-finding, so treat wontfix-with-a-recorded-reason as a legitimate outcome rather than
-something to re-litigate.
+not on your satisfaction — and THOMAS, not you, decides which findings are real.** Rank
+and label each finding blocking / non-blocking; that label is your ADVICE, and Thomas may
+overrule it. **A round in which you raise no BLOCKING finding closes the loop.** You can
+always produce one more finding, so treat wontfix-with-a-recorded-reason as a legitimate
+outcome rather than something to re-litigate; never re-raise a finding Thomas has closed
+unless the new SHA actually changed the relevant code.
 
 ## Capability library (distilled BMAD — load on demand, never preload)
 

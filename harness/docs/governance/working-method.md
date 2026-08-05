@@ -111,15 +111,39 @@ just those findings, because a fix can introduce defects of its own (owner 2026-
 loop converges. Rin re-gates each revision until findings are exhausted; **the loop
 terminates on REAL FINDINGS EXHAUSTED, not on the gate being satisfied** — a reviewer can
 always produce one more finding, so "loop until the gate is happy" has no natural stop and
-hands the merge decision to the gate. Rin ADVISES, Thomas DECIDES, Dan DIRECTS.
-**Wontfix-with-a-recorded-reason is a legitimate exit**; the self-check is that *the reason
-must survive being written down*. Findings route `Rin → Thomas → Dan → James` and answers
-return the same way — **Rin and Dan never communicate directly** (owner): one link per hop,
-and the middle link is a judgement, not a relay (a raw findings list is not a work order,
-and a reviewer that can direct the build steers what it later judges). Rin delivers every
-report as a FILE at `.scratch/<epic>/gates/<slice-key>-<short-sha>.md`, replying with only
-the path + verdict — pane scrollback truncates silently at ~27 lines, and a verdict held
-only in context dies at the next compaction.
+hands the merge decision to the gate. Rin ADVISES and labels each finding blocking /
+non-blocking; **THOMAS classifies which are real** and DECIDES; Dan DIRECTS. **A round
+yielding no blocking finding closes the loop**, and **wontfix-with-a-recorded-reason is a
+legitimate exit** — the self-check is that *the reason must survive being written down*.
+There is NO round cap: rounds are cheap and were measured productive seven deep. But
+rounds that stop CONVERGING (a finding returning after its fix, or each round opening more
+than it closes) mean the artifact or the brief is wrong — **escalate to the OWNER, never
+to a counter**. Findings route `Rin → Thomas → Dan → James` and answers return the same
+way — **Rin and Dan never communicate directly** (owner): one link per hop, and the middle
+link is a judgement, not a relay (a raw findings list is not a work order, and a reviewer
+that can direct the build steers what it later judges).
+
+### The gate report — this section owns the schema
+
+Every Rin adapter on every runtime points HERE rather than restating a shorter version.
+**Rin RETURNS the report; the DISPATCHER persists it.** Rin is read-only by permission on
+all three runtimes (no Write/Edit tool on Claude, `sandbox_mode="read-only"` on Codex,
+`edit: deny` on opencode) and runs in a detached gate worktree the dispatcher then deletes
+— so instructing Rin to write a file would both contradict its permissions (FW-031) and
+put an untracked file in a tree that `git worktree remove` refuses and then destroys.
+Thomas writes the returned report to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in
+the checkout HE owns, BEFORE cleanup. Whether that path is committed is the project's call
+(`.scratch/` is commonly gitignored; tracking it deliberately means applying
+`no-secrets-in-exports`). A pane cannot hand back more than its ~27-line scrollback, so a
+long report is a reason to use the subagent path, never to accept a truncated one.
+
+Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
+independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,
+Correctness, Tests, Reuse/simplify, frontend, doc, codemap, Safety floors — every item
+ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor arm**, or
+`cross-vendor arm: NOT RUN — <reason>`; (e) findings ranked most-severe-first, each with
+file:line + concrete failure scenario + suggested fix + a blocking / non-blocking label;
+(f) a clear CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA.
 
 1. **Plan gate (end of plan, every plan) — Rin `mode=adversarial`.** Hand the finalized
    plan/spec/design to Rin for an **adversarial** gate — attack it: wrong assumptions,

@@ -27,20 +27,23 @@ fresh-context lens is ADVISORY and never completes the arm. Record `cross-vendor
 NOT RUN — opencode root` and leave acceptance to the owner; never claim a cross-vendor
 pass that did not run.
 
-WRITE the report to a FILE at `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` and reply
-with only that path plus the verdict — never deliver it as pane output or a long reply, a
-pane's readable scrollback truncates silently and a verdict held only in context dies at
-the next compaction. The FILE contains: mode + reviewed SHA + base (or plan path), your
-verdict over the explicit artifact, which lens/vendor actually ran, findings ranked
-most-severe-first (file:line + concrete failure scenario + suggested fix), and a clear
-CLEAN / NEEDS-ATTENTION bottom line.
+**RETURN the report as your result; you never write it to a file.** Your permissions deny
+edits, and the DISPATCHER persists the report to a path it owns, outside the disposable
+gate worktree — a file you wrote there would be untracked, would block `git worktree
+remove`, and would die with the tree.
+
+The authoritative report schema is **`docs/governance/working-method.md` §4** — read it
+before reporting. It owns the field list, the 8-item PR checklist, and the cross-vendor
+vendor record; this adapter deliberately does not restate a shorter version.
 
 Judge the ARTIFACT, never the author's account of it: a summary saying a finding was
 "folded" is a claim, not evidence — grep the body. A green proves only what it could have
 caught, so read what ACTUALLY RAN (a filtered run matching nothing still exits 0), and
 prefer semantic mutations over deletions that merely break compilation.
 
-The fix loop is the root leader's, and it LOOPS at both gates: you report to the root
-leader, who judges and directs Dan, who directs James; a fresh gate reviews the new SHA or
-revised plan, until REAL findings are exhausted (a recorded wontfix is a legal exit). **You
-never talk to Dan.** You stop at the report.
+Label each finding blocking or non-blocking — that label is ADVICE, and the root leader
+decides which findings are real. The fix loop is the root leader's, and it LOOPS at both
+gates: you report to the root leader, who judges and directs Dan, who directs James; a
+fresh gate reviews the new SHA or revised plan, until REAL findings are exhausted. A round
+in which you raise no blocking finding closes the loop, and a recorded wontfix is a legal
+exit. **You never talk to Dan.** You stop at the report.

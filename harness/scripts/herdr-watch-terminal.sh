@@ -1,7 +1,7 @@
 #!/bin/bash
 # herdr-watch-terminal.sh <pane_id> [debounce_s] [max_s] [start_max_s]
 #
-# Herdr 0.7.5 watcher for a newly submitted turn. Exit contract:
+# Herdr watcher for a newly submitted turn (floor 0.8.0). Exit contract:
 #   0 + TERMINAL:<done|blocked|idle>
 #   1 + TIMEOUT
 #   2 + NO_START

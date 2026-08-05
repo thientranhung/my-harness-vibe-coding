@@ -37,16 +37,35 @@ else
   miss "git with worktree support" "install/upgrade git >= 2.5"
 fi
 
-# 3. herdr 0.7.5 command surface — slice dispatch runs in visible named Herdr tabs
+# 3. herdr floor 0.8.0 — VERSION and command surface are separate checks on purpose.
+# The capability probe alone cannot establish the floor: prompt/wait/read/start all exist
+# in 0.7.5 too, so a probe-only check silently passed an under-floor herdr for releases
+# (FW-032 in our own doctor — a check that cannot fail is not a check). The floor exists
+# for the 0.8.0 prompt-submission fix, a BEHAVIOUR change no --help probe can observe.
+HERDR_FLOOR="0.8.0"
 if command -v herdr >/dev/null 2>&1; then
   HERDR_VERSION="$(herdr --version 2>/dev/null | awk '{print $NF}')"
+  # sort -V puts the lower version first; if the floor sorts first, we are at or above it.
+  if [ -n "$HERDR_VERSION" ] &&
+     [ "$(printf '%s\n%s\n' "$HERDR_FLOOR" "$HERDR_VERSION" | sort -V | head -n1)" = "$HERDR_FLOOR" ]; then
+    HERDR_VERSION_OK=1
+  else
+    HERDR_VERSION_OK=0
+  fi
   if herdr agent prompt --help >/dev/null 2>&1 &&
      herdr agent wait --help >/dev/null 2>&1 &&
      herdr agent read --help >/dev/null 2>&1 &&
      herdr agent start --help >/dev/null 2>&1; then
-    ok "herdr modern agent API ($HERDR_VERSION; prompt/wait/read/start)"
+    HERDR_API_OK=1
   else
-    miss "herdr lacks the required 0.7.5 agent API" "upgrade herdr; dispatch requires agent prompt, wait, read, and start"
+    HERDR_API_OK=0
+  fi
+  if [ "$HERDR_VERSION_OK" = "1" ] && [ "$HERDR_API_OK" = "1" ]; then
+    ok "herdr $HERDR_VERSION >= $HERDR_FLOOR (agent prompt/wait/read/start present)"
+  elif [ "$HERDR_VERSION_OK" = "0" ]; then
+    miss "herdr ${HERDR_VERSION:-unknown} is below the required $HERDR_FLOOR floor" "upgrade herdr (>= $HERDR_FLOOR) — the floor is the prompt-submission fix, which no capability probe can detect"
+  else
+    miss "herdr lacks the required agent API" "upgrade herdr; dispatch requires agent prompt, wait, read, and start"
   fi
 else
   miss "herdr not on PATH" "install herdr (terminal multiplexer for coding agents), e.g. brew install herdr"

@@ -305,7 +305,7 @@ herdr agent prompt <pane-id> "<brief>" --wait --until working --timeout 30000
 ```
 
 **`--wait` collapses submit + start-guard + settle into ONE call — and it is legal ONLY on
-a pane whose turn YOU just opened.** Verified on the 0.7.5 floor: `--wait`, repeatable
+a pane whose turn YOU just opened.** Verified on the 0.8.0 floor: `--wait`, repeatable
 `--until`, and `--timeout` all exist, with a documented 5000 ms start guard that returns
 `agent_prompt_stalled`. Use it where the same process prompts and then waits — a lead
 driving its own executor, which is the common case here. You may repeat `--until` for OR
@@ -341,7 +341,7 @@ herdr pane send-keys <pane-id> Enter
 ```
 
 If a documented `herdr` subcommand appears to be missing, check `herdr --version`
-against the required 0.7.5 before diagnosing the app: an outdated local CLI has
+against the required 0.8.0 before diagnosing the app: an outdated local CLI has
 already burned an hour of misdirected debugging in a deployed project.
 
 Wait for any settled state with OR semantics:
@@ -438,7 +438,7 @@ James pushes on Dan's approval; Dan returns the artifact. The root leader (Thoma
 Claude Code) reads the real diff, dispatches Rin's independent milestone gate, and alone
 decides merge. A settled Herdr status does not authorize cleanup. The root leader first
 captures the final transcript/artifact and verifies the merge or an explicit
-owner-approved abandonment. Inspect the exact workspace first. Herdr 0.7.5 refuses to
+owner-approved abandonment. Inspect the exact workspace first. Herdr refuses to
 close the last tab in a workspace, so cleanup must resolve the topology instead of blindly
 calling `tab close`:
 

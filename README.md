@@ -119,7 +119,7 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 |---|---|---|
 | 1 | **Claude Code CLI** (`claude`) | Claude root and the Claude slice-team runtime |
 | 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for the slice team/Rin |
-| 3 | **herdr 0.7.5+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API |
+| 3 | **herdr 0.8.0+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API. The floor is the 0.8.0 prompt-submission fix — a behaviour change no `--help` probe can detect, so `check-requirements.sh` compares the version as well as the command surface |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
 | 5 | **Codex CLI** (`codex`) — *degradable* | The preferred cross-vendor arm of Rin's milestone gates. Absent → single-provider mode: the arm is recorded `NOT RUN` (the same-vendor lens is advisory, owner accepts closing without it), Codex-assigned roles use fallback rows |
 | 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Thomas uses on a Claude root (Rin never fires the arm). Install via `/plugin` in an interactive `claude` session |

@@ -355,8 +355,19 @@ PRODUCES it. Observation is unrestricted — any role may read or watch any pane
 concurrent watchers on one pane are fine (measured: three simultaneous waits on the same
 pane ran independently and timed out cleanly). Its exit status
 IS the signal (`0`+`TERMINAL:<state>` / `1`+`TIMEOUT` / `2`+`NO_START`) — call it by
-absolute path and never inside a pipe, a `;`/`&&`/`||` chain, or command substitution, all
-of which substitute another command's status (FW-032).
+absolute path, ALONE on its own line, and branch on `$?`. Measured, these discard it:
+
+| shape | status |
+| :--- | :--- |
+| `watch.sh … \| tail -3` | **always lost** — the pipeline reports the last command |
+| `watch.sh … \|\| true` / `\|\| echo "failed"` | **lost exactly when the watcher FAILS**, since that is when the right side runs; both failure codes are non-zero, so a real TIMEOUT or NO_START becomes 0 |
+| `echo "$(watch.sh …)"`, `export v=$(…)`, `local v=$(…)` | lost |
+| `v=$(watch.sh …)` (bare assignment) | preserved |
+| `watch.sh … && rhs` | preserved on FAILURE (right side skipped); a success is overwritten by `rhs` |
+
+`||` is the one to watch for: it is the shape people reach for when they are trying to be
+careful, and it converts precisely the failures you needed to hear about into silence
+(FW-032).
 
 **Stopping a watch takes the process GROUP.** On macOS the watcher re-execs itself under
 `caffeinate` to hold an idle-sleep assertion, so `caffeinate` is the visible PID and

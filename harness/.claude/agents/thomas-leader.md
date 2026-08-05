@@ -79,10 +79,13 @@ Judgment that stays with you:
    reacting to idle either re-tasks a finished agent or banks work it never delivered.
    A background task reported `killed` is not `completed`.
    - **Its exit status is the signal — never put it where something else replaces
-     that status.** Call it by ABSOLUTE path, alone, and read `$?`: `0`+`TERMINAL:<state>`
-     / `1`+`TIMEOUT` / `2`+`NO_START`. A pipe (`| tail -3`), a `;` or `&&`/`||` chain, and
-     command substitution (`$(watch.sh …)`) all return something else's status, so the
-     watcher exits 0 whether it hit a terminal state or never ran (FW-032).
+     that status.** Call it by ABSOLUTE path, ALONE, and read `$?`: `0`+`TERMINAL:<state>`
+     / `1`+`TIMEOUT` / `2`+`NO_START`. Measured: a PIPE always discards it
+     (`| tail -3` → 0); **`|| rhs` discards it exactly when the watcher FAILS**, so
+     `watch.sh … || true` turns TIMEOUT(1)/NO_START(2) into 0 — the trap, and it hides in
+     the idiom people reach for when being careful; `$(…)` discards it except in a bare
+     assignment (`echo "$(…)"`, `export v=$(…)`, `local v=$(…)` all lose it); `&& rhs` is
+     safe on failure but overwrites a success. Alone + `$?` avoids all four (FW-032).
    - **Point it at the pane whose turn you just opened.** It is a watcher for a NEWLY
      SUBMITTED turn: its start guard waits to observe `working`, so `NO_START` on a pane
      that was already idle is the script telling the TRUTH, not breaking. Waiting on an

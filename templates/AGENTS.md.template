@@ -6,12 +6,21 @@ Read `.astraler/AGENTS.harness.md` before operating in this repository.
 
 ## Agent Terminal Watching
 
-Invoke `scripts/herdr-watch-terminal.sh` with an ABSOLUTE path, ALONE, and read its exit
-code directly: `0` + `TERMINAL:<state>`, `1` + `TIMEOUT`, `2` + `NO_START`. That status is
-the entire signal, so never place the watcher anywhere something else replaces it — a pipe
-(`watch.sh <pane> | tail -3`), a `;` or `&&`/`||` chain, and command substitution
-(`$(watch.sh …)`) all report another command's status, and the watcher then "succeeds"
-whether it hit a real terminal state or never ran at all.
+Invoke `scripts/herdr-watch-terminal.sh` with an ABSOLUTE path, ALONE on its own line, and
+branch on `$?`: `0` + `TERMINAL:<state>`, `1` + `TIMEOUT`, `2` + `NO_START`. That status is
+the entire signal, and these shapes throw it away (measured):
+
+- **`… | anything`** — always. `watch.sh <pane> | tail -3` exits 0 no matter what.
+- **`… || anything`** — precisely when the watcher FAILS, because that is when the
+  right-hand side runs. Both failure codes are non-zero, so **`watch.sh … || true` and
+  `watch.sh … || echo "watch failed"` turn a real TIMEOUT or NO_START into exit 0.** This
+  is the trap: it hides in the idiom people reach for when trying to be careful.
+- **`$(…)` unless it is a bare assignment** — `v=$(watch.sh …)` keeps the status, but
+  `echo "$(watch.sh …)"`, `export v=$(…)` and `local v=$(…)` all discard it.
+- **`… && anything`** is safe on failure (the right side is skipped, so the status
+  survives) but replaces a SUCCESS with the right side's status.
+
+Calling it alone and reading `$?` avoids all four.
 
 It watches a NEWLY SUBMITTED turn: it waits to observe the pane start working, so
 `NO_START` on an already-idle pane is correct output, not a failure. Point it at the pane

@@ -91,11 +91,19 @@ queued for 0.12.0.
   / `james-<slice-key>` / `rin-<slice-key>` while the pane label keeps its `:`.
 - **The packaged watcher gains the SELF-CAFFEINATE block** (invariant 5, two-way sync).
   The canonical machine copy grew an idle-sleep assertion after five watchers died to
-  system sleep in one session; the package copy never received it. A full diff confirmed
-  that block and its header bullet were the ONLY divergence between the two files.
+  system sleep in one session; the package copy never received it. At port time a full diff
+  confirmed that block and its header bullet were the only divergence; this release then
+  ADDS the stop-a-watch recipe below, so the package copy is now a strict superset of the
+  canonical one — comments only, executable code identical (see Validation floors).
 - **Signal-honesty rules, from FW-032.** The watcher's exit status is the whole signal, so
-  the old "never piped" rule is generalized to any context that replaces it — pipe, `;`,
-  `&&`/`||`, command substitution. `idle` is not "handed back" (a subagent that wrote its
+  the old "never piped" rule is generalized — and stated PRECISELY, because the blanket
+  version was itself inaccurate. Measured: a pipe always discards the status; **`|| rhs`
+  discards it exactly when the watcher FAILS**, so `watch.sh … || true` converts a real
+  TIMEOUT(1) or NO_START(2) into 0 — the sharpest trap of the set, since it hides in the
+  idiom people reach for when trying to be careful; `$(…)` discards it everywhere except a
+  bare assignment; and `&& rhs` is safe on failure, overwriting only a success. The
+  instruction stays simple: call it alone and branch on `$?`. `idle` is not "handed back"
+  (a subagent that wrote its
   report and never sent it reads as idle). A `killed` background task is not `completed`.
   A filtered test run that matched NOTHING still exits 0, so read what actually ran, never
   the exit code alone. `$(ls -d …)` captures garbage wherever `ls` is aliased.

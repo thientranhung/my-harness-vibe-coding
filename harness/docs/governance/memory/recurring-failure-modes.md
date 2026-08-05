@@ -285,7 +285,10 @@ the body and refusing to read the summary table as evidence. Lesson: **a signal 
 evidence only if it was CAPABLE of saying no. Before trusting one, ask what it would have
 looked like had the thing failed — if the answer is "the same", it is decoration, not
 proof. Never place a command whose exit status IS the signal anywhere that status gets
-replaced (pipe, `;`, `&&`/`||`, command substitution); never accept a status field over
+replaced — a pipe always replaces it, `|| rhs` replaces it EXACTLY WHEN THE COMMAND FAILS
+(so `cmd || true` erases the only failure you needed to hear about), and `$(…)` replaces it
+outside a bare assignment, while `&& rhs` is safe on failure and only overwrites a success;
+never accept a status field over
 the artifact it claims to describe; and verify against the artifact itself, never against
 an author's account of the artifact.** Corollary for reviewers: a filtered or scoped
 check must report WHAT IT ACTUALLY EXAMINED, not merely that it passed. The harness's own

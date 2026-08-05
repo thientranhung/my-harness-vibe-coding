@@ -173,7 +173,10 @@ queued for 0.12.0.
   point; the doc-only governance path stays ONE pass + human accept (`thomas-leader.md`,
   `codex-gate`, `review-with-rin`, `working-method.md` §4/§7, `rules.md` §5/§7). Historical
   FW ledger entries record superseded caps as history and are not edited.
-- Always-on rules stay within the 0.11.0 word budget — **1097/1100 words**.
+- Always-on rules stay within the 0.11.0 word budget: `wc -w harness/.claude/rules/*.md`
+  totals **≤1100 words**. The floor states the invariant and names the check rather than
+  quoting a figure — an exact count is true only at the commit that measured it, and this
+  release already shipped one that drifted.
 - `harness/scripts/herdr-watch-terminal.sh` differs from the canonical machine copy by
   ADDED COMMENT LINES ONLY (the FW-032 stop-a-watch recipe): `diff` shows insertions and
   zero deletions, so the executable code is identical.

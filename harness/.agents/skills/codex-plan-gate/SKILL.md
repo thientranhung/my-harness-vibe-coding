@@ -70,6 +70,8 @@ gate outcome.
    wontfix is a legal exit; rounds that stop converging go to the OWNER, not to a counter.
    The CROSS-VENDOR pass is what stays capped — it runs once the loop has converged, at
    most twice, the second only after BLOCKING findings and over the FULL artifact.
-4. Record the date, verdict, reviewed plan path, vendor that ran, and finding resolutions
-   under `## Plan gate` in the plan artifact, one section per ROUND.
+4. Record under `## Plan gate` in the plan artifact, **one section per ROUND**, only what
+   that round can know: date, verdict, reviewed plan path, and each finding's resolution.
+   The vendor that ran — or `cross-vendor arm: NOT RUN — <reason>` — is recorded ONCE in
+   the converged outcome, because the arm fires only after the loop ends.
 5. Dispatch implementation only after blocking findings are resolved.

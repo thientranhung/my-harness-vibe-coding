@@ -61,8 +61,10 @@ milestone without it. Single-provider mode is legal; a same-vendor lens silently
 as the arm is not. Never fake a vendor verdict.
 
 ## Record the outcome
-Plan gate → `## Plan gate` section in the plan file (date, verdict, per-finding resolution,
-vendor that ran), one section per ROUND. Review gate → the merge decision trail (PR/commit
-message). Folding findings is the canonical fix loop, NOT a single pass — it is owned by
+Plan gate → `## Plan gate` section in the plan file, **one section per ROUND** carrying only
+what that round can know: date, verdict, per-finding resolution. The vendor that ran (or
+`cross-vendor arm: NOT RUN — <reason>`) belongs to the CONVERGED OUTCOME, recorded once —
+the arm fires after the loop ends, so no round section can name it. Review gate → the merge
+decision trail (PR/commit message). Folding findings is the canonical fix loop, NOT a single pass — it is owned by
 `/review-with-rin` §4 (Rin → Thomas → Dan → James, re-gate, terminate on real findings
 exhausted). Escalate to the owner on a genuine fork or when rounds stop converging.

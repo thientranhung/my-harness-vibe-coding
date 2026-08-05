@@ -153,9 +153,11 @@ so a long report is a reason to use the subagent path, never to accept a truncat
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
 independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,
 Correctness, Tests, Reuse/simplify, frontend, doc, codemap, Safety floors — every item
-ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor arm** — a
-DISPATCHER-filled field, since the arm fires after the loop converges and no single round's
-reviewer can know it; the reviewer leaves it blank and never claims a pass —, or
+ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor arm** — the
+ONE field that is not a round's to fill: the arm fires only after the loop converges, so it
+is **blank in every round's report** and recorded ONCE by the dispatcher in the converged
+outcome. A reviewer never fills it and never claims a pass. Its converged value is a vendor
+name or
 `cross-vendor arm: NOT RUN — <reason>`; (e) findings ranked most-severe-first, each with
 file:line + concrete failure scenario + suggested fix + a blocking / non-blocking label;
 (f) a clear CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA.
@@ -166,10 +168,12 @@ file:line + concrete failure scenario + suggested fix + a blocking / non-blockin
    plan/spec/design to Rin for an **adversarial** gate — attack it: wrong assumptions,
    missing cases, simpler design, hidden coupling. Deterministic scoping: **commit the
    plan file first** (`.scratch` state commits are gate-exempt, §7). Record the outcome
-   **in the plan file** under `## Plan gate` (date, verdict, vendor that ran, each finding
-   fix/wontfix-with-reason), **appending a section per ROUND**, and re-gate the revised
-   plan until findings are exhausted. ONLY THEN the cross-vendor arm with `--base <ref>`
-   (focus text is advisory, NOT a scope filter) → build.
+   **in the plan file** under `## Plan gate`, **appending a section per ROUND** — each
+   round records only what that round can know: date, Rin's verdict, and each finding's
+   fix or wontfix-with-reason. Re-gate the revised plan until findings are exhausted.
+   ONLY THEN the cross-vendor arm with `--base <ref>` (focus text is advisory, NOT a scope
+   filter), and the CONVERGED OUTCOME records it once — the vendor that ran, or
+   `cross-vendor arm: NOT RUN — <reason>` → build.
 2. **PR gate (end of review, every slice) — Rin `mode=code-review`.** Dan converges the
    slice formatively (findings loop with James), then Rin gates the explicit
    `<base>...<branch>` diff + PR checklist, looping on each new SHA until findings are

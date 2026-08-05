@@ -44,16 +44,19 @@ real dispatch path per root, and a row is executable only through it:
 
 ```text
 dan-senior / james-dev → the pane launchers below (claude | codex | opencode)
-rin-reviewer           → Claude root: Agent tool subagent (`model` accepts Claude models
-                         only) · Codex root: .codex/agents/rin-reviewer.toml ·
-                         opencode root: .opencode/agents/rin-reviewer.md — Rin's Runtime
-                         matches the ROOT runtime; its cross-vendor coverage is the gate
-                         arm, never this cell. Sanctioned exception (owner 2026-08-03):
-                         pane `rin:<artifact-key>` in its OWN `gate:<artifact-key>` tab +
-                         detached worktree — never a third slice pane, never the slice
-                         worktree — for long reviews / epic-close, for a runtime the
-                         root's subagent path can't dispatch, or by Thomas's judgment;
-                         full lifecycle in `review-with-rin`
+rin-reviewer           → form is a LOOKUP (owner 2026-08-05): live `slice:` tab in this
+                         herdr session → PANE `rin:<artifact-key>` in its OWN
+                         `gate:<artifact-key>` tab + detached worktree (never a third
+                         slice pane, never the slice worktree); no live slice tab →
+                         isolated subagent. No judgement enters it.
+                         PANE argv — Claude: `--agent rin-reviewer` · Codex:
+                         `codex --profile rin-reviewer` · opencode: TUI form.
+                         SUBAGENT — Claude: Agent tool (`model` accepts Claude models
+                         only) · Codex: .codex/agents/rin-reviewer.toml ·
+                         opencode: .opencode/agents/rin-reviewer.md.
+                         Rin's Runtime matches the ROOT runtime; its cross-vendor
+                         coverage is the gate arm, never this cell. Full lifecycle in
+                         `review-with-rin`
 thomas                 → launched by the owner (row records the intended root model)
 ```
 

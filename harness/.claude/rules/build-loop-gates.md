@@ -8,8 +8,8 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   never hand-writes product slices. **Dan** (slice lead, pane `dan:<slice-key>`, runtime
   per `.agents/orchestrator.md`) orchestrates **James** (executor, sibling pane, same
   worktree, the ONLY writer) with findings-only review — James applies every fix; Dan's
-  approval is formative, never independent. **Rin** (subagent
-  `subagent_type:"rin-reviewer"` + `isolation:"worktree"`, or pane `rin:<artifact-key>` per
+  approval is formative, never independent. **Rin** (ALWAYS
+  isolated; form by LOOKUP — live slice tab → pane, else subagent;
   `review-with-rin`) is the SOLE independent gate, milestones only: `mode=adversarial`
   on every finalized plan, `mode=code-review` on the explicit `<base>...<branch>` diff +
   PR checklist per slice/PR and epic close. Rin RETURNS its report; Thomas persists it

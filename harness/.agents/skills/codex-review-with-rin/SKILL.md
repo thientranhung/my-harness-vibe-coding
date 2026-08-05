@@ -1,6 +1,6 @@
 ---
 name: codex-review-with-rin
-description: Codex-primary workflow for Rin's independent code-review milestone gate — a read-only review by the rin-reviewer custom subagent against explicit Git refs.
+description: Codex-primary workflow for Rin's independent code-review milestone gate — a read-only review by Rin — gate pane or custom subagent per review-with-rin's dispatch lookup — against explicit Git refs.
 ---
 
 # Review with Rin in Codex (mode=code-review)

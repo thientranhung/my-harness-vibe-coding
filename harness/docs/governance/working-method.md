@@ -231,8 +231,9 @@ lives on in Dan's formative senior review).
   findings, pushes on Dan's approval. Claude and Codex launchers are adapters of these
   contracts; role → runtime/model/effort in `.agents/orchestrator.md`.
 - **Rin** (`.claude/agents/rin-reviewer.md`) — the sole independent milestone gate:
-  Agent-tool subagent, `subagent_type: "rin-reviewer"` + always
-  `isolation: "worktree"`; `mode=adversarial` for plans, `mode=code-review` for slices/PRs
+  ALWAYS isolated, in one of two equally legal forms picked by a LOOKUP (live slice tab →
+  gate pane; otherwise `subagent_type: "rin-reviewer"` + `isolation: "worktree"`);
+  `mode=adversarial` for plans, `mode=code-review` for slices/PRs
   and epic closes.
 
 **Dispatch mechanics live in the project skills** (single owners of the HOW):

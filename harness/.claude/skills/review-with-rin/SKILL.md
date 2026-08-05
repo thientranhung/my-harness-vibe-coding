@@ -1,9 +1,9 @@
 ---
 name: review-with-rin
-description: Thomas-only recipe to run Rin's independent milestone gates — mode=adversarial on a finalized plan/spec, mode=code-review on a product slice/PR or epic close. Pack the context brief (mode, refs, spec, owner intent, UI evidence), dispatch the rin-reviewer subagent with worktree isolation, act on the report, and loop a FRESH Rin per round to convergence — then Thomas, never Rin, fires the cross-vendor arm. MANDATORY for every plan and every product-code slice. Use when a plan is finalized, the owner says "Review PR với Rin …", or Dan hands back an artifact.
+description: Thomas-only recipe to run Rin's independent milestone gates — mode=adversarial on a finalized plan/spec, mode=code-review on a product slice/PR or epic close. Pack the context brief (mode, refs, spec, owner intent, UI evidence), pick the dispatch form by lookup (live slice tab → gate pane, else isolated subagent), act on the report, and loop a FRESH Rin per round to convergence — then Thomas, never Rin, fires the cross-vendor arm. MANDATORY for every plan and every product-code slice. Use when a plan is finalized, the owner says "Review PR với Rin …", or Dan hands back an artifact.
 ---
 
-# Review with Rin (independent milestone gates, isolated subagent)
+# Review with Rin (independent milestone gates — always isolated, pane or subagent)
 
 Preconditions: you are **Thomas**. Rin's contract: `.claude/agents/rin-reviewer.md`.
 Rin is the SOLE independent gate and fires at milestones only: every finalized plan/spec
@@ -39,21 +39,34 @@ the agent name and the report filename:
 Never leave it as a literal placeholder and never invent a slice key for a plan gate — the
 report would land somewhere nobody looks.
 
-Agent tool: `subagent_type: "rin-reviewer"` + `isolation: "worktree"` + `model` from the
-`rin-reviewer` row of `.agents/orchestrator.md` — never hardcode it here
+**Dispatch form is a LOOKUP, not a judgement (owner 2026-08-05).** Ask ONE question with
+an observable answer:
+
+> Is there a live `slice:<slice-key>` tab in this herdr session?
+
+| answer | form |
+| :--- | :--- |
+| **yes** | **pane-Rin** in its own `gate:<artifact-key>` tab (mechanics below) |
+| **no** | the `isolation:"worktree"` **subagent** |
+
+`herdr tab list` answers it. Nothing else enters the decision — not length, not epic
+close, not quota, not your read of the situation. One check, one answer, no discretion:
+two Thomases facing the same session must pick the same form. **Both forms are fully
+legal, carry the same contract, and RETURN their report for you to persist** (§3); they
+differ only in whether the gate is observable in a pane. A pane is the default when a
+slice is live because the owner can watch the gate that judges their slice — a gate
+nobody can observe is trusted on your word, which is what the gate exists to remove.
+
+**Subagent form.** Agent tool: `subagent_type: "rin-reviewer"` + `isolation: "worktree"` +
+`model` from the `rin-reviewer` row of `.agents/orchestrator.md` — never hardcode it here
 (run_in_background fine; the notification is your bell). If that row's Runtime does not
 match this root's dispatch path (on a Claude root the Agent tool takes Claude models
 only), STOP and report the misconfigured row to the owner (FW-030) — never silently
-substitute a model.
+substitute a model. On a Codex or opencode root the subagent path may be unable to
+dispatch the row's runtime at all; then the pane is the ONLY legal form regardless of the
+lookup, and that is a mechanical fact, not a judgement call.
 
-**Dispatch path (owner 2026-08-03).** Default: the inline subagent above. Thomas MAY
-instead run Rin as a Herdr pane — same isolation invariants, same read-only contract,
-same brief and report shape — when: (1) the review is long or an epic close (observable,
-and it doesn't consume Thomas's context); (2) cross-vendor mismatch — Rin must run a
-runtime this root's subagent path can't dispatch (the pane is then the ONLY legal path);
-(3) otherwise by Thomas's judgment (duration, need to observe, quota).
-
-A pane Rin gets its OWN tab `gate:<artifact-key>` and its OWN **detached** worktree at the
+**Pane form.** A pane Rin gets its OWN tab `gate:<artifact-key>` and its OWN **detached** worktree at the
 reviewed SHA, in the same workspace — NEVER a third pane in the slice tab (that tab holds
 exactly `dan:` + `james:`), NEVER the slice worktree (sharing it destroys reviewer
 independence and puts a shell-capable reviewer inside the author's checkout):
@@ -120,9 +133,14 @@ by the dispatcher; panes and replies carry pointers, never artifacts.** (Whether
 is committed is the project's call — many projects gitignore `.scratch/`; if you want gate
 history in git, track that subpath deliberately and apply `no-secrets-in-exports`.)
 
-**Pane-Rin's honest limit:** a pane cannot hand back more than its scrollback holds. A
-long report is a reason to use the SUBAGENT path, whose result returns whole. Do not
-reconstruct a truncated report from a pane and treat it as the gate.
+**Pane-Rin's honest limit, and it now bites the DEFAULT path.** A pane read returns only
+the pane's visible row count, so a report longer than the viewport comes back cut — with
+the read reporting success. The lookup deliberately removes "use the subagent instead" as
+an escape, because that was the discretion it replaced. So: read the pane report, and if
+it is truncated or you cannot tell, **treat that as a failed gate and re-dispatch — never
+reconstruct a partial report and treat it as the verdict.** A verdict you cannot read in
+full is not a verdict. This is a known limitation of the pane form recorded in the release
+notes, not a licence to fall back to your own judgement.
 
 **The report schema has ONE owner: `docs/governance/working-method.md` §4.** Check the
 returned report against it there rather than against a copy here — a restatement drifts,

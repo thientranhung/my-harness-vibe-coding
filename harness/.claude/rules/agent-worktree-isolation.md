@@ -21,8 +21,8 @@ re-test before each gate.
 **Slice team + lifecycle (FW-026, superseding FW-023; + FW-029). Full mechanics:
 `.agents/skills/dispatch-slice/`.** One active slice = one tab `slice:<slice-key>` with
 exactly panes `dan:<slice-key>` + `james:<slice-key>` (James the ONLY writer; Rin always
-isolated — `isolation:"worktree"` subagent, or its OWN `gate:<artifact-key>` tab + detached
-worktree per `review-with-rin`, never a slice pane) + one worktree + one branch; parallel
+isolated — subagent, or its OWN `gate:<artifact-key>` tab + detached
+worktree, never a slice pane) + one worktree + one branch; parallel
 slices share none; sequential slices may share only a project/epic workspace. `/compact` only inside
 the slice after a durable checkpoint, re-ground after any compaction; `/clear` is never
 continuation, rebinding, or cleanup — binds Dan and James alike (FW-029). **CLEANUP IS

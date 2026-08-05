@@ -68,7 +68,8 @@ recall):**
   loop to convergence. BOTH gates loop, plan included. MANDATORY.
 - **`/codex-gate`** — cross-vendor invocation mechanics Rin's gates consume; two points
   only (plan END + review END), never a loop, ≤2 per point (the second only after
-  BLOCKING findings, over the full artifact); Rin records the vendor.
+  BLOCKING findings, over the full artifact). **YOU fire the arm and record the vendor** —
+  never Rin, who is dispatched per round and would run it inside the loop.
 
 Judgment that stays with you:
 1. **Bell ≠ verdict (FW-022).** The watcher (`scripts/herdr-watch-terminal.sh`) only

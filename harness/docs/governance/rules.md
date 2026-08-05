@@ -85,10 +85,11 @@ direction; Dan verifies each increment by artifact and delivers simplify + code-
 lenses as findings James applies — Dan's approval is formative team confidence, never a
 gate. **Rin** is the sole independent gate, at milestones only: `mode=adversarial` on the
 finalized plan, `mode=code-review` on the explicit `<base>...<branch>` diff (fresh-context
-review + PR checklist + its cross-vendor arm). **Thomas** authors the plan, dispatches
-both Rin gates, verifies the artifact independently, and owns the merge — never
-rubber-stamping 'green'. Reviewer ≠ author holds because Rin is a separate isolated agent
-AND its cross-vendor arm prefers the other vendor's runtime (§5).
+review + PR checklist). **Thomas** authors the plan, dispatches both Rin gates, **fires the
+cross-vendor arm once each gate's loop converges** (Rin is dispatched per round and never
+fires it), verifies the artifact independently, and owns the merge — never rubber-stamping
+'green'. Reviewer ≠ author holds because Rin is a separate isolated agent AND the gate's
+cross-vendor arm prefers the other vendor's runtime (§5).
 
 **Slice lifecycle (FW-029).** One active slice = one Herdr tab `slice:<slice-key>`
 (panes `dan:` + `james:`), one isolated worktree/branch, one PR; James the only writer,
@@ -101,7 +102,7 @@ ownership not provably root-managed → STOP for the owner), then the worktree/b
 Ownership is durable, never inferred from finish order. A survivor records owner,
 reason, next action.
 
-**Independent gate frequency — Rin at milestones only; its cross-vendor arm end-of-phase,
+**Independent gate frequency — Rin at milestones only; the gate's cross-vendor arm (Thomas-fired) end-of-phase,
 never inside an iteration loop** (owner 2026-07-16: continuous cross-vendor
 gates stalled delivery; Dan's formative senior review of James carries the in-loop work).
 The slice pipeline has three phase ends; the cross-vendor arm runs at the two gate ends

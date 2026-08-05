@@ -65,7 +65,7 @@ Bare-name skills (the shared `.agents/skills/` set) drive product work from the 
 | | `diagnosing-bugs` · `qa` | reproduce→minimize→fix / conversational bug report → issues |
 | **Design** | `domain-modeling` · `ubiquitous-language` · `codebase-design` | language + domain model (`docs/agents/domain.md`) |
 | **Simplify** | Dan's simplify lens on the slice diff — findings James applies; where the lens IS a writing tool (Claude Code's `/simplify`), James RUNS it on Dan's direction and Dan reviews the diff (FW-031) | inside Build, before PR. Behavior-preserving clean pass; **mandatory for every product-code slice** (doc-only/test-only may skip, named in the PR) |
-| **Review** | **Rin** (contract in `.claude/agents/rin-reviewer.md`) + Thomas | Rin gates independently from the slice team on the explicit `<base>...<branch>` diff + PR checklist (`mode=code-review`), running its cross-vendor arm on the final SHA (end-of-review, §4) and recording which vendor ran; Dan directs James to fix findings without approving their own work; Thomas verifies by artifact, owns merge |
+| **Review** | **Rin** (contract in `.claude/agents/rin-reviewer.md`) + Thomas | Rin gates independently from the slice team on the explicit `<base>...<branch>` diff + PR checklist (`mode=code-review`), looping per SHA; **Thomas** fires the cross-vendor arm on the final SHA once the loop converges (end-of-review, §4) and records which vendor ran; Dan directs James to fix findings without approving their own work; Thomas verifies by artifact, owns merge |
 | **Browser-verify (UI slices)** | `agent-browser` on the dev server | **MANDATORY before declaring a UI slice done.** Green tests don't prove rendering — open the actual page in the `<profile>` session, exercise the changed surface, screenshot/measure (`getBoundingClientRect`) before merge |
 
 Skills own the generic process; `rules.md` owns only project-specific rules.
@@ -98,7 +98,7 @@ The review gates (§4) stay unweakened regardless of who ran the upstream workfl
 ## 4. Review gates — Rin-owned milestones, cross-vendor by preference
 
 Reviewer ≠ author because the gate runs **outside the authoring context**: Rin is a fresh
-isolated context that never sees the slice team's self-report, and its cross-vendor arm
+isolated context that never sees the slice team's self-report, and the gate's cross-vendor arm
 prefers the other vendor's runtime. **Formative vs summative:** Dan's in-loop senior
 review of James's increments is author-side quality control and never counts as a gate;
 Rin fires at milestones only. **Frequency rule (owner 2026-07-16): the cross-vendor arm
@@ -153,7 +153,9 @@ so a long report is a reason to use the subagent path, never to accept a truncat
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
 independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,
 Correctness, Tests, Reuse/simplify, frontend, doc, codemap, Safety floors — every item
-ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor arm**, or
+ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor arm** — a
+DISPATCHER-filled field, since the arm fires after the loop converges and no single round's
+reviewer can know it; the reviewer leaves it blank and never claims a pass —, or
 `cross-vendor arm: NOT RUN — <reason>`; (e) findings ranked most-severe-first, each with
 file:line + concrete failure scenario + suggested fix + a blocking / non-blocking label;
 (f) a clear CLEAN / NEEDS-ATTENTION bottom line. A verdict is valid ONLY for its SHA.

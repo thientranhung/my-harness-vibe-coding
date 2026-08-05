@@ -61,8 +61,11 @@ silently counting a same-vendor lens as the arm is not; record which vendor actu
    ```bash
    mkdir -p .scratch/<epic>/gates
    # write the returned report to the path below
-   test -s .scratch/<epic>/gates/<slice-key>-<short-sha>.md   # MUST pass before cleanup
+   test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
    ```
+
+   `<artifact-key>` is resolved at dispatch and names everything the gate creates: the
+   slice key here, a plan slug for an adversarial plan gate.
 
    On a fresh project that directory does not exist, and cleanup destroys the only other
    copy — a write that "ran" is not a write that landed (FW-032).

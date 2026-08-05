@@ -24,6 +24,20 @@ The dispatch prompt MUST carry (a context-starved Rin judges "clean", never "rig
   the slice team's browser-verify evidence (screenshots).
 
 ## 2. Dispatch
+
+**Define `<artifact-key>` first — it names everything this gate creates.** A gate is not
+always about a slice: `mode=adversarial` reviews a finalized PLAN, which has no slice key.
+So resolve one key at dispatch and use it for the tab, the worktree directory, the pane,
+the agent name and the report filename:
+
+| mode | `<artifact-key>` |
+| :--- | :--- |
+| `adversarial` | the plan's slug (e.g. the `.scratch/<epic>/` plan filename without extension) |
+| `code-review` | the slice key |
+
+Never leave it as a literal placeholder and never invent a slice key for a plan gate — the
+report would land somewhere nobody looks.
+
 Agent tool: `subagent_type: "rin-reviewer"` + `isolation: "worktree"` + `model` from the
 `rin-reviewer` row of `.agents/orchestrator.md` — never hardcode it here
 (run_in_background fine; the notification is your bell). If that row's Runtime does not
@@ -38,20 +52,20 @@ and it doesn't consume Thomas's context); (2) cross-vendor mismatch — Rin must
 runtime this root's subagent path can't dispatch (the pane is then the ONLY legal path);
 (3) otherwise by Thomas's judgment (duration, need to observe, quota).
 
-A pane Rin gets its OWN tab `gate:<slice-key>` and its OWN **detached** worktree at the
+A pane Rin gets its OWN tab `gate:<artifact-key>` and its OWN **detached** worktree at the
 reviewed SHA, in the same workspace — NEVER a third pane in the slice tab (that tab holds
 exactly `dan:` + `james:`), NEVER the slice worktree (sharing it destroys reviewer
 independence and puts a shell-capable reviewer inside the author's checkout):
 
 ```bash
 git worktree add --detach \
-  <repo-parent>/<repo-dir-name>.worktrees/gate-<slice-key> <reviewed-sha>
+  <repo-parent>/<repo-dir-name>.worktrees/gate-<artifact-key> <reviewed-sha>
 git worktree list          # verify the exact path before anything uses it (FW-028)
-herdr tab create --workspace <workspace-id> --label "gate:<slice-key>" \
+herdr tab create --workspace <workspace-id> --label "gate:<artifact-key>" \
   --cwd <gate-worktree> --no-focus
-herdr pane rename <returned-root-pane-id> "rin:<slice-key>"
+herdr pane rename <returned-root-pane-id> "rin:<artifact-key>"
 herdr pane get <returned-root-pane-id>    # foreground_cwd gate — mismatch is STOP (FW-028)
-herdr agent start "rin-<slice-key>" --pane <returned-root-pane-id> --timeout 60000 \
+herdr agent start "rin-<artifact-key>" --pane <returned-root-pane-id> --timeout 60000 \
   --kind <rin-reviewer row: Runtime> -- <argv from the dispatch-slice launcher matrix>
 ```
 
@@ -67,7 +81,7 @@ the owner; never improvise a launcher or a permission flag.
 NEVER `--dangerously-skip-permissions` on a gate. The brief carries everything §1 lists
 PLUS an explicit "stay inside this worktree, never touch another agent's checkout" line.
 Cleanup is Thomas's, after the report: **persist Rin's returned report to
-`.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in YOUR checkout FIRST** (the gate
+`.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in YOUR checkout FIRST** (the gate
 worktree is about to be deleted, and nothing inside it survives) → `herdr tab close
 <gate-tab-id>` → verify the pane is gone → `git worktree remove <gate-worktree>` (never
 `--force`). Nothing should ever be written INSIDE the gate worktree by the reviewer, so
@@ -90,7 +104,7 @@ So write Rin's returned report yourself, into the checkout YOU own:
 ```bash
 mkdir -p .scratch/<epic>/gates
 # write the returned report to the path below
-test -s .scratch/<epic>/gates/<slice-key>-<short-sha>.md   # MUST pass before cleanup
+test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
 ```
 
 **Verify the file exists and is NON-EMPTY before you clean up** — on a fresh project the

@@ -22,10 +22,11 @@ missing, stop and report it. Review the net diff using explicit refs
 valid only for that SHA. Check spec coverage, correctness, edge cases, security, tests,
 reuse, simplification, documentation sync, codemap sync, and safety floors.
 
-On an opencode root the cross-vendor arm has no second vendor to call: your own
-fresh-context lens is ADVISORY and never completes the arm. Record `cross-vendor arm:
-NOT RUN — opencode root` and leave acceptance to the owner; never claim a cross-vendor
-pass that did not run.
+You never fire the cross-vendor arm — the dispatcher does, after the loop converges, and
+fills its vendor field. On an opencode root there is no second vendor to call at all: your
+own fresh-context lens is ADVISORY and never completes the arm, so the record will read
+`cross-vendor arm: NOT RUN — opencode root` and acceptance is the owner's. Leave that field
+to the dispatcher and never claim a cross-vendor pass that did not run.
 
 **RETURN the report as your result; you never write it to a file.** Your permissions deny
 edits, and the DISPATCHER persists the report to a path it owns, outside the disposable

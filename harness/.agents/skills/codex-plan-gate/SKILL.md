@@ -57,8 +57,11 @@ gate outcome.
    ```bash
    mkdir -p .scratch/<epic>/gates
    # write the returned report to the path below
-   test -s .scratch/<epic>/gates/<plan-slug>-<short-sha>.md   # MUST pass before cleanup
+   test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
    ```
+
+   `<artifact-key>` is resolved at dispatch and names everything the gate creates: the
+   PLAN's slug here (a plan has no slice key), the slice key for a code-review gate.
 
 3. **You — not the reviewer — classify which findings are real.** Resolve each as fixed or
    `wontfix` with a reason, then **re-gate the revised plan and repeat until REAL findings

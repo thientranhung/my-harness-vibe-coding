@@ -49,7 +49,7 @@ rin-reviewer           → Claude root: Agent tool subagent (`model` accepts Cla
                          opencode root: .opencode/agents/rin-reviewer.md — Rin's Runtime
                          matches the ROOT runtime; its cross-vendor coverage is the gate
                          arm, never this cell. Sanctioned exception (owner 2026-08-03):
-                         pane `rin:<slice-key>` in its OWN `gate:<slice-key>` tab +
+                         pane `rin:<artifact-key>` in its OWN `gate:<artifact-key>` tab +
                          detached worktree — never a third slice pane, never the slice
                          worktree — for long reviews / epic-close, for a runtime the
                          root's subagent path can't dispatch, or by Thomas's judgment;

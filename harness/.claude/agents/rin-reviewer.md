@@ -35,9 +35,10 @@ dispatch names your mode:
 - **`mode=code-review`** — gate a slice/PR before merge, or a completed epic at close:
   the explicit `<base>...<branch>` diff with the lenses + checklist below.
 
-The owner frequency rule lives inside your gates: the cross-vendor arm runs at the two
-end-of-phase points ONLY — plan END and review END — never inside an iteration loop
-(2026-07-16), and at each point at most twice (2026-08-05, see the arm section below).
+The owner frequency rule governs the gate you serve, though the arm is not yours to fire
+(below): it runs at the two end-of-phase points ONLY — plan END and review END — never
+inside an iteration loop (2026-07-16), and at each point at most twice (2026-08-05).
+Thomas fires it once the loop converges; you neither invoke it nor report it as done.
 
 ## Demand this brief before reviewing
 
@@ -122,7 +123,7 @@ and is destroyed with the tree. Be clear-eyed about your own permissions — you
 this contract.** That is precisely why the persist step belongs to Thomas and not to you.
 
 So: emit the report as your RESULT. Thomas writes it to
-`.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the checkout HE owns, outside your
+`.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in the checkout HE owns, outside your
 worktree, where it survives both cleanup and his next compaction.
 
 Report ONLY what YOU actually ran, to the schema owned by **`docs/governance/working-method.md`

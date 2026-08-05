@@ -9,7 +9,7 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   per `.agents/orchestrator.md`) orchestrates **James** (executor, sibling pane, same
   worktree, the ONLY writer) with findings-only review — James applies every fix; Dan's
   approval is formative, never independent. **Rin** (subagent
-  `subagent_type:"rin-reviewer"` + `isolation:"worktree"`, or pane `rin:<slice-key>` per
+  `subagent_type:"rin-reviewer"` + `isolation:"worktree"`, or pane `rin:<artifact-key>` per
   `review-with-rin`) is the SOLE independent gate, milestones only: `mode=adversarial`
   on every finalized plan, `mode=code-review` on the explicit `<base>...<branch>` diff +
   PR checklist per slice/PR and epic close. Rin RETURNS its report; Thomas persists it
@@ -17,12 +17,13 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   fresh Rin re-gates, until REAL findings are exhausted (recorded wontfix is a legal
   exit); Rin and Dan never talk. Dispatch is always worktree-isolated (FW-016;
   `.claude/rules/agent-worktree-isolation.md`). Non-product work stays with Thomas.
-- **Cross-vendor arm = end-of-phase only, never in a loop** (owner 2026-07-16). Two
-  points: plan END (committed plan, recorded under `## Plan gate`; no plan builds
-  ungated) and review END (final SHA). At each, ≤2 passes — the second only after
-  BLOCKING findings, re-reviewing the FULL artifact (2026-08-05). The arm calls the
-  OTHER vendor: Claude root → codex plugin; Codex root → isolated `claude -p`;
-  unavailable → arm `NOT RUN`, owner accepts. Mechanics: `/codex-gate`; review ≠ rescue.
+- **Cross-vendor arm — THOMAS fires it, end-of-phase only, never in a loop** (owner
+  2026-07-16; never Rin). Two points: plan END (recorded under
+  `## Plan gate`; no plan builds ungated) and review END (final SHA). At each, ≤2 passes
+  — the second only after BLOCKING findings, re-reviewing the FULL artifact
+  (2026-08-05). It calls the OTHER vendor: Claude root → codex plugin; Codex root →
+  isolated `claude -p`; unavailable → `NOT RUN`, owner accepts. Mechanics:
+  `/codex-gate`; review ≠ rescue.
 - **Branch → PR → review, always.** Slice branch off `main` → build → repo-root full
   typecheck + tests green → findings applied → docs-sync → PR → Rin gate → merge.
   **Never commit product code straight to `main`.** Doc-only governance diffs: ONE

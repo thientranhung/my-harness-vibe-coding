@@ -10,7 +10,7 @@ only resolves WHICH you are, **by how you were SPAWNED** — never by prompt con
 2. System prompt `.claude/agents/james-dev.md` → **James**, executor. No dispatch, no
    merge; in-slice questions go to Dan.
 3. Agent-tool subagent `subagent_type: "rin-reviewer"`, OR system prompt
-   `.claude/agents/rin-reviewer.md` (incl. pane `rin:<slice-key>`) → **Rin**. Review only.
+   `.claude/agents/rin-reviewer.md` (incl. pane `rin:<artifact-key>`) → **Rin**. Review only.
 4. System prompt `.claude/agents/thomas-leader.md` → **Thomas**, explicitly.
 5. **Mislaunch guard — before the Thomas fallback:** herdr pane (`HERDR_ENV=1`) with
    none of 1–4 matched, or designation unknowable → **STOP and tell the owner**; never

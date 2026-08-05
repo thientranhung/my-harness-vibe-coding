@@ -40,7 +40,7 @@ queued for 0.12.0.
   fix, or each round opening more than it closes) escalate to the **OWNER**: that pattern
   means the artifact or the brief is wrong, not that the loop should run longer.
 - **The gate report is persisted by the DISPATCHER, not written by Rin.** Rin RETURNS its
-  report; Thomas writes it to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in the
+  report; Thomas writes it to `.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in the
   checkout HE owns, before cleanup — creating the directory and verifying the file is
   non-empty BEFORE cleanup destroys the only other copy. **The reason is mechanical and
   does not depend on Rin's permissions at all:** Rin works inside a detached gate worktree
@@ -88,7 +88,7 @@ queued for 0.12.0.
 - **`herdr agent start` names cannot contain `:`.** Only lowercase, digits, `-`, `_`. All
   five launcher snippets in `dispatch-slice` and `review-with-rin` passed the PANE LABEL
   as the agent name and would have failed the dispatch; the agent is now `dan-<slice-key>`
-  / `james-<slice-key>` / `rin-<slice-key>` while the pane label keeps its `:`.
+  / `james-<slice-key>` / `rin-<artifact-key>` while the pane label keeps its `:`.
 - **The packaged watcher gains the SELF-CAFFEINATE block** (invariant 5, two-way sync).
   The canonical machine copy grew an idle-sleep assertion after five watchers died to
   system sleep in one session; the package copy never received it. At port time a full diff

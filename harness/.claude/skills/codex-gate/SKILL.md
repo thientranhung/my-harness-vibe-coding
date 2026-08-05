@@ -7,8 +7,10 @@ description: Invocation mechanics for the cross-vendor arm inside Rin's mileston
 
 Policy owner: `docs/governance/rules.md` §3 (Rin's milestone gates). This skill is only
 the HOW of invoking the Codex runtime; it is not an independent gate layer. On a Claude
-root, Rin's cross-vendor arm IS this Codex invocation. Codex unavailable/out of quota →
-the arm DID NOT RUN (see Failover below); Rin's own Claude lens is advisory and never
+root, the gate's cross-vendor arm IS this Codex invocation. **THOMAS runs it — never Rin**,
+who is dispatched fresh per round and would fire it inside the loop; Thomas also records
+which vendor ran, in the report he persists. Codex unavailable/out of quota →
+the arm DID NOT RUN (see Failover below); the native Claude lens is advisory and never
 completes it. The
 symmetric arm (Codex root → a `claude -p` pass, same ≤2-per-point cap) lives in the
 runtime-neutral

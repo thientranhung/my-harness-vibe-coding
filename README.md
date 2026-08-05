@@ -120,7 +120,7 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 | 3 | **herdr 0.7.5+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
 | 5 | **Codex CLI** (`codex`) — *degradable* | The preferred cross-vendor arm of Rin's milestone gates. Absent → single-provider mode: the arm is recorded `NOT RUN` (the same-vendor lens is advisory, owner accepts closing without it), Codex-assigned roles use fallback rows |
-| 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Rin prefers on a Claude root. Install via `/plugin` in an interactive `claude` session |
+| 6 | **Codex plugin in Claude Code** (`codex@…`) — *degradable* | Provides `/codex:review`, `/codex:adversarial-review` — the cross-vendor arm invocations Thomas uses on a Claude root (Rin never fires the arm). Install via `/plugin` in an interactive `claude` session |
 | 7 | **Codex role profiles** — *degradable* | Adaptation compares `.codex/profiles/thomas-leader.config.toml` + `dan-senior.config.toml` + `james-dev.config.toml` with their `${CODEX_HOME:-~/.codex}/` counterparts; it asks before creating/overwriting |
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
 | 9 | **opencode CLI** (`opencode`) — *optional* | Third provider; needed only when `orchestrator.md` assigns roles to opencode. Role adapters are project files — no machine provisioning |

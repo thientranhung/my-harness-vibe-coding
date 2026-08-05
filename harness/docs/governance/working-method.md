@@ -140,7 +140,7 @@ FW-031 settled that the line is the tool's PURPOSE, not raw capability — so th
 statement is that no Rin is *given a writing tool as a writing tool*, not that every Rin is
 sandboxed. Never let a guarantee rest on the Claude case.
 
-Thomas writes the returned report to `.scratch/<epic>/gates/<slice-key>-<short-sha>.md` in
+Thomas writes the returned report to `.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in
 the checkout HE owns, BEFORE cleanup: **create the directory, write, then verify the file
 exists and is non-empty** — on a fresh project that directory does not exist, and cleanup
 destroys the only other copy, so an unverified write loses the gate (FW-032 applied to this
@@ -183,7 +183,7 @@ minutes of wall time, and nearly every finding a one-to-three-line fix. Three se
 cross-vendor passes CUT scope rather than adding it. Worth stating explicitly because the
 instinct under delivery pressure is the opposite — to thicken the plan and thin the gate.
 
-**Vendor resolution (Rin's arm) — the arm always calls the OTHER vendor.** On a Claude
+**Vendor resolution (the gate's arm, fired by Thomas) — it always calls the OTHER vendor.** On a Claude
 Code root, PREFER the codex-in-Claude plugin runtime; on a Codex root, an isolated
 `claude -p` pass in a detached gate worktree (`.agents/skills/codex-review-with-rin/`),
 subject to the same ≤2-per-point cap above —
@@ -274,7 +274,7 @@ per-role runtime mixing is legal; swap providers there, not in role contracts):*
 | :--- | :--- |
 | Dan — senior slice lead | `orchestrator.md` dan-senior row (runtime/model/effort) |
 | James — executor build | `orchestrator.md` james-dev row (runtime/model/effort) |
-| Rin — milestone gates | `orchestrator.md` rin row, applied by Thomas at dispatch (+ its cross-vendor arm on the other vendor's runtime, §4) |
+| Rin — milestone gates | `orchestrator.md` rin row, applied by Thomas at dispatch. The gate's cross-vendor arm is NOT part of this dispatch: Thomas fires it separately on the other vendor's runtime after the loop converges (§4) |
 | General delegated tasks (search+synthesis, doc edits) | **Sonnet** |
 | Light read/locate/mechanical | **Haiku** |
 | Brainstorming, planning, hard debugging | **Opus** (reserve) |

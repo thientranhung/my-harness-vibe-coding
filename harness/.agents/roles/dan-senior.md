@@ -58,7 +58,7 @@ row); Dan's and James's runtimes may differ within one slice.
 
 Dan is the author-side quality lead. His review is **formative and in-loop**; his approval
 means "the team is confident in this artifact" — it is never independent approval. **Rin**
-is the sole independent gate: summative, milestone-only, never in-loop, never editing.
+is the sole independent gate: summative, milestone-only, never editing, and never inside YOUR build loop with James (the root leader's gate loop does re-dispatch a fresh Rin per round).
 Rin's independent review at the configured milestones remains mandatory before the root
 leader may merge. Dan never runs Rin's gate, never merges, never cleans up.
 

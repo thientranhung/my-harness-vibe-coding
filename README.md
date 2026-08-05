@@ -37,7 +37,8 @@ Extracted from a production project where it ran the full build → review → d
   slice's git worktree, and reviews every increment formatively (simplify + code-review
   lenses as findings James applies). Rin is the sole independent gate, at milestones only:
   an adversarial gate on every finalized plan and a code-review gate on every slice/PR and
-  epic close, with a cross-vendor arm that records which vendor ran. Identity is resolved
+  epic close; Thomas then fires the gate's cross-vendor arm and records which vendor ran.
+  Identity is resolved
   from HOW a session was spawned, never from prompt text.
 - **One slice team, per-role runtimes, swappable models.** The default on every runtime
   is an isolated worktree plus one fresh visible slice tab `slice:<slice-key>` (Dan pane
@@ -69,9 +70,10 @@ Extracted from a production project where it ran the full build → review → d
   end, code-review at review end — re-run on each revision until real findings are
   exhausted (a recorded wontfix is a legal exit). The arm then runs at that phase end
   only, never inside the loop, at most twice per end and only twice if the first pass
-  produced blocking findings. On a Claude root Rin prefers the codex plugin; when the
-  other vendor is unavailable the arm is recorded `NOT RUN` and only the owner may accept
-  closing without it.
+  produced blocking findings. **Thomas fires it, never Rin** — Rin is dispatched fresh per
+  round and would put it inside the loop. On a Claude root Thomas prefers the codex plugin;
+  when the other vendor is unavailable the arm is recorded `NOT RUN` and only the owner may
+  accept closing without it.
 - **Findings route `Rin → Thomas → Dan → James`.** Rin and Dan never talk directly. Rin is
   read-only and RETURNS its report; Thomas persists it to a path he owns — panes truncate,
   context compacts, and the reviewer's own worktree gets deleted at cleanup.

@@ -34,8 +34,10 @@ owning documentation for the task.
   blocking finding closes the loop, and rounds that stop converging go to the OWNER, not to
   a counter. **Rin RETURNS its report** (schema: `docs/governance/working-method.md` §4)
   and the root leader persists it — Rin is read-only and never writes. **Findings route
-  Rin → root leader → Dan → James; Rin and Dan never talk directly.** Claude root: prefer
-  the codex plugin for the cross-vendor arm; Codex root: an isolated read-only `claude -p`
+  Rin → root leader → Dan → James; Rin and Dan never talk directly.** **The cross-vendor
+  arm is the ROOT LEADER's to fire, never Rin's** — Rin is dispatched fresh per round and
+  would run it inside the loop. The leader prefers the codex plugin on a Claude root; on a
+  Codex root an isolated read-only `claude -p`
   gate, opening only after the loop converges, ≤2 per gate point (the second only after
   blocking findings, over the FULL artifact). The arm always
   calls the OTHER vendor; on failover it DID NOT RUN — the native lens is advisory, the

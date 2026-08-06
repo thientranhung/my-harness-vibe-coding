@@ -1,9 +1,9 @@
 ---
 name: review-with-rin
-description: Thomas-only recipe to run Rin's independent milestone gates — mode=adversarial on a finalized plan/spec, mode=code-review on a product slice/PR or epic close. Pack the context brief (mode, refs, spec, owner intent, UI evidence), pick the dispatch form by lookup (live slice tab → gate pane, else isolated subagent), act on the report, and loop a FRESH Rin per round to convergence — then Thomas, never Rin, fires the cross-vendor arm. MANDATORY for every plan and every product-code slice. Use when a plan is finalized, the owner says "Review PR với Rin …", or Dan hands back an artifact.
+description: Thomas-only recipe to run Rin's independent milestone gates — mode=adversarial on a finalized plan/spec, mode=code-review on a product slice/PR or epic close. Pack the context brief (mode, refs, spec, owner intent, UI evidence), dispatch Rin as a Herdr GATE PANE (the only legal form — no subagent fallback; cannot create a pane → STOP), act on the report Rin writes outside every checkout, and loop a FRESH Rin per round to convergence — then Thomas, never Rin, fires the cross-vendor arm. MANDATORY for every plan and every product-code slice. Use when a plan is finalized, the owner says "Review PR với Rin …", or Dan hands back an artifact.
 ---
 
-# Review with Rin (independent milestone gates — always isolated, pane or subagent)
+# Review with Rin (independent milestone gates — always an observable gate pane)
 
 Preconditions: you are **Thomas**. Rin's contract: `.claude/agents/rin-reviewer.md`.
 Rin is the SOLE independent gate and fires at milestones only: every finalized plan/spec
@@ -15,9 +15,8 @@ exception: doc-only governance diffs → ONE cross-vendor pass + owner accept in
 The dispatch prompt MUST carry (a context-starved Rin judges "clean", never "right"):
 - (a) **Mode**: `adversarial` (finalized, COMMITTED plan/spec — pass the plan path + base
   ref) or `code-review` (slice/PR/epic — pass explicit base + branch; Rin reviews
-  `git diff <base>...<branch>` — three-dot, works from any worktree whatever its HEAD
-  (subagent: created at your HEAD; pane: detached at the reviewed SHA); never rely on its
-  HEAD).
+  `git diff <base>...<branch>` — three-dot, so it works from the detached gate worktree
+  whatever its HEAD; never rely on its HEAD).
 - (b) **Spec/issue file path** + acceptance criteria (usually `.scratch/<slug>/issues/*.md`).
 - (c) **Owner intent, one paragraph** — what the milestone is FOR + must-not-break floors
   (intent not packed = invisible to the reviewer).
@@ -39,39 +38,56 @@ the agent name and the report filename:
 Never leave it as a literal placeholder and never invent a slice key for a plan gate — the
 report would land somewhere nobody looks.
 
-**Dispatch form is a LOOKUP, not a judgement (owner 2026-08-05).** Ask ONE question with
-an observable answer:
+**Rin ALWAYS runs as a Herdr GATE PANE. There is no other legal form (owner 2026-08-06).**
+The Agent-tool subagent is no longer a gate form at all. Cannot create a pane — herdr
+unreachable, the workspace not nameable, no launcher for the `rin-reviewer` row's runtime
+→ **STOP and tell the owner. Never substitute, never proceed ungated.**
 
-> Is there a live `slice:<slice-key>` tab in this herdr session?
+This replaces the 0.12.0 lookup, which asked "is there a live `slice:<slice-key>` tab?" —
+a question with **no referent at a plan gate**, because a plan is gated BEFORE its slice is
+dispatched (no plan builds ungated). It therefore answered "no" every time and made every
+PLAN gate a subagent: invisible, at exactly the milestone where design decisions are
+actually made. A consuming project measured three consecutive plan gates running unseen
+while owner-scale calls were made inside them (FW-033).
 
-| answer | form |
-| :--- | :--- |
-| **yes** | **pane-Rin** in its own `gate:<artifact-key>` tab (mechanics below) |
-| **no** | the `isolation:"worktree"` **subagent** |
+Two reasons, and the second is the stronger one:
 
-`herdr tab list` answers it. Nothing else enters the decision — not length, not epic
-close, not quota, not your read of the situation. One check, one answer, no discretion:
-two Thomases facing the same session must pick the same form. **Both forms are fully
-legal, carry the same contract, and RETURN their report for you to persist** (§3); they
-differ only in whether the gate is observable in a pane. A pane is the default when a
-slice is live because the owner can watch the gate that judges their slice — a gate
-nobody can observe is trusted on your word, which is what the gate exists to remove.
+- **A subagent shares your session**, so it is not structurally an independent
+  cross-review — and it does not feel like one either. A form that is "sometimes allowed"
+  is the one a dispatcher reaches for under time pressure, which is exactly when
+  independence matters most.
+- **A gate nobody can observe is trusted on your word**, which is what the gate exists to
+  remove. The pane is also the only form the tracked watcher can watch.
 
-**Subagent form.** Agent tool: `subagent_type: "rin-reviewer"` + `isolation: "worktree"` +
-`model` from the `rin-reviewer` row of `.agents/orchestrator.md` — never hardcode it here
-(run_in_background fine; the notification is your bell). If that row's Runtime does not
-match this root's dispatch path (on a Claude root the Agent tool takes Claude models
-only), STOP and report the misconfigured row to the owner (FW-030) — never silently
-substitute a model. On a Codex or opencode root the subagent path may be unable to
-dispatch the row's runtime at all; then the pane is the ONLY legal form regardless of the
-lookup, and that is a mechanical fact, not a judgement call.
+This adds no dependency: `check-requirements.sh` already treats herdr as HARD-REQUIRED,
+not a warning. **Do not probe the session with `herdr tab list`** — a daemon answering
+proves the daemon is up, not that you have a nameable workspace, and `HERDR_ENV` is absent
+for the root leader by design (Thomas is a terminal session, not a pane). The only question
+left is *can I name the workspace this gate belongs to*, and an ambiguous workspace is a
+STOP, never a guess.
 
-**Pane form.** A pane Rin gets its OWN tab `gate:<artifact-key>` and its OWN **detached** worktree at the
+**Consequence for the `rin-reviewer` row.** The pane form requires Rin to write exactly one
+file outside every checkout (§3). A runtime whose sandbox denies ALL writes — Codex
+`sandbox_mode="read-only"`, opencode `edit: deny` — therefore **cannot serve a pane gate**,
+so such a row is a MISCONFIGURED ROW: STOP and report it to the owner (FW-030), never work
+around it. Combined with "Rin's Runtime matches the ROOT runtime", **the Rin loop in
+practice requires a Claude root today.** Codex's role in the method is the cross-vendor
+ARM (§4), which Thomas fires and which needs no write from Rin. The owner has ruled that
+sandboxes are NOT to be widened for this (2026-08-06) — their enforced read-only posture is
+precisely what makes a Codex reviewer worth having.
+
+**Pane mechanics.** A pane Rin gets its OWN tab `gate:<artifact-key>` and its OWN **detached** worktree at the
 reviewed SHA, in the same workspace — NEVER a third pane in the slice tab (that tab holds
 exactly `dan:` + `james:`), NEVER the slice worktree (sharing it destroys reviewer
 independence and puts a shell-capable reviewer inside the author's checkout):
 
 ```bash
+GATE_DIR="${TMPDIR:-/tmp}/astraler-gates"          # OUTSIDE every git checkout
+mkdir -p "$GATE_DIR" && chmod 700 "$GATE_DIR"      # 700 explicitly — see §3
+GATE_FILE="$GATE_DIR/<artifact-key>-<short-sha>-<attempt>.md"
+rm -f "$GATE_FILE"                                 # a stale file must not be read as this round's
+DISPATCHED_AT=$(date +%s)                          # for the freshness check in §3
+
 git worktree add --detach \
   <repo-parent>/<repo-dir-name>.worktrees/gate-<artifact-key> <reviewed-sha>
 git worktree list          # verify the exact path before anything uses it (FW-028)
@@ -83,76 +99,88 @@ herdr agent start "rin-<artifact-key>" --pane <returned-root-pane-id> --timeout 
   --kind <rin-reviewer row: Runtime> -- <argv from the dispatch-slice launcher matrix>
 ```
 
+**The brief MUST name `$GATE_FILE` as an absolute path.** Rin cannot create a nested
+directory and cannot invent the path; you create the directory, you name the file. `<attempt>`
+starts at 1 and increments on every re-dispatch of the SAME artifact-key and SHA.
+
 The argv comes from the launcher matrix in `.agents/skills/dispatch-slice/` (rows carry
 runtime/model/effort, never argv) with the gate substitutions: Claude → `--agent
-rin-reviewer`; Codex → `codex --profile rin-reviewer` for the PANE form (the package ships
-`.codex/profiles/rin-reviewer.config.toml`; `.codex/agents/rin-reviewer.toml` is the
-SUBAGENT form and is not a `--profile`) — both carry the same contract, so pick the one
-matching the dispatch form the lookup chose;
+rin-reviewer`; Codex → `codex --profile rin-reviewer` (the package ships
+`.codex/profiles/rin-reviewer.config.toml`) — but see the misconfigured-row rule above
+before dispatching a Codex or opencode Rin at all;
 opencode → `herdr agent start --kind opencode` (re-measured working on 0.8.0; it launches
 opencode's persistent TUI form). No adapter for the needed runtime → STOP and tell
 the owner; never improvise a launcher or a permission flag.
 
 NEVER `--dangerously-skip-permissions` on a gate. The brief carries everything §1 lists
-PLUS an explicit "stay inside this worktree, never touch another agent's checkout" line.
-Cleanup is Thomas's, after the report: **persist Rin's returned report to
-`.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in YOUR checkout FIRST** (the gate
-worktree is about to be deleted, and nothing inside it survives) → `herdr tab close
-<gate-tab-id>` → verify the pane is gone → `git worktree remove <gate-worktree>` (never
-`--force`). Nothing should ever be written INSIDE the gate worktree by the reviewer, so
-the tree stays clean and the remove succeeds. A REFUSAL is a signal,
+PLUS an explicit "stay inside this worktree, never touch another agent's checkout" line
+AND the `$GATE_FILE` path.
+Cleanup is Thomas's, after the report: **copy `$GATE_FILE` into
+`.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in YOUR checkout and verify it FIRST**
+(§3) → `herdr tab close <gate-tab-id>` → verify the pane is gone → `git worktree remove
+<gate-worktree>` (never `--force`) → `rm -f "$GATE_FILE"`. Nothing is ever written INSIDE
+the gate worktree by the reviewer — the one file Rin writes lives outside every checkout —
+so the tree stays clean and the remove succeeds. A REFUSAL is a signal,
 not an obstacle: git only refuses when the worktree holds modified or untracked files, so
-a read-only Rin should never trigger it — inspect what was written before doing anything
-else. Rin never removes its own worktree.
+a correctly-behaving Rin should never trigger it — inspect what was written before doing
+anything else. Rin never removes its own worktree.
 
-## 3. Read the report (Rin's contract)
-**Rin RETURNS the report; YOU persist it.** The decisive reason is mechanical and holds
-whatever Rin's permissions are: Rin works inside a DETACHED GATE WORKTREE you delete at
-cleanup, so anything written there is untracked, makes `git worktree remove` refuse, and
-dies with the tree. Permissions reinforce it where they exist — `sandbox_mode="read-only"`
-on Codex and `edit: deny` on opencode make the write impossible; on **Claude, Rin's
-read-only status is CONTRACT, not enforcement** (its `tools:` include Bash, which can
-write). Never build a guarantee on the Claude case (FW-031).
+## 3. Collect the report (Rin's contract)
 
-So write Rin's returned report yourself, into the checkout YOU own:
+**The pane CANNOT carry the report, so it does not have to.** A pane read returns only the
+pane's VISIBLE ROW COUNT — no `--lines` value or `--source` gets past it — and it reports
+SUCCESS while doing so. A consuming project measured a gate pane at `viewport_rows: 60`
+against gate reports that routinely run 300+ lines (342 that day). Re-dispatching is not a
+remedy: the second attempt produces another report the pane cannot carry either.
+
+**So the report travels as a FILE, and the pane carries only the headline.**
+
+- **Rin writes the FULL report to `$GATE_FILE`** — the absolute path you created and named
+  in the brief, in `${TMPDIR:-/tmp}/astraler-gates/`.
+- **Rin prints to the pane ONLY**: the verdict line, the blocking / non-blocking counts,
+  and one line per BLOCKING finding. That is what keeps the gate observable to the owner
+  without asking the pane to carry the artifact.
+- **You copy `$GATE_FILE` into `.scratch/<epic>/gates/` and verify it BEFORE cleanup.**
+
+**Why outside every checkout, and why not `/tmp`.** The mechanical reason Rin must not
+write into the gate worktree is that you delete that tree at cleanup — a file there is
+untracked, makes `git worktree remove` refuse, and dies with the tree. A path outside every
+git checkout violates neither that nor the ban on touching YOUR checkout. But it must be
+`${TMPDIR:-/tmp}`, **never bare `/tmp`**: on macOS `/tmp` is `1777` and a directory created
+under it is world-READABLE (`0755`), while `$TMPDIR` is per-user `0700`. **Gate reports are
+evidence artifacts** — they routinely quote production measurements and code — so
+`no-secrets-in-exports` (FW-015) binds them, which is why the `chmod 700` is explicit rather
+than inherited. Do not "simplify" this back to `/tmp`.
 
 ```bash
+# after the pane reports, BEFORE any cleanup
+test -s "$GATE_FILE"                                   # exists and non-empty
+[ "$(stat -f %m "$GATE_FILE")" -ge "$DISPATCHED_AT" ]  # THIS round's file, not the last one
 mkdir -p .scratch/<epic>/gates
-# write the returned report to the path below
+cp "$GATE_FILE" .scratch/<epic>/gates/<artifact-key>-<short-sha>.md
 test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
 ```
 
-**Verify the file exists and is NON-EMPTY before you clean up** — on a fresh project the
-directory does not exist yet, and a write that "ran" is not a write that landed (FW-032
-applied to this very step). Cleanup destroys the only other copy. Two failures make this
-mandatory rather than nice: a pane read returns only the pane's VISIBLE ROW COUNT — no
-`--lines` value or `--source` gets past it — and it reports SUCCESS while doing so, so a
-verdict or evidence block longer than the viewport comes back silently cut with no error;
-and a verdict held only in your context dies at the next compaction. The rule generalizes: **evidence goes to files owned
-by the dispatcher; panes and replies carry pointers, never artifacts.** (Whether that path
-is committed is the project's call — many projects gitignore `.scratch/`; if you want gate
-history in git, track that subpath deliberately and apply `no-secrets-in-exports`.)
+**Freshness, not existence — this is the check that actually earns its keep.** A
+re-dispatch after a failed round reuses the same artifact-key and the same SHA, so with a
+deterministic filename a Rin that never got as far as writing leaves the PREVIOUS round's
+file in place and `test -s` passes on it happily. That is a check that cannot fail (FW-032),
+and it would bless a stale verdict as this round's. Hence all three of: the `<attempt>`
+suffix, the `rm -f` before dispatch, and the mtime comparison above. Any one of them alone
+is not enough.
 
-**Pane-Rin's honest limit, and it now bites the DEFAULT path — but the check is
-mechanical.** A pane read returns only the pane's visible row count, and reports SUCCESS
-while doing so. Do not judge truncation by eye: `herdr agent get <pane>` exposes
-`scroll.viewport_rows`, and **a read returning exactly `viewport_rows` lines is the
-truncation signal.**
+**If the file is missing, empty, or stale — or you cannot establish that it is not —
+treat it as a FAILED gate and re-dispatch with `<attempt>` incremented.** Never reconstruct
+a partial report from the pane and treat it as the verdict: a verdict you cannot read in
+full is not a verdict. There is no subagent to fall back to, and that is deliberate.
+(On an OPENCODE pane, also remember `idle` is fabricated — never let a terminal state stand
+in for having collected the file.)
 
-```bash
-herdr agent get <rin-pane>          # note scroll.viewport_rows
-herdr agent read <rin-pane> --source recent-unwrapped --lines <viewport_rows + 1>
-# returned line count == viewport_rows  →  TRUNCATED
-```
-
-The lookup deliberately removes "use the subagent instead" as an escape, because that was
-the discretion it replaced. So when the check trips — or when you cannot establish that it
-did not — **treat it as a FAILED gate and re-dispatch; never reconstruct a partial report
-and treat it as the verdict.** A verdict you cannot read in full is not a verdict. Giving
-the pane form a real transfer mechanism, without letting a read-only reviewer write, is
-open work recorded in the release notes; this check makes the failure visible, it does not
-remove it. (On an OPENCODE pane, also remember `idle` is fabricated — never let a terminal
-state stand in for having read the report.)
+The rule generalizes: **evidence goes to files; panes and replies carry pointers and
+headlines, never artifacts.** (Whether `.scratch/<epic>/gates/` is committed is the
+project's call — many projects gitignore `.scratch/`; if you want gate history in git,
+track that subpath deliberately and apply `no-secrets-in-exports`.) A verdict held only in
+your context dies at the next compaction, which is the second reason the file exists.
 
 **The report schema has ONE owner: `docs/governance/working-method.md` §4.** Check the
 returned report against it there rather than against a copy here — a restatement drifts,
@@ -197,10 +225,30 @@ hands the merge decision to the gate. **A round that yields no BLOCKING finding 
 loop.** **wontfix-with-a-recorded-reason is a legitimate exit**, and the self-check that
 keeps it honest is: *the reason must survive being written down.* Write it in the gate file.
 
+**You are RELAYING, not classifying, if you have overruled nothing.** The observable
+symptom is countable: **a dispatcher who has not rejected or deferred a single finding
+across multiple rounds is not classifying, they are relaying** — the same defect as an
+unclassified gate, wearing diligence. A consuming project ran three rounds at 35 findings
+accepted and 0 overruled before noticing. Count your own overrules per gate; a run of zero
+is a prompt to re-read the findings as a judge, not a badge.
+
 **No round cap — rounds are cheap and productive** (7 productive rounds measured). But if
 rounds stop CONVERGING — the same finding returning after a fix, or each round opening more
 than it closes — that is not a longer loop, it is a signal the artifact or the brief is
-wrong. **Escalate to the OWNER**, never to a counter.
+wrong.
+
+**Triage BEFORE you reach for a split: measure whether the ARTIFACT IS GROWING.** The
+too-big-diff rule (FW-007) points at the SLICE, and applied blindly to a PLAN gate it
+splits the wrong thing. **A growing artifact with a flat finding count means your fixes are
+ADDITIVE, and the remedy is to CUT, not to split.** Move the argument out of the decisions
+and into the gate record — the `## Plan gate` section is where "v2 said X and that was
+wrong" belongs, not the decision rows. Measured in a consuming project: 7 → 9 → 9 blocking
+findings while the plan grew 272 → 497 lines (+83%) in one round; the dispatcher was
+answering every finding by adding text. The next revision folded all nine blockers and came
+out **103 lines SHORTER**. A slice split was tried first and the owner reversed it
+immediately — the slice was one slice; the PLAN was the oversized artifact. Only when
+cutting does not converge it either is the work itself too big. **Escalate to the OWNER**,
+never to a counter.
 
 **Cross-vendor arm: YOURS to fire — never Rin's — end-of-phase, never inside this loop, and
 only AFTER Rin passes.** (Rin is dispatched per round; a self-firing Rin would run the arm

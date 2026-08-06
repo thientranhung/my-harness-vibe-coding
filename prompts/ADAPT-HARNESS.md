@@ -157,14 +157,25 @@ Run checks proportional to what changed:
   with their machine-local destinations, verify they match their
   `.agents/orchestrator.md` codex rows, and record provisioned, drifted, missing, or
   declined status;
-- confirm `.agents/orchestrator.md` exists with resolvable active AND fallback rows for
-  thomas, dan-senior, james-dev, and rin-reviewer (Thomas asks the owner and scaffolds it
-  when missing), that a mixed-runtime slice (per-role runtimes differing) dispatches
-  correctly, and that single-provider mode resolves every role from the fallback table
-  with the degradation reported, never silent;
+- confirm `.agents/orchestrator.md` exists with a resolvable ACTIVE row for thomas,
+  dan-senior, james-dev and rin-reviewer, and resolvable FALLBACK rows for thomas,
+  dan-senior and james-dev (Thomas asks the owner and scaffolds when missing); that a
+  mixed-runtime slice (per-role runtimes differing) dispatches correctly; and that
+  single-provider mode resolves the roles that HAVE a fallback from that table, with the
+  degradation reported, never silent;
+- **`rin-reviewer` must have NO fallback row — an absent row is the CORRECT state, and
+  adaptation must PRESERVE it, never regenerate it.** The gate is a Herdr pane on the root
+  provider's runtime and no Codex or opencode adapter can host it, so any fallback would
+  name a runtime that cannot gate. Claude unavailable → STOP and ask the owner. A project
+  that has re-added the row has REGRESSED; report it. (This exempts the fallback ROW only.
+  `.codex/profiles/rin-reviewer.config.toml` is still a shipped template that adaptation
+  compares like the other three — it is the pane launcher for the day the trade is
+  revisited, and its absence from the machine is a normal declined/missing status, not a
+  defect.)
 - confirm every row is executable through its role's real dispatch path on this root
-  (FW-030): Rin's Runtime matches the root runtime, and a rin row mismatching it is
-  refused at dispatch with an FW-030 report, never silently substituted;
+  (FW-030): Rin's Runtime matches the root runtime, and a rin row mismatching it — or
+  naming a runtime that cannot host the gate — is refused at dispatch with an FW-030
+  report, never silently substituted;
 - confirm the upgrade receipt contains the `## PORT-BACK candidates` section (possibly
   empty);
 - **conformance gate (upgrade is not APPLIED without it):** diff every harness-owned

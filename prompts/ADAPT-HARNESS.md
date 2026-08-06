@@ -230,12 +230,21 @@ Run checks proportional to what changed:
   the lookup's question has no referent before a slice exists, so it always chose the
   subagent (FW-033). Confirm too that **Rin writes its report to one path OUTSIDE every
   git checkout** (`${TMPDIR:-/tmp}/…`, never bare `/tmp`) and prints only the headline to
-  the pane, that the leader COPIES and verifies that file — existence, non-empty, and
-  mtime newer than the dispatch — before cleanup, and that no local text still says Rin
-  "never writes a file";
+  the pane; that the report path carries a **random per-dispatch token**, so the leader's
+  check is existence + non-empty at a path only this dispatch knows (there is NO mtime or
+  `stat` comparison — the token IS the freshness proof, and a project still doing an mtime
+  check has an older mechanism); that setup is fail-closed and the temp root is verified
+  absolute and outside the repo root; and that collection **refuses to overwrite an
+  existing destination** rather than clobbering it;
+- confirm no ACTIVE gate guidance or GATE adapter still says Rin "never writes a file".
+  Scope that scan the way the floors are scoped: **non-gate adapters and append-only
+  historical material are exempt as categories** — a reviewer that closes no milestone
+  correctly returns inline, and ledger entries record what was true when promoted;
 - confirm `.codex/profiles/rin-reviewer.config.toml` is present, no
-  `plan-challenger` survives (a Codex root gates plans with Rin in `mode=adversarial`), and
+  `plan-challenger` survives, and
   every Rin report carries the required GREEN-mutation section;
+- confirm the Codex-runtime skills are **ARM-ONLY** — neither `codex-plan-gate` nor
+  `codex-review-with-rin` dispatches a reviewer, since a Codex root cannot host the loop;
 - verify all referenced files exist and no `{{PROJECT_NAME}}` or generic runtime
   placeholders remain in project-owned entry/truth docs;
 - run `check-requirements.sh` and relevant harness smoke checks when available;

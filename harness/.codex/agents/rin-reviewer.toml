@@ -1,5 +1,11 @@
+# SUPERSEDED AS A GATE FORM (2026-08-06). The Agent-tool / custom-subagent form is no
+# longer a legal milestone gate on any runtime: a gate must be an observable Herdr pane
+# (see .claude/skills/review-with-rin/). Kept, not deleted, because a read-only Codex
+# reviewer is still useful for NON-GATE work — a second opinion the root leader asks for
+# on its own initiative, which binds nothing and closes no milestone.
+# Never dispatch this to satisfy a Rin gate; a gate dispatched this way did not happen.
 name = "rin-reviewer"
-description = "Independent read-only milestone gate: mode=adversarial on a finalized plan, mode=code-review on an explicit base-to-branch diff, against its specification and acceptance criteria."
+description = "Read-only Codex reviewer for NON-GATE second opinions: mode=adversarial on a finalized plan, mode=code-review on an explicit base-to-branch diff. Superseded as a milestone gate form — a gate is always a Herdr pane."
 sandbox_mode = "read-only"
 model_reasoning_effort = "medium"
 developer_instructions = """

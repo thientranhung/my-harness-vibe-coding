@@ -118,8 +118,27 @@ yielding no blocking finding closes the loop**, and **wontfix-with-a-recorded-re
 legitimate exit** — the self-check is that *the reason must survive being written down*.
 There is NO round cap: rounds are cheap and were measured productive seven deep. But
 rounds that stop CONVERGING (a finding returning after its fix, or each round opening more
-than it closes) mean the artifact or the brief is wrong — **escalate to the OWNER, never
-to a counter**. Findings route `Rin → Thomas → Dan → James` and answers return the same
+than it closes) mean the artifact or the brief is wrong.
+
+**Non-convergence triage — measure the ARTIFACT before you split the WORK.** The
+too-big-diff rule (FW-007) points at the slice, and applied blindly to a plan gate it
+splits the wrong thing. First ask whether the artifact is GROWING: **a growing artifact
+with a flat finding count means the fixes are ADDITIVE, and the remedy is to CUT, not to
+split** — move the argument out of the decisions and into the gate record, where "the
+earlier version said X and that was wrong" belongs. Measured in a consuming project:
+7 → 9 → 9 blocking findings while the plan grew 272 → 497 lines (+83%) in one round,
+because every finding was answered by adding text; the next revision folded all nine and
+came out 103 lines SHORTER. A slice split was tried first and the owner reversed it — the
+slice was one slice, the PLAN was the oversized artifact. Only if cutting also fails to
+converge is the work itself too big. Then **escalate to the OWNER, never to a counter**.
+
+**Relay detector.** "Rin ADVISES, the dispatcher classifies" has an observable failure:
+**a dispatcher who has not rejected or deferred a single finding across multiple rounds is
+not classifying, they are relaying** — the same defect as an unclassified gate, wearing
+diligence. Measured: 35 findings accepted and 0 overruled across three rounds before
+anyone noticed. Count overrules per gate; a run of zero is a prompt to re-read as a judge.
+
+Findings route `Rin → Thomas → Dan → James` and answers return the same
 way — **Rin and Dan never communicate directly** (owner): one link per hop, and the middle
 link is a judgement, not a relay (a raw findings list is not a work order, and a reviewer
 that can direct the build steers what it later judges).
@@ -128,27 +147,46 @@ that can direct the build steers what it later judges).
 
 Every Rin adapter on every runtime points HERE rather than restating a shorter version.
 
-**Rin RETURNS the report; the DISPATCHER persists it.** The reason that decides this is
-MECHANICAL and independent of permissions: Rin runs in a detached gate worktree the
-dispatcher deletes at cleanup, so a file written there is untracked, makes `git worktree
-remove` refuse, and is destroyed with the tree. Permissions reinforce it only where they
-actually exist — **Codex enforces it (`sandbox_mode="read-only"`) and opencode enforces it
-(`edit: deny`), while on Claude Rin's read-only status is CONTRACT, not enforcement**: its
-`tools:` grant Bash, and Bash writes (`git diff --output=<path>` is the case 0.11.5 already
-burned us on). Rin keeps Bash deliberately — reviewing by explicit refs needs git, and
-FW-031 settled that the line is the tool's PURPOSE, not raw capability — so the honest
-statement is that no Rin is *given a writing tool as a writing tool*, not that every Rin is
-sandboxed. Never let a guarantee rest on the Claude case.
+**No Rin writes inside ANY git checkout. On the pane path — the only gate path — Rin
+writes exactly ONE file, outside every checkout, at the absolute path the dispatch brief
+names.** The reason is MECHANICAL and independent of permissions: Rin runs in a detached
+gate worktree the dispatcher deletes at cleanup, so a file written THERE is untracked,
+makes `git worktree remove` refuse, and is destroyed with the tree; and the dispatcher's
+own checkout is not Rin's to touch. A path outside both violates neither, which is what
+makes the transfer possible at all.
 
-Thomas writes the returned report to `.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in
-the checkout HE owns, BEFORE cleanup: **create the directory, write, then verify the file
-exists and is non-empty** — on a fresh project that directory does not exist, and cleanup
-destroys the only other copy, so an unverified write loses the gate (FW-032 applied to this
-step). Whether that path is committed is the project's call (`.scratch/` is commonly
-gitignored; tracking it deliberately means applying `no-secrets-in-exports`). A pane cannot
-hand back more than its VISIBLE ROW COUNT — whatever that pane's height happens to be, with
-no `--lines` value or `--source` exceeding it, and the read reporting success either way —
-so a long report is a reason to use the subagent path, never to accept a truncated one.
+The path lives under **`${TMPDIR:-/tmp}/astraler-gates/`, never bare `/tmp`**: `/tmp` is
+`1777` and directories created under it are world-readable, while `$TMPDIR` is per-user
+`0700`. Gate reports quote production measurements and code, so they are **evidence
+artifacts** and `no-secrets-in-exports` (FW-015) binds them; the dispatcher creates the
+directory with an explicit `chmod 700` rather than trusting inheritance.
+
+**To the PANE, Rin prints only the headline** — verdict line, blocking / non-blocking
+counts, one line per blocking finding. A pane cannot hand back more than its VISIBLE ROW
+COUNT — whatever that pane's height happens to be, with no `--lines` value or `--source`
+exceeding it, and the read reporting success either way. That is why the artifact travels
+as a file and the pane carries the headline: the pane makes the gate OBSERVABLE, it does
+not transport the verdict.
+
+Permissions still matter, in one direction: a runtime whose sandbox denies ALL writes
+(**Codex `sandbox_mode="read-only"`, opencode `edit: deny`**) cannot write even outside a
+checkout, so it **cannot serve a pane gate** — such a `rin-reviewer` row is a MISCONFIGURED
+ROW to report to the owner (FW-030), not a form to work around. Sandboxes are not widened
+for this (owner 2026-08-06): the enforced read-only posture is what makes those reviewers
+worth having, and Codex's role in this method is the cross-vendor ARM, which the dispatcher
+fires and which needs no write from Rin. In practice the Rin LOOP therefore requires a
+Claude root today. On Claude, Rin's restraint is CONTRACT, not enforcement — its `tools:`
+grant Bash, and Bash writes — so never let a guarantee rest on the Claude case (FW-031).
+
+The dispatcher then copies that file to `.scratch/<epic>/gates/<artifact-key>-<short-sha>.md`
+in the checkout IT owns, BEFORE cleanup: **create the directory, copy, then verify the file
+exists, is non-empty, and is NEWER than the dispatch** — a re-dispatch reuses the same
+artifact-key and SHA, so a deterministic filename lets an existence check pass on the
+PREVIOUS round's file, which is a check that cannot fail (FW-032). Hence an `<attempt>`
+suffix, `rm -f` before dispatch, and an mtime comparison. Missing, empty or stale → FAILED
+gate, re-dispatch; never reconstruct a partial report from the pane. Whether
+`.scratch/<epic>/gates/` is committed is the project's call (`.scratch/` is commonly
+gitignored; tracking it deliberately means applying `no-secrets-in-exports`).
 
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
 independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,

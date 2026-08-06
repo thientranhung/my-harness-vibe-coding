@@ -44,12 +44,16 @@ real dispatch path per root, and a row is executable only through it:
 
 ```text
 dan-senior / james-dev → the pane launchers below (claude | codex | opencode)
-rin-reviewer           → ARGV ONLY — Claude: `--agent rin-reviewer` · Codex:
-                         `codex --profile rin-reviewer` · opencode: `--kind opencode`
-                         (launches the TUI form; works on the 0.8.0 floor).
+rin-reviewer           → ARGV ONLY — Claude: `--agent rin-reviewer`.
+                         TODAY THAT IS THE ONLY DISPATCHABLE ROW: a Codex or opencode
+                         `rin-reviewer` row cannot host the gate and is a MISCONFIGURED
+                         row to raise with the owner (`review-with-rin`). The role has NO
+                         fallback row, so no Claude = no gate = STOP.
+                         (For the day that changes, the argv would be Codex:
+                         `codex --profile rin-reviewer` · opencode: `--kind opencode`.
                          CAUTION on opencode: `idle` is fabricated there (fact 4), so a
                          gate verdict must come from the collected report file, never
-                         from a terminal-state signal.
+                         from a terminal-state signal.)
                          Rin's Runtime matches the ROOT runtime; its cross-vendor
                          coverage is the gate arm, never this cell.
                          **The FORM, the tab/worktree lifecycle, the report path and the
@@ -64,6 +68,12 @@ fallback duplicating the active runtime, is not a choice: that role has NO fallb
 STOP and ask the owner; never invent a model ID or silently substitute. Moving a role to
 another runtime is a role-contract change (new dispatch path + adapter/profile), not a
 row tune.
+
+**An ABSENT fallback row is the same answer reached deliberately**, not an omission to
+fill in: that role has no fallback, so its Active runtime being unavailable is a STOP.
+`rin-reviewer` is intentionally fallback-less — the gate is a Herdr pane on the root
+provider's runtime and no Codex or opencode adapter can host it, so **no Claude means no
+gate**, not a degraded gate. Never synthesize a row to keep a dispatch moving.
 
 `visibility=headless` is legal only when explicitly requested and James's resolved
 runtime is codex; route to `codex-dispatch-headless`. Claude headless implementation is

@@ -1,13 +1,19 @@
 ---
 name: codex-plan-gate
-description: Codex-runtime arm of Rin's adversarial plan gate — an independent read-only review by a fresh Rin in a Herdr gate pane (the only legal gate form) before a non-trivial plan is sent to implementation.
+description: ARM ONLY — the Claude cross-vendor pass a Codex root fires at plan END, after Rin's adversarial gate loop has already converged elsewhere. This skill never hosts Rin's loop; a Codex root cannot gate (see review-with-rin).
 ---
 
-# Codex Plan Gate (Rin's adversarial mode on the Codex runtime)
+# Codex Plan Gate — the ARM at plan END, never the loop
 
-This is the Codex-runtime workflow for Rin's `mode=adversarial` milestone gate. The
-gate's cross-vendor arm always calls the OTHER vendor: on a Codex root that is a Claude
-pass at plan END, opening only AFTER Rin's own gate loop converges, at most twice — the
+**Scope: this skill owns ONE thing — the cross-vendor `claude -p` pass a Codex root fires
+after the plan gate's loop has converged.** It does NOT dispatch Rin and does not host the
+gate. **A Codex root cannot run Rin's loop at all**: the gate is a Herdr pane on the root
+provider's runtime and no Codex adapter can host it, so a `rin-reviewer` row naming Codex
+is a misconfigured row to raise with the owner (`review-with-rin` owns that rule). The loop
+runs on a Claude root; this pass is what Codex contributes.
+
+The arm always calls the OTHER vendor: on a Codex root that is a Claude
+pass at plan END, opening only AFTER the gate loop converges, at most twice — the
 second only if the first produced BLOCKING findings, and it re-reviews the FULL artifact.
 
 **The ROOT LEADER fires this pass, never the reviewer** — the reviewer is dispatched per
@@ -47,38 +53,21 @@ and close the milestone only on explicit OWNER acceptance. Single-provider mode 
 silently counting a same-vendor lens as the arm is not. Record which vendor actually ran in the
 gate outcome.
 
-1. Finish the plan and make its scope, acceptance criteria, dependencies, validation, and
-   safety floors explicit.
-2. Dispatch **Rin in `mode=adversarial`** — the same single gate identity every runtime
-   uses — as a Herdr GATE PANE, the only legal gate form (`review-with-rin` owns the form,
-   the lifecycle and the report path; a runtime that cannot write the report file is a
-   misconfigured row to raise with the owner, not a form to work around). Send the plan
-   path, owner intent, relevant system-doc paths, and safety floors. Rin attacks
-   assumptions, missing cases, unnecessary complexity, hidden coupling, rollback, and
-   whether the plan serves the stated intent; it reports to the schema owned by
-   `docs/governance/working-method.md` §4 and **labels every finding blocking /
-   non-blocking** — the label the loop below terminates on. It is read-only and
-   RETURNS its report; YOU persist it, creating the directory and verifying the write
-   landed before any cleanup:
+## When to fire this
 
-   ```bash
-   mkdir -p .scratch/<epic>/gates
-   # write the returned report to the path below
-   test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
-   ```
-
-   `<artifact-key>` is resolved at dispatch and names everything the gate creates: the
-   PLAN's slug here (a plan has no slice key), the slice key for a code-review gate.
-
-3. **You — not the reviewer — classify which findings are real.** Resolve each as fixed or
-   `wontfix` with a reason, then **re-gate the revised plan and repeat until REAL findings
-   are exhausted** — a plan gate is not one pass; nothing else verifies that the fixes
-   closed the findings. A round with no BLOCKING finding closes the loop; a recorded
-   wontfix is a legal exit; rounds that stop converging go to the OWNER, not to a counter.
-   The CROSS-VENDOR pass is what stays capped — it runs once the loop has converged, at
-   most twice, the second only after BLOCKING findings and over the FULL artifact.
-4. Record under `## Plan gate` in the plan artifact, **one section per ROUND**, only what
-   that round can know: date, verdict, reviewed plan path, and each finding's resolution.
-   The vendor that ran — or `cross-vendor arm: NOT RUN — <reason>` — is recorded ONCE in
-   the converged outcome, because the arm fires only after the loop ends.
+1. **Precondition — Rin's adversarial loop has already CONVERGED** (a round with no
+   blocking finding), on the Claude root that hosts it, with each round recorded under
+   `## Plan gate` in the plan artifact. The loop, the reviewer's dispatch and its report
+   are owned by `review-with-rin`; **do not reproduce any of it here, and never dispatch a
+   reviewer from this skill.** If the loop has not converged, this pass is premature —
+   firing it early burns one of the two permitted passes on an artifact still in motion.
+2. Confirm the plan file is COMMITTED, then run the `claude -p` pass above in its own
+   `gate-arm-<artifact-key>` worktree. `<artifact-key>` is the PLAN's slug (a plan has no
+   slice key).
+3. Fold the arm's findings the same way the loop's were folded — **you classify which are
+   real**, the arm advises. A second pass is legal ONLY if the first produced BLOCKING
+   findings, and it re-reviews the FULL artifact.
+4. **Record the arm ONCE in the converged outcome** — the vendor that ran, or
+   `cross-vendor arm: NOT RUN — <reason>`. It is not a per-round field: the arm fires only
+   after the loop ends, so no round's record can name it.
 5. Dispatch implementation only after blocking findings are resolved.

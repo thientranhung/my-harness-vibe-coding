@@ -21,11 +21,14 @@ echo "REQUIRED:"
 HAVE_CLAUDE=0; command -v claude >/dev/null 2>&1 && HAVE_CLAUDE=1
 HAVE_CODEX=0;  command -v codex  >/dev/null 2>&1 && HAVE_CODEX=1
 
-# 1. Claude Code CLI — degradable to Codex-only single-provider mode when codex is present
+# 1. Claude Code CLI — REQUIRED for gating. Rin's loop runs as a Herdr gate pane on the
+# root provider's runtime, and no Codex or opencode adapter can host it (see
+# .claude/skills/review-with-rin/). Codex-only is legal for Dan/James, never for the gate,
+# so a missing Claude is a MISS and not a warning: the machine cannot gate at all.
 if [ "$HAVE_CLAUDE" -eq 1 ]; then
   ok "claude CLI ($(command -v claude))"
 elif [ "$HAVE_CODEX" -eq 1 ]; then
-  warn "claude CLI not on PATH — single-provider mode (Codex-only)" "Claude-assigned roles resolve from the orchestrator.md fallback rows and Rin's gates run on the Codex lens only; install Claude Code to restore the cross-vendor arm: https://claude.com/claude-code"
+  miss "claude CLI not on PATH — RIN'S GATE LOOP CANNOT RUN (Codex-only is legal for Dan/James, never for the gate)" "install Claude Code: https://claude.com/claude-code. Rin has no fallback row by design (FW-030): no Claude means STOP and ask the owner, not degrade — a slice cannot pass its plan gate or its PR gate. Codex remains the cross-vendor ARM, which Thomas fires after the loop converges"
 else
   miss "no runtime CLI on PATH (need claude or codex)" "install Claude Code (https://claude.com/claude-code) and/or the OpenAI Codex CLI"
 fi
@@ -78,13 +81,15 @@ else
   miss "herdr skill missing" "install the herdr skill into ~/.agents/skills/herdr"
 fi
 
-# 5–7. Codex surfaces — required for the cross-vendor arm, DEGRADABLE to
+# 5–7. Codex surfaces — required for the cross-vendor ARM, DEGRADABLE to
 # single-provider mode: with the claude CLI present but codex absent, these report WARN
-# (not MISS) and the harness runs Claude-only — Rin fails over to the same-vendor lens
-# and Codex-assigned roles resolve from the fallback rows in .agents/orchestrator.md.
+# (not MISS) and the harness runs Claude-only. Rin's LOOP still runs (it is Claude-side);
+# what is lost is the arm, which is then recorded `NOT RUN` for the owner to accept —
+# a same-vendor lens NEVER completes it. Codex-assigned roles resolve from the fallback
+# rows in .agents/orchestrator.md.
 codex_gap() { # degradable codex-side gap: WARN in Claude-only mode, MISS otherwise
   if [ "$HAVE_CLAUDE" -eq 1 ] && [ "$HAVE_CODEX" -eq 0 ]; then
-    warn "$1 — single-provider mode (Claude-only)" "cross-vendor arm unavailable: Rin fails over to the same-vendor lens; Codex-assigned roles resolve from the orchestrator.md fallback rows. $2"
+    warn "$1 — single-provider mode (Claude-only)" "Rin's gate loop is unaffected; the cross-vendor arm cannot run and is recorded 'NOT RUN — <reason>' for the OWNER to accept (the native lens is advisory and never completes it). Codex-assigned roles resolve from the orchestrator.md fallback rows. $2"
   else
     miss "$1" "$2"
   fi

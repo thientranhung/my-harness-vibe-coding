@@ -1,15 +1,18 @@
 ---
 name: codex-review-with-rin
-description: Codex-primary workflow for Rin's independent code-review milestone gate — a read-only review by Rin in a Herdr gate pane, the only legal gate form (review-with-rin owns the form and lifecycle) — against explicit Git refs.
+description: ARM ONLY — the Claude cross-vendor pass a Codex root fires at review END, after Rin's code-review gate loop has already converged elsewhere. This skill never hosts Rin's loop; a Codex root cannot gate (see review-with-rin).
 ---
 
-# Review with Rin in Codex (mode=code-review)
+# Codex Review Arm — the ARM at review END, never the loop
 
-Rin is the sole independent gate and fires at milestones only; Dan's in-loop senior
-review of James's work is formative and never substitutes. **Rin's own gate LOOPS** —
-re-gate each new SHA until REAL findings are exhausted (the root leader classifies which
-are real; a round with no blocking finding closes the loop; non-convergence escalates to
-the OWNER, never to a round counter). The gate's cross-vendor arm always calls the OTHER
+**Scope: this skill owns ONE thing — the cross-vendor `claude -p` pass a Codex root fires
+after the code-review gate's loop has converged.** It does NOT dispatch Rin and does not
+host the gate. **A Codex root cannot run Rin's loop at all**: the gate is a Herdr pane on
+the root provider's runtime and no Codex adapter can host it, so a `rin-reviewer` row
+naming Codex is a misconfigured row to raise with the owner (`review-with-rin` owns that
+rule, the reviewer's dispatch, and the report mechanics — none of it is restated here).
+
+The arm always calls the OTHER
 vendor: on a Codex root that is a Claude pass at review END, opening only AFTER the loop
 converges, at most twice — the second only if the first produced BLOCKING findings, and it
 re-reviews the FULL artifact.
@@ -50,40 +53,23 @@ is advisory and NEVER completes the arm: record `cross-vendor arm: NOT RUN — <
 and close the milestone only on explicit OWNER acceptance. Single-provider mode is legal;
 silently counting a same-vendor lens as the arm is not; record which vendor actually ran.
 
-1. Resolve and record the exact base ref and candidate head SHA.
-2. Spawn `rin-reviewer` with: base and branch/head refs; spec path and acceptance
-   criteria; one paragraph of owner intent; required validation evidence; and UI evidence
-   when applicable.
-3. **Rin writes the full report to the ONE path the brief names — outside every git
-   checkout — and prints only the headline to its pane.** It reviews the explicit net diff
-   and records the exact SHA reviewed, to the schema owned by
-   `docs/governance/working-method.md` §4. A verdict for an older SHA cannot authorize a
-   merge. No Rin writes INSIDE any checkout: the gate worktree is deleted at cleanup, and
-   the primary agent's checkout is not Rin's to touch. The PRIMARY AGENT then COPIES that
-   file into the checkout IT owns and verifies it BEFORE any cleanup runs:
+## When to fire this
 
-   ```bash
-   test -s "$GATE_FILE"                                   # exists and non-empty
-   [ "$(stat -f %m "$GATE_FILE")" -ge "$DISPATCHED_AT" ]  # THIS round's file
-   mkdir -p .scratch/<epic>/gates
-   cp "$GATE_FILE" .scratch/<epic>/gates/<artifact-key>-<short-sha>.md
-   test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
-   ```
-
-   `<artifact-key>` is resolved at dispatch and names everything the gate creates: the
-   slice key here, a plan slug for an adversarial plan gate. `$GATE_FILE` lives under
-   `${TMPDIR:-/tmp}/astraler-gates/` — never bare `/tmp`, which is world-readable, and gate
-   reports are evidence artifacts (FW-015). Full mechanics: `review-with-rin`.
-
-   On a fresh project that directory does not exist, and cleanup destroys the only other
-   copy — a write that "ran" is not a write that landed (FW-032). The mtime check matters
-   as much as the existence check: a re-dispatch reuses the same key and SHA, so an
-   existence check alone passes on the PREVIOUS round's file.
-4. **The primary agent — never Rin — judges the findings and directs Dan** (`dan-senior`),
-   who directs James (`james-dev`) to fix in the slice worktree. **Rin and Dan never
-   communicate directly** (owner, absolute): one link per hop, and the middle link is a
-   JUDGEMENT, not a relay — a raw findings list is not a work order, and a reviewer that
-   can direct the build steers what it later judges. After changes, request a fresh Rin
-   review of the new SHA and repeat until real findings are exhausted.
-5. The primary agent verifies the final artifact and runs the repository's required tests.
-   Merge only when the final SHA is clean and all required evidence is present.
+1. **Precondition — Rin's code-review loop has already CONVERGED** on the final SHA (a
+   round with no blocking finding), on the Claude root that hosts it, with each round's
+   report collected. **Do not dispatch a reviewer from this skill** and do not restate the
+   loop, the report path or the collection checks — `review-with-rin` owns them. If the
+   loop has not converged, this pass is premature: firing it early burns one of the two
+   permitted passes on an artifact still in motion.
+2. Resolve and record the exact base ref and the FINAL head SHA, then run the `claude -p`
+   pass above in its own `gate-arm-<artifact-key>` worktree. A verdict for an older SHA
+   cannot authorize a merge.
+3. Fold the arm's findings as you folded the loop's — **you classify which are real**, the
+   arm advises. Findings still route through you to Dan and then James; **Rin and Dan never
+   communicate directly** (owner, absolute). A second pass is legal ONLY if the first
+   produced BLOCKING findings, and it re-reviews the FULL artifact. Any fix means a new SHA
+   and a fresh Rin round on the Claude root before the arm is considered again.
+4. **Record the arm ONCE in the merge decision trail** — the vendor that ran, or
+   `cross-vendor arm: NOT RUN — <reason>`.
+5. Verify the final artifact and run the repository's required tests. Merge only when the
+   final SHA is clean and all required evidence is present.

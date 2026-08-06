@@ -47,7 +47,7 @@ if [[ -n "$AGE_HITS" ]]; then echo "$AGE_HITS"; FOUND=1; fi
 echo
 echo "=== AXIS 2: fossils of retired names in LIVE docs ==="
 # Marker list — APPEND the old name whenever something is retired/renamed:
-FOSSILS='worker\.md|subagent_type:? ?"worker"|Worker Herdr|THOMAS\.md|evolution-loop|governance-maturity|4-lens|/agent-skills:|both PR lenses|implementer\.md|agents/dan\.md|agents/rin\.md|--agent dan[^-]|docs/superpowers|memory/README|herdr agent send|codex-dispatch-dan|\.codex/agents/dan-implementor\.toml|dan-implementor|dispatch-dan|rin-pr-reviewer'
+FOSSILS='worker\.md|subagent_type:? ?"worker"|Worker Herdr|THOMAS\.md|evolution-loop|governance-maturity|4-lens|/agent-skills:|both PR lenses|implementer\.md|agents/dan\.md|agents/rin\.md|--agent dan[^-]|docs/superpowers|memory/README|herdr agent send|codex-dispatch-dan|\.codex/agents/dan-implementor\.toml|dan-implementor|dispatch-dan|rin-pr-reviewer|subagent_type:? ?"rin-reviewer"|live slice tab|plan-challenger'
 # Lines that legitimately mention a retired name (tombstones) are filtered:
 TOMBSTONES='retired|Retire|folded|superseded|relic|history|archive|migration|demolished|Replaces the'
 # Same scope as axis 1 (harness surfaces only), minus the ledger (history may name names).

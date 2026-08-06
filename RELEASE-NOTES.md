@@ -73,10 +73,14 @@ method lesson the consuming project measured that no shipped file could have cau
 
 ### Runtime consequence, stated rather than left to be discovered
 
-- **A runtime whose sandbox denies ALL writes cannot serve a pane gate.** Codex
-  (`sandbox_mode="read-only"` on the subagent adapter) and opencode (`edit: deny`) cannot
-  write the report even outside a checkout, so a `rin-reviewer` row naming one is a
-  MISCONFIGURED ROW to raise with the owner (FW-030), not a form to work around.
+- **A runtime whose permissions deny ALL writes cannot serve a pane gate**, so a
+  `rin-reviewer` row naming one is a MISCONFIGURED ROW to raise with the owner (FW-030),
+  not a form to work around. opencode's adapter sets `edit: deny` and is denied outright.
+  For Codex the payload is now precise rather than convenient: the SUBAGENT adapter is
+  `sandbox_mode="read-only"` and is no longer a gate form, while the PANE profile sets no
+  `sandbox_mode` at all — **that posture is UNVERIFIED and this release does not measure
+  it.** The row is a STOP because of the owner's ruling below, not because of a sandbox
+  fact nobody has checked.
 - **Sandboxes are NOT widened for this (owner 2026-08-06).** The enforced read-only posture
   is precisely what makes those reviewers worth having. Rin's LOOP runs on the root
   provider's runtime; **Codex's role in this method is the cross-vendor ARM**, which the

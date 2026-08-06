@@ -54,24 +54,31 @@ silently counting a same-vendor lens as the arm is not; record which vendor actu
 2. Spawn `rin-reviewer` with: base and branch/head refs; spec path and acceptance
    criteria; one paragraph of owner intent; required validation evidence; and UI evidence
    when applicable.
-3. Rin is read-only and never writes its report. It reviews the explicit net diff and
-   RETURNS findings plus the exact SHA reviewed, to the schema owned by
+3. **Rin writes the full report to the ONE path the brief names — outside every git
+   checkout — and prints only the headline to its pane.** It reviews the explicit net diff
+   and records the exact SHA reviewed, to the schema owned by
    `docs/governance/working-method.md` §4. A verdict for an older SHA cannot authorize a
-   merge. The PRIMARY AGENT persists the returned report into the checkout IT owns —
-   never inside the gate worktree, which is deleted at cleanup — creating the directory
-   and verifying the write landed BEFORE any cleanup runs:
+   merge. No Rin writes INSIDE any checkout: the gate worktree is deleted at cleanup, and
+   the primary agent's checkout is not Rin's to touch. The PRIMARY AGENT then COPIES that
+   file into the checkout IT owns and verifies it BEFORE any cleanup runs:
 
    ```bash
+   test -s "$GATE_FILE"                                   # exists and non-empty
+   [ "$(stat -f %m "$GATE_FILE")" -ge "$DISPATCHED_AT" ]  # THIS round's file
    mkdir -p .scratch/<epic>/gates
-   # write the returned report to the path below
+   cp "$GATE_FILE" .scratch/<epic>/gates/<artifact-key>-<short-sha>.md
    test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
    ```
 
    `<artifact-key>` is resolved at dispatch and names everything the gate creates: the
-   slice key here, a plan slug for an adversarial plan gate.
+   slice key here, a plan slug for an adversarial plan gate. `$GATE_FILE` lives under
+   `${TMPDIR:-/tmp}/astraler-gates/` — never bare `/tmp`, which is world-readable, and gate
+   reports are evidence artifacts (FW-015). Full mechanics: `review-with-rin`.
 
    On a fresh project that directory does not exist, and cleanup destroys the only other
-   copy — a write that "ran" is not a write that landed (FW-032).
+   copy — a write that "ran" is not a write that landed (FW-032). The mtime check matters
+   as much as the existence check: a re-dispatch reuses the same key and SHA, so an
+   existence check alone passes on the PREVIOUS round's file.
 4. **The primary agent — never Rin — judges the findings and directs Dan** (`dan-senior`),
    who directs James (`james-dev`) to fix in the slice worktree. **Rin and Dan never
    communicate directly** (owner, absolute): one link per hop, and the middle link is a

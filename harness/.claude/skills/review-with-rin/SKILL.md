@@ -67,14 +67,22 @@ left is *can I name the workspace this gate belongs to*, and an ambiguous worksp
 STOP, never a guess.
 
 **Consequence for the `rin-reviewer` row.** The pane form requires Rin to write exactly one
-file outside every checkout (§3). A runtime whose sandbox denies ALL writes — Codex
-`sandbox_mode="read-only"`, opencode `edit: deny` — therefore **cannot serve a pane gate**,
-so such a row is a MISCONFIGURED ROW: STOP and report it to the owner (FW-030), never work
-around it. Combined with "Rin's Runtime matches the ROOT runtime", **the Rin loop in
-practice requires a Claude root today.** Codex's role in the method is the cross-vendor
-ARM (§4), which Thomas fires and which needs no write from Rin. The owner has ruled that
-sandboxes are NOT to be widened for this (2026-08-06) — their enforced read-only posture is
-precisely what makes a Codex reviewer worth having.
+file outside every checkout (§3). A runtime whose permissions deny ALL writes therefore
+**cannot serve a pane gate**, and such a row is a MISCONFIGURED ROW: STOP and report it to
+the owner (FW-030), never work around it.
+
+**Today that means CLAUDE.** The owner has ruled (2026-08-06) that Rin's LOOP runs on the
+root provider's runtime and that **Codex's role in this method is the cross-vendor ARM**
+(§4) — which Thomas fires and which needs no write from Rin — so a `rin-reviewer` row
+naming Codex or opencode is a row to raise, not to work around. Combined with "Rin's
+Runtime matches the ROOT runtime", **the Rin loop in practice requires a Claude root
+today.** opencode's adapter sets `edit: deny`, which denies the write outright. Be precise
+about Codex: `.codex/agents/rin-reviewer.toml` is `sandbox_mode="read-only"` and is the
+SUBAGENT adapter, no longer a gate form; the PANE profile
+`.codex/profiles/rin-reviewer.config.toml` sets no `sandbox_mode` at all, so **its write
+posture is UNVERIFIED and must be measured before anyone relies on it either way.**
+Sandboxes are NOT widened for this — an enforced read-only posture is precisely what makes
+such a reviewer worth having.
 
 **Pane mechanics.** A pane Rin gets its OWN tab `gate:<artifact-key>` and its OWN **detached** worktree at the
 reviewed SHA, in the same workspace — NEVER a third pane in the slice tab (that tab holds

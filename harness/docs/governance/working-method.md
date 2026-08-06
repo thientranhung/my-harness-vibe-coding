@@ -168,10 +168,13 @@ exceeding it, and the read reporting success either way. That is why the artifac
 as a file and the pane carries the headline: the pane makes the gate OBSERVABLE, it does
 not transport the verdict.
 
-Permissions still matter, in one direction: a runtime whose sandbox denies ALL writes
-(**Codex `sandbox_mode="read-only"`, opencode `edit: deny`**) cannot write even outside a
-checkout, so it **cannot serve a pane gate** — such a `rin-reviewer` row is a MISCONFIGURED
-ROW to report to the owner (FW-030), not a form to work around. Sandboxes are not widened
+Permissions still matter, in one direction: a runtime whose permissions deny ALL writes
+cannot write even outside a checkout, so it **cannot serve a pane gate** — such a
+`rin-reviewer` row is a MISCONFIGURED ROW to report to the owner (FW-030), not a form to
+work around. opencode's adapter sets `edit: deny` and is denied outright; Codex's SUBAGENT
+adapter is `sandbox_mode="read-only"` and is no longer a gate form, while its PANE profile
+sets no `sandbox_mode` at all, leaving that posture UNVERIFIED — measure it before relying
+on it either way. Sandboxes are not widened
 for this (owner 2026-08-06): the enforced read-only posture is what makes those reviewers
 worth having, and Codex's role in this method is the cross-vendor ARM, which the dispatcher
 fires and which needs no write from Rin. In practice the Rin LOOP therefore requires a

@@ -71,11 +71,20 @@ method lesson the consuming project measured that no shipped file could have cau
   `stat -c` (GNU) portability trap, and it makes **concurrent dispatchers safe** — two
   roots gating the same SHA get different paths and cannot delete or collect each other's
   reports. One mechanism instead of three.
-- **Setup is fail-closed and the temp root is validated.** `mkdir`, `chmod` and token
-  generation are STOPs rather than best-effort — setup that "ran" but did not land is the
-  same defect the collection check exists to catch. The dispatcher also requires the path
-  to be ABSOLUTE and to lie outside the repo root, because a repo-internal temp dir would
-  put the report exactly where cleanup deletes it, defeating the mechanism silently.
+- **Setup is fail-closed under `set -euo pipefail`, and the temp root is validated.**
+  `mkdir`, `chmod` and token generation are STOPs rather than best-effort — setup that
+  "ran" but did not land is the same defect the collection check exists to catch.
+  `pipefail` is load-bearing rather than stylistic: `set -e` alone does not catch a
+  mid-pipeline failure, so a failing `od` leaves `tr` exiting 0 and the token EMPTY,
+  collapsing the path back to the deterministic form it exists to prevent — FW-032 inside
+  the mechanism written to satisfy FW-032. The token's length is validated before use. The
+  dispatcher also requires the temp path to be ABSOLUTE and outside the repo root, because
+  a repo-internal temp dir would put the report exactly where cleanup deletes it.
+- **The durable destination is NOT tokenized, and collection refuses to overwrite it.**
+  `.scratch/<epic>/gates/` is the human-readable gate history that answers "why did we
+  merge this SHA" later, so it keeps plain names. An existing destination means two gates
+  converged on the same artifact AND SHA — pathological, and surfaced to the owner rather
+  than silently disambiguated.
 - **Missing or empty is a FAILED gate: re-dispatch, which takes a fresh token.** Never
   reconstruct a partial report from the pane.
 
@@ -164,9 +173,11 @@ record what was true when promoted; rewriting them destroys the history they exi
   states that it is outside every git checkout.
 - No gate path writes to bare `/tmp`; the report directory is created with an explicit
   `chmod 700`, and the temp root is verified absolute and outside the repo root.
-- Setup and collection are fail-closed throughout, and the report path carries a random
-  per-dispatch token — so existence at that path proves this dispatch produced it, with no
-  mtime comparison and no platform-specific `stat` invocation anywhere.
+- Setup and collection are fail-closed throughout under `set -euo pipefail`, and the TEMP
+  report path carries a random per-dispatch token whose length is validated — so existence
+  at that path proves this dispatch produced it, with no mtime comparison and no
+  platform-specific `stat` invocation anywhere. The durable destination is untokenized and
+  collection refuses to overwrite it.
 - No skill instructs a Codex or opencode root to host Rin's loop; the Codex skills are
   ARM-ONLY, and `rin-reviewer` has no fallback row, so no Claude means STOP.
 - The ledger is append-only: FW-033 added, no earlier entry rewritten.

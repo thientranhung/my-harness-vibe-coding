@@ -91,7 +91,7 @@ independence and puts a shell-capable reviewer inside the author's checkout):
 
 ```bash
 # --- gate-file setup: FAIL-CLOSED, and the path is unique to THIS dispatch ---
-set -e                                             # every line below is a STOP on failure
+set -euo pipefail            # pipefail is REQUIRED — see the token note below
 GATE_ROOT="${TMPDIR:-/tmp}/astraler-gates"
 case "$GATE_ROOT" in /*) ;; *) echo "STOP: TMPDIR is not absolute"; exit 1 ;; esac
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -101,6 +101,7 @@ esac
 mkdir -p "$GATE_ROOT"
 chmod 700 "$GATE_ROOT"                             # explicit, not inherited — see §3
 GATE_TOKEN="$(od -An -tx1 -N8 /dev/urandom | tr -d ' \n')"   # unique per dispatch
+[ ${#GATE_TOKEN} -eq 16 ] || { echo "STOP: bad gate token"; exit 1; }
 GATE_FILE="$GATE_ROOT/<artifact-key>-<short-sha>-$GATE_TOKEN.md"
 
 git worktree add --detach \
@@ -129,6 +130,13 @@ directory and cannot invent the path; you create the directory, you name the fil
 - **`mkdir`, `chmod` and the token are STOPs, not best-effort.** A tolerated failure here
   is exactly the class the collection check exists to prevent: setup that "ran" but did not
   land.
+- **`pipefail` and the length check are not decoration — without them the token silently
+  becomes EMPTY.** `set -e` alone does not catch a failure in the MIDDLE of a pipeline: if
+  `od` fails, `tr` still exits 0, the assignment succeeds, and `$GATE_TOKEN` is the empty
+  string — which collapses the path straight back to the deterministic form the token
+  exists to prevent, with nothing reporting a problem. Verified: `set -e` yields
+  `len=0` and survives; `set -euo pipefail` aborts. This is FW-032 inside the mechanism
+  written to satisfy FW-032, so keep both guards.
 - **`$GATE_TOKEN` is the whole freshness mechanism.** The path is unique to this dispatch,
   so it cannot pre-exist, no `rm -f` is needed before dispatch, and **existence at that
   path IS proof this dispatch produced it** — no mtime comparison, and therefore no
@@ -186,11 +194,14 @@ than inherited. Do not "simplify" this back to `/tmp`.
 
 ```bash
 # after the pane reports, BEFORE any cleanup — all fail-closed
-set -e
+set -euo pipefail
 test -s "$GATE_FILE"                                          # exists and non-empty
 mkdir -p .scratch/<epic>/gates
-cp "$GATE_FILE" .scratch/<epic>/gates/<artifact-key>-<short-sha>.md
-test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
+DEST=".scratch/<epic>/gates/<artifact-key>-<short-sha>.md"
+[ -e "$DEST" ] && { echo "STOP: $DEST already exists — concurrent gate on the same
+  artifact AND SHA; do not overwrite, take it to the owner"; exit 1; }
+cp "$GATE_FILE" "$DEST"
+test -s "$DEST"                                               # MUST pass before cleanup
 rm -f "$GATE_FILE"                                            # only what THIS dispatch made
 ```
 
@@ -200,6 +211,14 @@ got as far as writing would leave the PREVIOUS round's file in place and `test -
 pass on it happily — a check that cannot fail (FW-032), blessing a stale verdict as this
 round's. The per-dispatch token removes the failure mode instead of testing for it: nothing
 but this dispatch knows that path.
+
+**The DESTINATION is deliberately NOT tokenized, so it must refuse to overwrite.**
+`.scratch/<epic>/gates/` is the durable, human-readable gate history — the thing that
+answers "why did we merge this SHA" months later — and a random hex blob in every filename
+would damage exactly the property that made it worth persisting. So the token stays in the
+temp path only, and collection **stops rather than clobbering**: an existing destination
+means two gates converged on the same artifact AND the same SHA, which is pathological and
+deserves to be surfaced to the owner, not silently disambiguated.
 
 **If the file is missing or empty — or you cannot establish that it is not — treat it as a
 FAILED gate and re-dispatch** (a fresh dispatch takes a fresh token). Never reconstruct

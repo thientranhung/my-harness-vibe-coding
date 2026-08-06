@@ -165,11 +165,18 @@ check exists to catch. The dispatcher also verifies the path is ABSOLUTE and doe
 under the repo root, since a repo-internal temp dir would put the report where cleanup
 deletes it. (Symlinked temp dirs and sibling worktree roots are knowingly unhandled.)
 
-**The filename carries a random per-dispatch token**, which is what makes the collection
-check honest: the path cannot pre-exist, so **existence at it proves this dispatch produced
-it** — no mtime comparison, and so no dependency on `stat -f` (BSD) versus `stat -c` (GNU).
-It also makes concurrent dispatchers safe: two roots gating the same SHA get different
-paths and cannot delete or collect each other's reports.
+**The TEMP filename carries a random per-dispatch token**, which is what makes the
+collection check honest: the path cannot pre-exist, so **existence at it proves this
+dispatch produced it** — no mtime comparison, and so no dependency on `stat -f` (BSD)
+versus `stat -c` (GNU). It also makes concurrent dispatchers safe: two roots gating the
+same SHA get different paths and cannot delete or collect each other's reports. Generating
+it needs `pipefail`, not just `set -e`: a mid-pipeline failure otherwise yields an EMPTY
+token and collapses the path back to the deterministic form the token exists to prevent —
+validate its length before use.
+
+**The DURABLE destination is deliberately NOT tokenized**, because that directory is the
+human-readable gate history; collection therefore **refuses to overwrite** an existing
+destination and takes the collision to the owner rather than disambiguating it.
 
 **To the PANE, Rin prints only the headline** — verdict line, blocking / non-blocking
 counts, one line per blocking finding. A pane cannot hand back more than its VISIBLE ROW

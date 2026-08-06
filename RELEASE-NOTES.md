@@ -61,15 +61,23 @@ method lesson the consuming project measured that no shipped file could have cau
   production measurements and code, which makes them **evidence artifacts** under
   `no-secrets-in-exports` (FW-015). The mode is set explicitly rather than inherited so it
   cannot be "simplified" back.
-- **Freshness, not existence.** A re-dispatch reuses the same artifact-key and SHA, so with
-  a deterministic filename a Rin that never got as far as writing leaves the previous
+- **A random per-dispatch TOKEN in the filename, which removes the stale-evidence failure
+  mode rather than testing for it.** With a deterministic name, a re-dispatch reuses the
+  same artifact-key and SHA, so a Rin that never got as far as writing leaves the previous
   round's file in place and an existence check passes on it — a check that cannot fail
-  (FW-032), blessing a stale verdict as this round's. Three things together prevent it: an
-  `<attempt>` suffix, `rm -f` before dispatch, and an mtime-newer-than-dispatch comparison.
-  The dispatcher creates the directory before dispatch, because Rin cannot create a nested
-  path and the temp directory is empty after a reboot.
-- **Missing, empty or stale — or unverifiable — is a FAILED gate: re-dispatch with
-  `<attempt>` incremented.** Never reconstruct a partial report from the pane.
+  (FW-032), blessing a stale verdict as this round's. The token makes the path unique to
+  one dispatch: it cannot pre-exist, so **existence at it proves this dispatch produced
+  it**. That also means no mtime comparison and therefore no `stat -f` (BSD) versus
+  `stat -c` (GNU) portability trap, and it makes **concurrent dispatchers safe** — two
+  roots gating the same SHA get different paths and cannot delete or collect each other's
+  reports. One mechanism instead of three.
+- **Setup is fail-closed and the temp root is validated.** `mkdir`, `chmod` and token
+  generation are STOPs rather than best-effort — setup that "ran" but did not land is the
+  same defect the collection check exists to catch. The dispatcher also requires the path
+  to be ABSOLUTE and to lie outside the repo root, because a repo-internal temp dir would
+  put the report exactly where cleanup deletes it, defeating the mechanism silently.
+- **Missing or empty is a FAILED gate: re-dispatch, which takes a fresh token.** Never
+  reconstruct a partial report from the pane.
 
 ### Runtime consequence, stated rather than left to be discovered
 
@@ -129,19 +137,38 @@ method lesson the consuming project measured that no shipped file could have cau
   file".
 - **If your `rin-reviewer` row names Codex or opencode, it will now STOP.** That is the
   intended behaviour, not a regression; move Rin to the root provider's runtime and let
-  Codex serve the cross-vendor arm.
+  Codex serve the cross-vendor arm. **The `rin-reviewer` Fallback row is DELETED** (owner
+  2026-08-06): per FW-030 an absent row means the role has no fallback, so Claude
+  unavailable is a STOP rather than a substitution. Fail-closed was chosen deliberately
+  over swapping in another model that could not gate anyway.
+- **A machine without Claude now FAILS the doctor.** `check-requirements.sh` previously
+  warned that "Rin's gates run on the Codex lens only" — teaching the opposite of the law
+  and letting an ungateable machine pass. Codex-only remains legal for Dan and James; it
+  was never legal for the gate.
+- **The two Codex skills are ARM-ONLY.** `codex-plan-gate` and `codex-review-with-rin` no
+  longer dispatch Rin; each owns exactly the `claude -p` pass its root fires after the loop
+  has converged elsewhere.
 - Doc-only diff plus one deletion of contract wording; no new files.
 
 ## Validation floors
 
-- No payload text offers a subagent as a gate form, and no file states the dispatch form as
-  a lookup. The form has exactly one owner (`review-with-rin`); every other mention cites it.
-- No contract tells Rin it "never writes a file"; every Rin adapter names the one path it
-  writes and states that it is outside every git checkout.
+These bind **active gate guidance and gate adapters**. Two categories are exempt by their
+nature and must stay that way: **non-gate adapters** (a reviewer that closes no milestone
+correctly returns its answer inline) and **append-only historical material** (ledger entries
+record what was true when promoted; rewriting them destroys the history they exist to hold).
+
+- No ACTIVE gate guidance offers a subagent as a gate form, and no file states the dispatch
+  form as a lookup. The form has exactly one owner (`review-with-rin`); every other mention
+  cites it.
+- No GATE adapter tells Rin it "never writes a file"; each names the one path it writes and
+  states that it is outside every git checkout.
 - No gate path writes to bare `/tmp`; the report directory is created with an explicit
-  `chmod 700`.
-- The report verification sequence checks existence, non-emptiness AND mtime — an existence
-  check alone would pass on the previous round's file.
+  `chmod 700`, and the temp root is verified absolute and outside the repo root.
+- Setup and collection are fail-closed throughout, and the report path carries a random
+  per-dispatch token — so existence at that path proves this dispatch produced it, with no
+  mtime comparison and no platform-specific `stat` invocation anywhere.
+- No skill instructs a Codex or opencode root to host Rin's loop; the Codex skills are
+  ARM-ONLY, and `rin-reviewer` has no fallback row, so no Claude means STOP.
 - The ledger is append-only: FW-033 added, no earlier entry rewritten.
 - Always-on rules stay within the 0.11.0 word budget: `wc -w harness/.claude/rules/*.md`
   totals ≤1100 words. The floor states the invariant and names the check rather than

@@ -159,7 +159,17 @@ The path lives under **`${TMPDIR:-/tmp}/astraler-gates/`, never bare `/tmp`**: `
 `1777` and directories created under it are world-readable, while `$TMPDIR` is per-user
 `0700`. Gate reports quote production measurements and code, so they are **evidence
 artifacts** and `no-secrets-in-exports` (FW-015) binds them; the dispatcher creates the
-directory with an explicit `chmod 700` rather than trusting inheritance.
+directory with an explicit `chmod 700` rather than trusting inheritance, and every setup
+step is fail-closed — setup that "ran" but did not land is the same defect the collection
+check exists to catch. The dispatcher also verifies the path is ABSOLUTE and does not lie
+under the repo root, since a repo-internal temp dir would put the report where cleanup
+deletes it. (Symlinked temp dirs and sibling worktree roots are knowingly unhandled.)
+
+**The filename carries a random per-dispatch token**, which is what makes the collection
+check honest: the path cannot pre-exist, so **existence at it proves this dispatch produced
+it** — no mtime comparison, and so no dependency on `stat -f` (BSD) versus `stat -c` (GNU).
+It also makes concurrent dispatchers safe: two roots gating the same SHA get different
+paths and cannot delete or collect each other's reports.
 
 **To the PANE, Rin prints only the headline** — verdict line, blocking / non-blocking
 counts, one line per blocking finding. A pane cannot hand back more than its VISIBLE ROW
@@ -182,13 +192,10 @@ Claude root today. On Claude, Rin's restraint is CONTRACT, not enforcement — i
 grant Bash, and Bash writes — so never let a guarantee rest on the Claude case (FW-031).
 
 The dispatcher then copies that file to `.scratch/<epic>/gates/<artifact-key>-<short-sha>.md`
-in the checkout IT owns, BEFORE cleanup: **create the directory, copy, then verify the file
-exists, is non-empty, and is NEWER than the dispatch** — a re-dispatch reuses the same
-artifact-key and SHA, so a deterministic filename lets an existence check pass on the
-PREVIOUS round's file, which is a check that cannot fail (FW-032). Hence an `<attempt>`
-suffix, `rm -f` before dispatch, and an mtime comparison. Missing, empty or stale → FAILED
-gate, re-dispatch; never reconstruct a partial report from the pane. Whether
-`.scratch/<epic>/gates/` is committed is the project's call (`.scratch/` is commonly
+in the checkout IT owns, BEFORE cleanup: **verify it exists and is non-empty, copy, verify
+the copy, then delete only the file this dispatch created.** Missing or empty → FAILED
+gate, re-dispatch with a fresh token; never reconstruct a partial report from the pane.
+Whether `.scratch/<epic>/gates/` is committed is the project's call (`.scratch/` is commonly
 gitignored; tracking it deliberately means applying `no-secrets-in-exports`).
 
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the

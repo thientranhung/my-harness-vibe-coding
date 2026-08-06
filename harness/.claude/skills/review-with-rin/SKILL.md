@@ -90,11 +90,18 @@ exactly `dan:` + `james:`), NEVER the slice worktree (sharing it destroys review
 independence and puts a shell-capable reviewer inside the author's checkout):
 
 ```bash
-GATE_DIR="${TMPDIR:-/tmp}/astraler-gates"          # OUTSIDE every git checkout
-mkdir -p "$GATE_DIR" && chmod 700 "$GATE_DIR"      # 700 explicitly — see §3
-GATE_FILE="$GATE_DIR/<artifact-key>-<short-sha>-<attempt>.md"
-rm -f "$GATE_FILE"                                 # a stale file must not be read as this round's
-DISPATCHED_AT=$(date +%s)                          # for the freshness check in §3
+# --- gate-file setup: FAIL-CLOSED, and the path is unique to THIS dispatch ---
+set -e                                             # every line below is a STOP on failure
+GATE_ROOT="${TMPDIR:-/tmp}/astraler-gates"
+case "$GATE_ROOT" in /*) ;; *) echo "STOP: TMPDIR is not absolute"; exit 1 ;; esac
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+case "$GATE_ROOT/" in "$REPO_ROOT"/*)
+  echo "STOP: TMPDIR lies under the repo — cleanup would delete the report"; exit 1 ;;
+esac
+mkdir -p "$GATE_ROOT"
+chmod 700 "$GATE_ROOT"                             # explicit, not inherited — see §3
+GATE_TOKEN="$(od -An -tx1 -N8 /dev/urandom | tr -d ' \n')"   # unique per dispatch
+GATE_FILE="$GATE_ROOT/<artifact-key>-<short-sha>-$GATE_TOKEN.md"
 
 git worktree add --detach \
   <repo-parent>/<repo-dir-name>.worktrees/gate-<artifact-key> <reviewed-sha>
@@ -108,25 +115,42 @@ herdr agent start "rin-<artifact-key>" --pane <returned-root-pane-id> --timeout 
 ```
 
 **The brief MUST name `$GATE_FILE` as an absolute path.** Rin cannot create a nested
-directory and cannot invent the path; you create the directory, you name the file. `<attempt>`
-starts at 1 and increments on every re-dispatch of the SAME artifact-key and SHA.
+directory and cannot invent the path; you create the directory, you name the file.
+
+**Every check in that block is fail-closed, and each one earns its place:**
+
+- **Absolute, and not under the repo.** A relative or repo-internal `TMPDIR` would put the
+  report inside a checkout — the gate worktree is deleted at cleanup, so the report would
+  die with it and H2 would be defeated silently. Two cheap conditions catch the realistic
+  case. *Known unhandled, deliberately:* a `TMPDIR` that is a SYMLINK into the repo, and
+  repo roots other than this one (a sibling worktree). Resolving symlinks and enumerating
+  every worktree root is a heavier mechanism than the risk earns, and this release exists
+  partly because we shipped mechanisms nobody measured.
+- **`mkdir`, `chmod` and the token are STOPs, not best-effort.** A tolerated failure here
+  is exactly the class the collection check exists to prevent: setup that "ran" but did not
+  land.
+- **`$GATE_TOKEN` is the whole freshness mechanism.** The path is unique to this dispatch,
+  so it cannot pre-exist, no `rm -f` is needed before dispatch, and **existence at that
+  path IS proof this dispatch produced it** — no mtime comparison, and therefore no
+  dependency on `stat -f` (BSD) versus `stat -c` (GNU). It also makes concurrent
+  dispatchers safe: two roots gating the same SHA get different paths, neither can delete
+  the other's live report, and neither can collect the other's. Re-dispatch after a failed
+  round simply takes a fresh token.
 
 The argv comes from the launcher matrix in `.agents/skills/dispatch-slice/` (rows carry
-runtime/model/effort, never argv) with the gate substitutions: Claude → `--agent
-rin-reviewer`; Codex → `codex --profile rin-reviewer` (the package ships
-`.codex/profiles/rin-reviewer.config.toml`) — but see the misconfigured-row rule above
-before dispatching a Codex or opencode Rin at all;
-opencode → `herdr agent start --kind opencode` (re-measured working on 0.8.0; it launches
-opencode's persistent TUI form). No adapter for the needed runtime → STOP and tell
+runtime/model/effort, never argv). **Today the only dispatchable gate argv is Claude →
+`--agent rin-reviewer`** — per the misconfigured-row rule above, a Codex or opencode
+`rin-reviewer` row is raised with the owner rather than launched, and the role has no
+fallback row, so no Claude means STOP. No adapter for the needed runtime → STOP and tell
 the owner; never improvise a launcher or a permission flag.
 
 NEVER `--dangerously-skip-permissions` on a gate. The brief carries everything §1 lists
 PLUS an explicit "stay inside this worktree, never touch another agent's checkout" line
 AND the `$GATE_FILE` path.
-Cleanup is Thomas's, after the report: **copy `$GATE_FILE` into
-`.scratch/<epic>/gates/<artifact-key>-<short-sha>.md` in YOUR checkout and verify it FIRST**
-(§3) → `herdr tab close <gate-tab-id>` → verify the pane is gone → `git worktree remove
-<gate-worktree>` (never `--force`) → `rm -f "$GATE_FILE"`. Nothing is ever written INSIDE
+Cleanup is Thomas's, after the report: **collect and verify `$GATE_FILE` FIRST** (§3 —
+copy, verify, then delete only that file) → `herdr tab close <gate-tab-id>` → verify the
+pane is gone → `git worktree remove
+<gate-worktree>` (never `--force`). Nothing is ever written INSIDE
 the gate worktree by the reviewer — the one file Rin writes lives outside every checkout —
 so the tree stays clean and the remove succeeds. A REFUSAL is a signal,
 not an obstacle: git only refuses when the worktree holds modified or untracked files, so
@@ -161,24 +185,24 @@ evidence artifacts** — they routinely quote production measurements and code �
 than inherited. Do not "simplify" this back to `/tmp`.
 
 ```bash
-# after the pane reports, BEFORE any cleanup
-test -s "$GATE_FILE"                                   # exists and non-empty
-[ "$(stat -f %m "$GATE_FILE")" -ge "$DISPATCHED_AT" ]  # THIS round's file, not the last one
+# after the pane reports, BEFORE any cleanup — all fail-closed
+set -e
+test -s "$GATE_FILE"                                          # exists and non-empty
 mkdir -p .scratch/<epic>/gates
 cp "$GATE_FILE" .scratch/<epic>/gates/<artifact-key>-<short-sha>.md
 test -s .scratch/<epic>/gates/<artifact-key>-<short-sha>.md   # MUST pass before cleanup
+rm -f "$GATE_FILE"                                            # only what THIS dispatch made
 ```
 
-**Freshness, not existence — this is the check that actually earns its keep.** A
-re-dispatch after a failed round reuses the same artifact-key and the same SHA, so with a
-deterministic filename a Rin that never got as far as writing leaves the PREVIOUS round's
-file in place and `test -s` passes on it happily. That is a check that cannot fail (FW-032),
-and it would bless a stale verdict as this round's. Hence all three of: the `<attempt>`
-suffix, the `rm -f` before dispatch, and the mtime comparison above. Any one of them alone
-is not enough.
+**Why there is no freshness check here: the token already is one.** Had the filename been
+deterministic, a re-dispatch would reuse the same artifact-key and SHA, so a Rin that never
+got as far as writing would leave the PREVIOUS round's file in place and `test -s` would
+pass on it happily — a check that cannot fail (FW-032), blessing a stale verdict as this
+round's. The per-dispatch token removes the failure mode instead of testing for it: nothing
+but this dispatch knows that path.
 
-**If the file is missing, empty, or stale — or you cannot establish that it is not —
-treat it as a FAILED gate and re-dispatch with `<attempt>` incremented.** Never reconstruct
+**If the file is missing or empty — or you cannot establish that it is not — treat it as a
+FAILED gate and re-dispatch** (a fresh dispatch takes a fresh token). Never reconstruct
 a partial report from the pane and treat it as the verdict: a verdict you cannot read in
 full is not a verdict. There is no subagent to fall back to, and that is deliberate.
 (On an OPENCODE pane, also remember `idle` is fabricated — never let a terminal state stand

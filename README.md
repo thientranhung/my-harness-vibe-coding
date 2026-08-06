@@ -110,14 +110,14 @@ are project-tracked `.opencode/agents/` files (no machine provisioning) — diff
 native mechanisms, same role contracts; the auxiliary scout/advisor/QA agents are not
 ported to opencode.
 
-## Requirements (check before installing — Codex side degradable)
+## Requirements (check before installing — Claude required, Codex side degradable)
 
 The harness method leans on real tooling. Staging does not inspect the machine; the
 adaptation agent runs `./check-requirements.sh` while validating the applied runtime:
 
 | # | Requirement | Why the harness needs it |
 |---|---|---|
-| 1 | **Claude Code CLI** (`claude`) | Claude root and the Claude slice-team runtime |
+| 1 | **Claude Code CLI** (`claude`) — **REQUIRED, not degradable** | Claude root and the Claude slice-team runtime — and the ONLY runtime that can host Rin's gate loop. `rin-reviewer` has no fallback row by design, so no Claude means no gate: `check-requirements.sh` fails rather than warning |
 | 2 | **git ≥ 2.5** (worktree support) | Unconditional worktree isolation for the slice team/Rin |
 | 3 | **herdr 0.8.0+** on PATH | Named visible slice tabs (Dan + James panes); modern prompt/wait/read/start API. The floor is the 0.8.0 prompt-submission fix — a behaviour change no `--help` probe can detect, so `check-requirements.sh` compares the version as well as the command surface |
 | 4 | **herdr skill** (`~/.agents/skills/herdr`) | Agents control herdr through this skill |
@@ -127,10 +127,13 @@ adaptation agent runs `./check-requirements.sh` while validating the applied run
 | 8 | `~/.claude/scripts/herdr-watch-terminal.sh` | Canonical watcher path; adaptation verifies or syncs it |
 | 9 | **opencode CLI** (`opencode`) — *optional* | Third provider; needed only when `orchestrator.md` assigns roles to opencode. Role adapters are project files — no machine provisioning |
 
-At least one runtime CLI (rows 1 or 5) is mandatory; the Codex rows (5–7) degrade to
-**single-provider mode** with a `[WARN]`, and the mirror holds when only Codex is
-installed. opencode (row 9) is purely additive and never gates the check.
-`check-requirements.sh` reports which mode the machine is in.
+**Row 1 is not degradable and the degradation is not symmetric.** The Codex rows (5–7)
+degrade to **single-provider mode** with a `[WARN]`: Rin's loop is unaffected, and what is
+lost is the cross-vendor ARM, recorded `NOT RUN` for the owner to accept. Missing CLAUDE
+does not mirror that — Rin's gate is a Herdr pane on the root provider's runtime and no
+Codex or opencode adapter can host it, so a Codex-only machine can run Dan and James but
+**cannot gate anything**. `check-requirements.sh` reports that as a `[MISS]`, not a
+warning. opencode (row 9) is purely additive and never gates the check.
 
 Optional, project-dependent: **agent-browser** CLI + skill (only for projects that
 browser-test through a real logged-in Chrome session).

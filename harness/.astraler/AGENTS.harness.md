@@ -29,11 +29,18 @@ owning documentation for the task.
   orchestrates, read-only, findings-only review) and `.agents/roles/james-dev.md`
   (executor — the only writer). All launchers are adapters of these contracts.
 - **Rin:** the sole independent gate, milestones only (finalized plan → adversarial;
-  slice/PR + epic close → code-review). **Both gates LOOP** — re-gate each revision until
+  slice/PR + epic close → code-review). **ALWAYS a Herdr GATE PANE** in its own
+  `gate:<artifact-key>` tab + detached worktree — the subagent is NOT a legal gate form on
+  any runtime, and no pane possible is a STOP, never a substitution. **Both gates LOOP** —
+  re-gate each revision until
   REAL findings are exhausted; the ROOT LEADER classifies which are real, a round with no
   blocking finding closes the loop, and rounds that stop converging go to the OWNER, not to
-  a counter. **Rin RETURNS its report** (schema: `docs/governance/working-method.md` §4)
-  and the root leader persists it — Rin is read-only and never writes. **Findings route
+  a counter (measure first whether the ARTIFACT is growing — additive fixes call for
+  CUTTING, not splitting the work). **Rin writes its report to ONE path outside every git
+  checkout** (schema: `docs/governance/working-method.md` §4) and prints only the headline
+  to the pane; the root leader copies and verifies that file before cleanup. A runtime
+  whose sandbox denies that write cannot serve a gate — raise the row with the owner.
+  **Findings route
   Rin → root leader → Dan → James; Rin and Dan never talk directly.** **The cross-vendor
   arm is the ROOT LEADER's to fire, never Rin's** — Rin is dispatched fresh per round and
   would run it inside the loop. The leader prefers the codex plugin on a Claude root; on a

@@ -206,15 +206,23 @@ Run checks proportional to what changed:
   explicit owner acceptance (never a same-vendor lens standing in), and the vendor that
   actually ran recorded in gate reports — and that no standalone end-of-phase Codex gate layer
   survives as an independent requirement;
-- confirm the 0.12.0 gate laws survived adaptation on EVERY runtime, since a project can
+- confirm the gate laws survived adaptation on EVERY runtime, since a project can
   pass every check above while still gating once per milestone: **both gates LOOP** to real-
   findings-exhausted (no project text says a plan gate resolves findings once), **the root
-  leader — never Rin — fires the arm** after the loop converges and fills its vendor field,
-  and **Rin RETURNS its report for the leader to persist** rather than writing it. A local
-  adapter still telling Rin the arm is his is a live defect, not drift: it fires the arm
-  every round and burns the ≤2 cap. Also confirm the 0.12.0 additions: Rin's dispatch form
-  is a LOOKUP (live slice tab → gate pane, else subagent) with no discretionary clause left
-  anywhere, `.codex/profiles/rin-reviewer.config.toml` is present and provisioned, no
+  leader — never Rin — fires the arm** after the loop converges and fills its vendor field.
+  A local adapter still telling Rin the arm is his is a live defect, not drift: it fires the
+  arm every round and burns the ≤2 cap;
+- confirm the 0.12.1 gate FORM, which supersedes 0.12.0's lookup: **Rin is ALWAYS a Herdr
+  gate pane** in its own `gate:<artifact-key>` tab + detached worktree, the Agent-tool
+  subagent is **not a legal gate form anywhere**, and no pane possible is a STOP rather
+  than a substitution. A project still carrying the lookup gates its PLANS invisibly —
+  the lookup's question has no referent before a slice exists, so it always chose the
+  subagent (FW-033). Confirm too that **Rin writes its report to one path OUTSIDE every
+  git checkout** (`${TMPDIR:-/tmp}/…`, never bare `/tmp`) and prints only the headline to
+  the pane, that the leader COPIES and verifies that file — existence, non-empty, and
+  mtime newer than the dispatch — before cleanup, and that no local text still says Rin
+  "never writes a file";
+- confirm `.codex/profiles/rin-reviewer.config.toml` is present, no
   `plan-challenger` survives (a Codex root gates plans with Rin in `mode=adversarial`), and
   every Rin report carries the required GREEN-mutation section;
 - verify all referenced files exist and no `{{PROJECT_NAME}}` or generic runtime

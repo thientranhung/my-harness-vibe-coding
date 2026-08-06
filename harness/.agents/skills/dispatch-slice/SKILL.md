@@ -44,23 +44,18 @@ real dispatch path per root, and a row is executable only through it:
 
 ```text
 dan-senior / james-dev → the pane launchers below (claude | codex | opencode)
-rin-reviewer           → form is a LOOKUP (owner 2026-08-05): live `slice:` tab in this
-                         herdr session → PANE `rin:<artifact-key>` in its OWN
-                         `gate:<artifact-key>` tab + detached worktree (never a third
-                         slice pane, never the slice worktree); no live slice tab →
-                         isolated subagent. No judgement enters it.
-                         PANE argv — Claude: `--agent rin-reviewer` · Codex:
+rin-reviewer           → ARGV ONLY — Claude: `--agent rin-reviewer` · Codex:
                          `codex --profile rin-reviewer` · opencode: `--kind opencode`
                          (launches the TUI form; works on the 0.8.0 floor).
                          CAUTION on opencode: `idle` is fabricated there (fact 4), so a
-                         gate verdict must come from the returned report, never from a
-                         terminal-state signal.
-                         SUBAGENT — Claude: Agent tool (`model` accepts Claude models
-                         only) · Codex: .codex/agents/rin-reviewer.toml ·
-                         opencode: .opencode/agents/rin-reviewer.md.
+                         gate verdict must come from the collected report file, never
+                         from a terminal-state signal.
                          Rin's Runtime matches the ROOT runtime; its cross-vendor
-                         coverage is the gate arm, never this cell. Full lifecycle in
-                         `review-with-rin`
+                         coverage is the gate arm, never this cell.
+                         **The FORM, the tab/worktree lifecycle, the report path and the
+                         misconfigured-row rule live in `review-with-rin` — do not
+                         restate them here.** This row carries argv the same way the
+                         tables below carry runtime/model/effort: one owner per fact.
 thomas                 → launched by the owner (row records the intended root model)
 ```
 

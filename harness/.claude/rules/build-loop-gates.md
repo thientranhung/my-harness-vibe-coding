@@ -8,12 +8,12 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   never hand-writes product slices. **Dan** (slice lead, pane `dan:<slice-key>`, runtime
   per `.agents/orchestrator.md`) orchestrates **James** (executor, sibling pane, same
   worktree, the ONLY writer) with findings-only review — James applies every fix; Dan's
-  approval is formative, never independent. **Rin** (ALWAYS
-  isolated; form by LOOKUP — live slice tab → pane, else subagent;
-  `review-with-rin`) is the SOLE independent gate, milestones only: `mode=adversarial`
+  approval is formative, never independent. **Rin** (ALWAYS an observable gate PANE, never
+  a subagent; no pane possible = STOP; `review-with-rin`) is the SOLE independent gate,
+  milestones only: `mode=adversarial`
   on every finalized plan, `mode=code-review` on the explicit `<base>...<branch>` diff +
-  PR checklist per slice/PR and epic close. Rin RETURNS its report; Thomas persists it
-  (Rin never writes). BOTH gates LOOP: Rin → **Thomas** classifies → Dan directs James →
+  PR checklist per slice/PR and epic close. Rin writes its report OUTSIDE every checkout;
+  Thomas collects it. BOTH gates LOOP: Rin → **Thomas** classifies → Dan directs James →
   fresh Rin re-gates, until REAL findings are exhausted (recorded wontfix is a legal
   exit); Rin and Dan never talk. Dispatch is always worktree-isolated (FW-016;
   `.claude/rules/agent-worktree-isolation.md`). Non-product work stays with Thomas.

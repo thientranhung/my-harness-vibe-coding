@@ -277,8 +277,8 @@ lives on in Dan's formative senior review).
   findings, pushes on Dan's approval. Claude and Codex launchers are adapters of these
   contracts; role → runtime/model/effort in `.agents/orchestrator.md`.
 - **Rin** (`.claude/agents/rin-reviewer.md`) — the sole independent milestone gate:
-  ALWAYS isolated, in one of two equally legal forms picked by a LOOKUP (live slice tab →
-  gate pane; otherwise `subagent_type: "rin-reviewer"` + `isolation: "worktree"`);
+  ALWAYS a Herdr gate pane in its own `gate:<artifact-key>` tab + detached worktree, the
+  only legal gate form (no pane possible = STOP, never a substitute);
   `mode=adversarial` for plans, `mode=code-review` for slices/PRs
   and epic closes.
 

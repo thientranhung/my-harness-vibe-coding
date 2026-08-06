@@ -1,6 +1,6 @@
 ---
 name: codex-plan-gate
-description: Codex-runtime arm of Rin's adversarial plan gate — an independent read-only review by a fresh subagent before a non-trivial plan is sent to implementation.
+description: Codex-runtime arm of Rin's adversarial plan gate — an independent read-only review by a fresh Rin in a Herdr gate pane (the only legal gate form) before a non-trivial plan is sent to implementation.
 ---
 
 # Codex Plan Gate (Rin's adversarial mode on the Codex runtime)
@@ -50,8 +50,9 @@ gate outcome.
 1. Finish the plan and make its scope, acceptance criteria, dependencies, validation, and
    safety floors explicit.
 2. Dispatch **Rin in `mode=adversarial`** — the same single gate identity every runtime
-   uses — via `.codex/agents/rin-reviewer.toml` (subagent) or the
-   `rin-reviewer` profile (pane, per `review-with-rin`'s dispatch lookup). Send the plan
+   uses — as a Herdr GATE PANE, the only legal gate form (`review-with-rin` owns the form,
+   the lifecycle and the report path; a runtime that cannot write the report file is a
+   misconfigured row to raise with the owner, not a form to work around). Send the plan
    path, owner intent, relevant system-doc paths, and safety floors. Rin attacks
    assumptions, missing cases, unnecessary complexity, hidden coupling, rollback, and
    whether the plan serves the stated intent; it reports to the schema owned by

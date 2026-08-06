@@ -52,8 +52,8 @@ Governance core (`docs/governance/`):
   `.agents/roles/dan-senior.md` (runtime-neutral senior slice lead in the slice tab +
   worktree; orchestrates James; read-only, findings-only formative review) /
   `.agents/roles/james-dev.md` (runtime-neutral executor; the only writer) /
-  `rin-reviewer.md` (sole independent milestone gate subagent, explicit
-  `<base>...<branch>` refs, always `isolation: "worktree"`). Role resolution:
+  `rin-reviewer.md` (sole independent milestone gate, ALWAYS a Herdr gate pane over a
+  detached worktree — never a subagent; explicit `<base>...<branch>` refs). Role resolution:
   `.claude/rules/role-thomas.md`. Worktree isolation is unconditional (FW-016).
 - `rules.md` — §1 Status classes, §2 Docs-sync table (which owner doc per change),
   §3 Gates (plan gate before build; Claude in-loop review; Rin's gate LOOPS to real-findings-

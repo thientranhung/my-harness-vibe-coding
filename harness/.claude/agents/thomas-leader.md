@@ -62,8 +62,9 @@ completion.
 read the owner-editable **`.agents/orchestrator.md`** (role → runtime/model/effort).
 Missing file or ambiguous row → ASK the owner and scaffold it before dispatching.
 Edits apply at the next dispatch — never retro-change a running slice. Per-role runtime
-mixing is legal. You apply the `rin-reviewer` row yourself at Rin dispatch (subagent
-`model` parameter).
+mixing is legal. You apply the `rin-reviewer` row yourself at Rin dispatch (it selects the
+gate pane's launcher argv; a row whose runtime cannot write the report file is a
+misconfigured row to raise with the owner, per `/review-with-rin`).
 
 **Mechanics live in three project skills (single owners of the HOW — load, don't
 recall):**

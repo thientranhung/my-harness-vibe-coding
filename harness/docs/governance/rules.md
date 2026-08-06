@@ -133,7 +133,22 @@ ends; the arm opens only after that loop converges.**
 **Keep the PR diff small enough to REVIEW WELL** (memory `FW-007`) — this is guidance about
 DIFF SIZE, not a limit on review rounds; rounds are cheap and uncapped. The diagnostic:
 a gate surfacing *different* pre-existing findings every round means the diff is too big —
-split the branch rather than grind. Rounds that stop converging go to the OWNER.
+split the branch rather than grind.
+
+**Triage non-convergence BEFORE splitting: is the ARTIFACT growing?** FW-007 points at the
+slice, and on a PLAN gate that splits the wrong thing. **A growing artifact with a flat
+finding count means the fixes are ADDITIVE — CUT, don't split.** Move the argument out of
+the decisions into the gate record (`## Plan gate` owns "the earlier version said X and
+that was wrong"). Measured: 7 → 9 → 9 blocking findings while a plan grew 272 → 497 lines
+(+83%) in one round because every finding was answered by adding text; the next revision
+folded all nine and came out 103 lines SHORTER, after a slice split had been tried and
+reversed — the slice was one slice, the PLAN was oversized. Only if cutting also fails is
+the work too big. Rounds that stop converging then go to the OWNER.
+
+**A dispatcher who overrules nothing is relaying, not classifying.** Rin ADVISES and the
+dispatcher classifies — the observable failure is countable: no finding rejected or
+deferred across multiple rounds is the same defect as an unclassified gate, wearing
+diligence (measured: 35 accepted, 0 overruled, three rounds deep before anyone noticed).
 
 ## 4. Evidence
 

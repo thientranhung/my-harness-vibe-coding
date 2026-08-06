@@ -55,7 +55,8 @@ Task → doc router → [INDEX.md](./INDEX.md).
 
 Communication, build discipline, product cycle, review gates, delegation, long-running
 work → `docs/governance/working-method.md`. The gate shape in one line: Rin gates at
-milestones only, and **both gates LOOP** — a fresh Rin per round until REAL findings are
+milestones only **as an observable Herdr gate pane — the only legal form** — and **both
+gates LOOP** — a fresh Rin per round until REAL findings are
 exhausted, the root leader classifying which are real — after which **the root leader,
 never Rin, fires the cross-vendor arm** end-of-phase, at most twice per gate point. Project rules +
 gates + framework changes → `docs/governance/rules.md`. Doc authority →

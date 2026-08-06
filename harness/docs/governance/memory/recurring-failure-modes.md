@@ -324,3 +324,24 @@ items 1 and 4), `.claude/agents/dan-senior.md`, `.agents/roles/dan-senior.md` (d
 `.claude/agents/rin-reviewer.md` (Tests checklist + report contract),
 `.agents/skills/dispatch-slice/SKILL.md` (brief/watch/steer), `docs/governance/rules.md`
 §2, `templates/AGENTS.md.template`.
+
+### FW-033 — A lookup whose question has no referent at one of its call sites · promoted 2026-08-06
+Release 0.12.0 replaced a discretionary choice of Rin's dispatch form with a LOOKUP, on the
+correct instinct that a rule two dispatchers can evaluate identically beats a judgement
+call. The question it asked was *"is there a live `slice:<slice-key>` tab in this herdr
+session?"* — written for the CODE-REVIEW gate, where a slice tab exists by definition. At
+the PLAN gate there is no such tab, because a plan is gated BEFORE its slice is dispatched
+(the harness's own rule is that no plan builds ungated). The question therefore had no
+referent there and resolved to "no" every single time, silently making every plan gate the
+unobservable form — at the one milestone where design decisions are actually made. A
+consuming project ran three consecutive plan gates invisibly, with owner-scale calls made
+inside them, before anyone found the cause; the same file said "never invent a slice key
+for a plan gate" three lines above the question keyed to that very key. Lesson: **a lookup
+is only better than a judgement if its question has a referent at EVERY call site. Enumerate
+the call sites and evaluate the question at each one before shipping it — a rule that is
+mechanically evaluable but wrong is worse than a judgement call, because it is confidently
+wrong every time and nobody re-examines it.** Corollary for reviewers: when a rule is
+tightened from discretion to a test, the review question is not "is this test objective"
+but "what does this test RETURN in each situation it governs". Bound:
+`.claude/skills/review-with-rin/SKILL.md` §2, `.agents/skills/dispatch-slice/SKILL.md`
+(rin-reviewer row), `.claude/agents/rin-reviewer.md`, `.claude/rules/build-loop-gates.md`.

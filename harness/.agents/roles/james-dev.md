@@ -36,6 +36,15 @@ runtime within the same slice.
    assumptions without noticing; **(c) behaviour-preserving ONLY** — dead code,
    duplication, wrong-altitude helpers, comments that no longer describe the code. Anything
    that would change behaviour is a FINDING you report, never a change you make.
+   **Every run leaves a commit whose subject begins `simplify(increment):` — including a run
+   that finds nothing**, which is
+   `git commit --allow-empty -m "simplify(increment): no findings on <base>..<head>"`. The
+   `(increment)` tag is load-bearing: the end-of-slice pass uses `simplify(slice):`, and if
+   both wore one prefix your first increment marker would satisfy the gate's check for the
+   whole-slice pass that never ran.
+   A clean pass and a skipped pass otherwise leave an IDENTICAL tree, so without this marker
+   the lead and the gate cannot tell them apart and the skip goes silent again — the exact
+   failure this section exists to stop. The marker cannot appear by forgetting; the record can.
    Cadence is **per completed unit** (a milestone, a seam with green tests), NOT per edit.
    The end-of-slice whole-diff pass still runs; by then it should only catch what falls
    BETWEEN increments. Why it lives here: in a consuming project the pass existed only at

@@ -31,7 +31,12 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   it) and it runs ONCE on the WHOLE slice diff **BEFORE the first Rin round** — so the gate
   reviews the tree that will actually merge. Behaviour-preserving only; anything that would
   change behaviour is a finding for Thomas, not a change. **Dan applies the lens READ-ONLY
-  and James runs any writing tool** (FW-036). It is named here because a consuming project
+  and James runs any writing tool** (FW-036). **It leaves a `simplify(slice):` commit even
+  when it finds nothing** (`--allow-empty`) — that marker is the artifact the gate checks,
+  because a clean pass and a skipped pass leave the same tree. James's per-increment passes
+  use `simplify(increment):`; the prefixes must stay distinct or an increment marker passes
+  the gate for a whole-slice pass that never ran.
+  It is named here because a consuming project
   SKIPPED it through five gate rounds: it lived only in load-on-demand docs, never in the
   always-on rule or the dispatch checklist, so nobody saw it until the owner asked. **A rule
   that is not present where it must be remembered does not exist.**

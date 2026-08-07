@@ -2,3 +2,8 @@
 *.log
 .scratch/
 temp_install/
+
+# Root-anchored ONLY — the payload's own `harness/.claude/` is tracked content, so never
+# write a bare `.claude/` rule here. Worktree bookkeeping from agent sessions in this
+# checkout: two such gitlinks landed in the first 0.13.0 commit and were removed by amend.
+/.claude/worktrees/

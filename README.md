@@ -65,7 +65,12 @@ Extracted from a production project where it ran the full build → review → d
   slice tab (retiring both panes) when another tab remains, or its root-managed workspace
   when the slice tab is last, before retiring the worktree/branch. Workspace ownership
   persists across parallel slices.
-- **Branch → PR → review, always.** Never commit product code straight to `main`.
+- **Branch → PR → review, always.** Slice branch → build green → findings applied →
+  **simplify** → docs-sync → PR → gate → merge. Never commit product code straight to
+  `main`. The simplify pass is mandatory for every product-code slice and runs ONCE on the
+  whole slice diff **before the first gate round**, so the gate reviews the tree that
+  actually merges; James also runs the lens per increment on his own green, committed work,
+  as a separate behaviour-preserving commit Dan reviews as its own diff.
 - **Rin's gates LOOP; the cross-vendor arm does not.** Both gates — adversarial at plan
   end, code-review at review end — re-run on each revision until real findings are
   exhausted (a recorded wontfix is a legal exit). The arm then runs at that phase end

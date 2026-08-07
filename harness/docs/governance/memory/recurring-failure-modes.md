@@ -153,6 +153,11 @@ invariant the rule carried must be live in the wired gate FIRST, same commit
 additionally waits for Phase-2 Extension coverage — it spans both surfaces). Owner PARKED
 the gate-wiring work — do not retire either rule until it lands. Target binding when
 promoted: rules §7 (promote ladder note).
+Counter-measurement added 2026-08-07 (FW-034, no text above changed): this entry's premise is
+that a PR gate catches the convention, so the rule tier need not carry it. Measured otherwise
+— the simplify pass was gate-able, was in its SoT doc, and was still skipped through five
+consecutive gate rounds. FW-034 therefore places it in the always-on tier, knowingly taking
+on the loop tax parked here. Re-derive that placement when this entry's gate-wiring lands.
 
 ### FW-026 — Named-persona harness: Thomas / Dan / Rin · promoted 2026-07-17 (merged to main)
 Owner brief: way-of-working as named employees; a name routes work + loads the right
@@ -345,3 +350,60 @@ tightened from discretion to a test, the review question is not "is this test ob
 but "what does this test RETURN in each situation it governs". Bound:
 `.claude/skills/review-with-rin/SKILL.md` §2, `.agents/skills/dispatch-slice/SKILL.md`
 (rin-reviewer row), `.claude/agents/rin-reviewer.md`, `.claude/rules/build-loop-gates.md`.
+
+### FW-034 — A mandatory rule that lives only in load-on-demand docs is skipped, and only the owner notices · promoted 2026-08-07
+The simplify pass had been mandatory since the harness began — written into
+`working-method.md` and into both role contracts. In a consuming project it was **skipped
+through five consecutive gate rounds**, and the **OWNER** caught it: not the orchestrator,
+not the lead, and not eight independent same-vendor review rounds. Nobody ignored it. It was
+invisible, because it appeared in neither of the two surfaces an orchestrator actually reads
+while running a slice — the always-on rule tier and the dispatch checklist. Lesson: **a rule
+that is not present where it must be remembered does not exist.** Presence in the SoT doc
+establishes what is true; it does not establish that anyone will see it at the moment of
+action. For any rule whose skip is silent, place it on the surface read at the moment it
+must fire, AND give a downstream reader a question that makes the skip audible — the PR
+checklist now asks whether the pass RAN, **checking the ARTIFACT, not the record**, and an
+unrun pass is a FINDING.
+Second lesson, found by the cross-vendor pass on the follow-up release and worth more than the
+first: **"check the ARTIFACT, not the record" is itself unenforceable until the artifact is
+NAMED.** As first written, 0.13.0 told the gate not to trust self-report and then gave it
+nothing else to look at — and because an empty clean pass is legitimate, a pass that ran and
+found nothing left a tree IDENTICAL to a pass that was skipped. The requirement was
+un-evaluable at exactly the moment it mattered. Fixed by making every run land a marker commit,
+`--allow-empty` when it finds nothing, so `git log --grep` separates "ran, clean" from "never
+ran". Generalize: **an anti-self-report rule must name a mechanically checkable artifact, and
+that artifact must be produced by the NEGATIVE outcome too — otherwise it only detects the
+loud failures and stays blind to the silent one it was written for.**
+Third lesson, from the CONFIRMATION round of that same cross-vendor pass — the fix's own
+first draft was defective: it gave the per-increment pass and the whole-slice pass ONE shared
+`simplify:` prefix, so the first increment's marker satisfied the gate's check for a
+whole-slice pass that never ran. A false green, built into the very mechanism written to stop
+false greens. Hence the split prefixes `simplify(increment):` and `simplify(slice):`.
+Generalize: **when one marker is made to stand for two different obligations, satisfying the
+cheap one discharges the expensive one.** Distinguish the marker per obligation, and check
+the counts, not merely presence.
+Accepted limitation, recorded rather than papered over: a marker proves the pass was
+CLAIMED at a point where claiming costs a deliberate act — it cannot prove the lens was
+genuinely applied, and `--allow-empty` can be typed by anyone. That is the same standard the
+rest of this harness runs on (a gate report can be written without reading, too). Its job is
+to make a SKIP visible, not to prove diligence; the honest ceiling for a judgement pass is a
+second reader, which is why `dan-senior.md` §4a reviews the pass as its own diff.
+Second, independent measurement from the same incident: when the pass finally ran, on a
+**68-file** slice diff, it edited **ONE file** and missed a helper declared **three times
+inside a single package**, two files from the one it opened; the reviewer found that, not the
+pass. **The lens does not scale to a diff that large** — hence the per-increment cadence in
+`james-dev.md` §4b, where the diff is small enough for the lens to see all of it.
+Corollary, from this package's own 0.13.0 release: the release that fixed this shipped
+straight to `main` from a consuming-project session with no branch, no PR, and no
+cross-vendor pass — skipping the very review it was written to protect. Three defects
+survived that a second pair of eyes catches cheaply (a README stating the pre-0.13.0 form of
+the same law, this missing entry, and the FW-025 tension below). **The author of a rule is
+the worst-placed person to notice they are exempting themselves from it.**
+Tension to hold, not resolve: this promotion puts a gate-able convention INTO the always-on
+rule tier, which is exactly the cost **FW-025** parks. Accepted deliberately — FW-025's
+premise is that a PR gate WILL catch the convention, and the five skipped rounds are the
+measurement that it did not. When FW-025's gate-wiring work lands, re-derive this placement
+rather than inheriting it.
+Bound: `.claude/rules/build-loop-gates.md`, `.agents/roles/james-dev.md` §4b,
+`.agents/roles/dan-senior.md` §4a, `docs/governance/working-method.md` (PR checklist
+"Reuse/simplify"), `.agents/skills/dispatch-slice/SKILL.md`.

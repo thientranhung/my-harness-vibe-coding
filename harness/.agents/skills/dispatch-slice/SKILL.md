@@ -498,8 +498,18 @@ the reviewer has already judged — so what merges is not what was gated.
   behaviour is a finding for the orchestrator, never a change — and a cleanup that would touch
   a floor item's construction line is left alone and reported.
 
-The orchestrator verifies it happened BY ARTIFACT before dispatching the gate, and the gate's
-PR checklist carries it as an item, so a skip becomes a finding instead of silence.
+**The artifact is a `simplify(slice):` commit on the slice branch** — real cleanup, or
+`git commit --allow-empty -m "simplify(slice): no findings on <base>..<head>"` when the pass
+finds nothing. An empty pass is legitimate; an ABSENT marker is not, and the two are otherwise
+indistinguishable in the tree. The orchestrator verifies BY ARTIFACT before dispatching the
+gate — `git log --oneline <base>..<head> --grep '^simplify(slice):'` returns exactly one,
+never by asking whether it ran — and the gate's PR checklist carries the same question, so a
+skip becomes a finding instead of silence.
+
+**Do not collapse this prefix with James's `simplify(increment):` markers** (`james-dev.md`
+§4b). They are different passes with different scopes; under one shared prefix the first
+increment marker would satisfy this check for a whole-slice pass that never ran — the same
+false-green this whole section exists to prevent.
 
 ## Review and cleanup
 

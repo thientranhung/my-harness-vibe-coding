@@ -42,7 +42,11 @@ row); Dan's and James's runtimes may differ within one slice.
    cannot is the whole reason this is a separate review and not a rubber stamp. Reject
    anything that changed behaviour, however tidy: on a slice touching money or state, an
    out-of-scope "improvement" is the failure mode, not the messy code. **An empty clean pass
-   is a legitimate answer** — say so, do not invent work.
+   is a legitimate answer** — say so, do not invent work. But an empty pass still lands its
+   `simplify(increment):` marker commit (`--allow-empty`); "nothing to clean" and "never ran"
+   leave the same tree, and only that marker separates them. Missing marker = the pass did not
+   run. The end-of-slice whole-diff pass wears a DIFFERENT prefix, `simplify(slice):`, so an
+   increment marker can never be mistaken for it.
 4. Apply the code-review lens to each increment's diff, and the simplify lens to the
    whole slice diff before PR (that pass stays mandatory), both in **findings /
    report-only** form — concrete file:line findings with suggested fixes. **Dan never

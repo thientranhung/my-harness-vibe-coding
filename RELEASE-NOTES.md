@@ -1,3 +1,69 @@
+# Astraler Harness 0.14.0
+
+## Release intent
+
+**0.13.0 shipped a release about not skipping review, by skipping review.** It went straight
+to `main` from a consuming-project session — no branch, no PR, no cross-vendor pass. The
+content was sound; the process was not, and three defects survived that one more pair of eyes
+catches cheaply. 0.14.0 is those three, plus the guard that stops the fourth.
+
+One contract DOES change, and it is the reason to take this release: 0.13.0's
+**"check the ARTIFACT, not the record" named no artifact.** The cross-vendor pass caught it.
+Because an empty clean pass is legitimate, a pass that ran and found nothing left a tree
+IDENTICAL to a pass that was skipped — so the gate was told not to trust self-report and
+given nothing else to look at. The rule was un-evaluable at the one moment it mattered.
+
+**The artifact is now named: every simplify run lands a marker commit** — real cleanup, or
+`git commit --allow-empty` when it finds nothing. The whole-slice pass uses
+`simplify(slice):`, James's per-increment passes use `simplify(increment):`, and the split is
+load-bearing: the first draft of this fix gave both ONE prefix, which meant the first
+increment's marker satisfied the gate's check for a whole-slice pass that never ran — a false
+green built into the mechanism written to stop false greens. The confirmation round of the
+cross-vendor pass caught that; it is recorded in FW-034 rather than quietly corrected.
+
+Verification is mechanical, in history the gate already reads:
+`git log --oneline <base>..<head> --grep '^simplify(slice):'` returns exactly one. An empty
+pass stays legitimate; an ABSENT marker is the finding. The marker cannot appear by
+forgetting; a record can. Bound in all five 0.13.0 surfaces plus FW-034.
+
+Stated plainly, because the ledger states it: a marker cannot prove the lens was genuinely
+applied — `--allow-empty` can be typed by anyone. Its job is to make a SKIP visible, not to
+prove diligence. The ceiling for a judgement pass is a second reader, which is why Dan
+reviews it as its own diff.
+
+Otherwise every 0.13.0 contract is untouched: the pass is still pinned
+BEFORE the first gate round on the whole slice diff, James still runs it per increment under
+all three conditions, Dan still reviews that clean pass as its own diff with an empty pass
+explicitly legitimate, and the PR checklist still asks whether it RAN by ARTIFACT.
+
+## What changed
+
+1. **`README.md` — the claim had outrun the artifact.** Its "Branch → PR → review, always"
+   bullet still stated the pre-0.13.0 form of the law, with no simplify step, while
+   `build-loop-gates.md` had just been edited to name it. The README now carries the full
+   ordered line and the pinned position. This is the same class as the defect 0.13.0 exists
+   to fix — a rule true in the contract and absent from the surface people read first.
+
+2. **`recurring-failure-modes.md` — FW-034 promoted.** 0.13.0 changed the METHOD and cited
+   its incident only in prose; the ledger is where a recurring failure mode becomes
+   retrievable. FW-034 records both measurements as evidence — skipped through FIVE
+   consecutive gate rounds and caught by the OWNER, not by eight same-vendor review rounds;
+   and on a 68-file diff the pass edited ONE file while missing a helper declared THREE times
+   in one package — plus the corollary this release earned: **the author of a rule is the
+   worst-placed person to notice they are exempting themselves from it.**
+
+3. **FW-025's tension recorded, not resolved.** FW-025 parks gate-able conventions OUT of the
+   always-on rule tier on the premise that a PR gate catches them. 0.13.0 does the opposite
+   and was right to, because the five skipped rounds measure that premise failing. Both
+   entries now point at each other; no existing FW text was rewritten or shortened. The
+   placement is to be re-derived when FW-025's gate-wiring lands, not inherited.
+
+4. **`.gitignore` — `/.claude/worktrees/`.** Two worktree gitlinks landed in the first 0.13.0
+   commit and were caught only by amend. Root-anchored deliberately: a bare `.claude/` rule
+   would silently untrack the payload's own `harness/.claude/`.
+
+---
+
 # Astraler Harness 0.13.0
 
 ## Release intent
@@ -71,7 +137,11 @@ fork scar spelled out.
 
 ## Upgrade notes
 
-Doc-and-contract only. No script, launcher, or protocol change; nothing to re-install beyond
+Doc-and-contract only in the FILES it touches — but this IS an operating-protocol change,
+and calling it otherwise is what let 0.13.0 claim the doc-only gate exemption (see the
+0.14.0 notes above). It adds a mandatory per-increment action for James, a new review
+obligation for Dan, an ordered dispatch step, and a gate-enforcement contract; see
+"Behavioral changes" above. No script or launcher change; nothing to re-install beyond
 syncing the five files. Running slices are unaffected — role contracts load as system prompts
 at spawn, so **the change applies at the NEXT dispatch and must never be retro-applied to a
 live slice**.

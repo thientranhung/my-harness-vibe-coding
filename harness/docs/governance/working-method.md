@@ -210,7 +210,16 @@ independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spe
 Correctness, Tests, Reuse/simplify, frontend, doc, codemap, Safety floors — every item
 ticked or N/A, silence is not a tick. **"Reuse/simplify" asks TWO things and both must be
 answered: did the mandatory simplify pass actually RUN on this slice (check the ARTIFACT, not
-the record), and is the diff clean by the lens.** An unrun pass is a FINDING; in a consuming
+the record), and is the diff clean by the lens.** The ARTIFACT is named and mechanical:
+`git log --oneline <base>..<head> --grep '^simplify(slice):'` returns **exactly one** commit.
+The prefix is `simplify(slice):` and not a bare `simplify:` because James's per-increment
+passes leave `simplify(increment):` markers — with one shared prefix, an increment marker
+would satisfy this check for a whole-slice pass that never ran. A pass that found nothing
+still lands its marker via `--allow-empty`, because a clean tree and an unrun pass are
+indistinguishable otherwise — that gap is how the skip stayed silent. No marker = the pass
+did not run, regardless of what the PR says. Zero is a FINDING; more than one means the pass
+ran more than once, which is worth a question but is not itself blocking.
+An unrun pass is a FINDING; in a consuming
 project it was skipped through five gate rounds and surfaced only because the owner asked, so
 the reviewer is the backstop that makes a skip audible; (d) **which vendor ran the cross-vendor arm** — the
 ONE field that is not a round's to fill: the arm fires only after the loop converges, so it

@@ -37,6 +37,12 @@ row); Dan's and James's runtimes may differ within one slice.
    `cmd` unless you set `pipefail`; and `$(ls -d …)` breaks wherever `ls` is aliased (eza
    and friends print permission columns), capturing garbage as a path — use an explicit
    path or `find`.
+4a. **Review James's per-increment simplify commit as its OWN diff** (`james-dev.md` §4b).
+   He cleans code he just wrote, so he carries his own assumptions into it — seeing what he
+   cannot is the whole reason this is a separate review and not a rubber stamp. Reject
+   anything that changed behaviour, however tidy: on a slice touching money or state, an
+   out-of-scope "improvement" is the failure mode, not the messy code. **An empty clean pass
+   is a legitimate answer** — say so, do not invent work.
 4. Apply the code-review lens to each increment's diff, and the simplify lens to the
    whole slice diff before PR (that pass stays mandatory), both in **findings /
    report-only** form — concrete file:line findings with suggested fixes. **Dan never

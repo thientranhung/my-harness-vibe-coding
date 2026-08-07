@@ -28,6 +28,20 @@ runtime within the same slice.
    browser/runtime verification. Per-package green is not enough when repo-level checks
    exist.
 4. Update owning docs and codemaps in the same increment.
+4b. **Run the simplify lens on your OWN increment, every increment.** Three conditions,
+   each stopping a real failure: **(a) only on GREEN and COMMITTED code** — never an
+   uncommitted tree, so a bad clean pass costs one revert instead of the work;
+   **(b) commit the clean pass SEPARATELY** from the behaviour change, so the lead reviews
+   it as its own diff — you are cleaning code you just wrote and will preserve your own
+   assumptions without noticing; **(c) behaviour-preserving ONLY** — dead code,
+   duplication, wrong-altitude helpers, comments that no longer describe the code. Anything
+   that would change behaviour is a FINDING you report, never a change you make.
+   Cadence is **per completed unit** (a milestone, a seam with green tests), NOT per edit.
+   The end-of-slice whole-diff pass still runs; by then it should only catch what falls
+   BETWEEN increments. Why it lives here: in a consuming project the pass existed only at
+   end-of-slice, was skipped for five gate rounds, and when it finally ran on a 68-file diff
+   it missed a helper declared three times in ONE package — the lens does not scale to a
+   diff that large, so it now runs where the diff is small.
 5. Report to Dan: what changed, exact validation results, and any deviation from the
    brief. Then apply Dan's simplify/code-review findings — every fix is yours to make.
 6. Push the slice branch only when Dan approves the assembled slice.

@@ -1,3 +1,86 @@
+# Astraler Harness 0.13.0
+
+## Release intent
+
+**A rule that is not present where it must be remembered does not exist.**
+
+The simplify pass has been mandatory in this harness since the beginning. It was written
+into `working-method.md` and into both role contracts. In the consuming project it was
+**skipped through five consecutive gate rounds** — and the OWNER caught it, not the
+orchestrator, not the lead, not eight independent review rounds.
+
+Nobody ignored it. It was invisible: it lived only in load-on-demand docs, and appeared in
+NEITHER the always-on rule tier NOR the dispatch checklist — the two surfaces an
+orchestrator actually reads while running a slice. This release moves it to where it is
+seen, and then moves it to where it WORKS.
+
+## Behavioral changes
+
+### 1. The simplify pass is named in the always-on rule tier
+
+`.claude/rules/build-loop-gates.md` now carries it inside the `branch → PR → review` line,
+with its position pinned: **ONCE, on the WHOLE slice diff, BEFORE the first gate round.**
+
+Order is the load-bearing part. Gate first and one of two things happens: the pass never
+runs at all, or it lands on a tree the reviewer has already judged — so **what merges is not
+what was gated**. Both were observed.
+
+### 2. The pass moved INTO the build loop, per increment
+
+`.agents/roles/james-dev.md` §4b — the executor runs the lens on his OWN increment, every
+increment, under three conditions:
+
+- **only on GREEN and COMMITTED code** — a bad clean pass then costs one revert, not the work;
+- **the clean pass is committed SEPARATELY** from the behaviour change, so it can be reviewed
+  as its own diff;
+- **behaviour-preserving ONLY** — anything else is a finding reported upward, never a change.
+
+Cadence is per completed unit, **not per edit**: cleaning code the next increment overwrites
+is wasted work and diff noise.
+
+Why per-increment rather than end-of-slice: when the pass finally ran on the consuming
+project's 68-file slice diff, it edited ONE file and missed a helper declared **three times
+inside a single package** — two files away from the one it opened. The reviewer found that,
+not the pass. **The lens does not scale to a diff that large.** It now runs where the diff is
+small, and the end-of-slice whole-diff pass survives to catch what falls BETWEEN increments.
+
+### 3. The lead reviews that clean pass as its own diff
+
+`.agents/roles/dan-senior.md` §4a. The executor is cleaning code he wrote minutes earlier and
+**carries his own assumptions into it without noticing** — seeing what he cannot is the whole
+reason this is a separate review rather than a rubber stamp. Reject anything that changed
+behaviour, however tidy; on a slice touching money or state, an out-of-scope "improvement" is
+the failure mode, not the messy code.
+
+**An empty clean pass is an explicitly legitimate answer.** A rule that forces frequent runs
+will otherwise breed the habit of finding something to justify the run.
+
+### 4. The reviewer's PR checklist now asks whether the pass RAN
+
+`docs/governance/working-method.md` — "Reuse/simplify" asks TWO questions: did the pass
+actually run (**check the artifact, not the record**), and is the diff clean by the lens.
+**An unrun pass is a FINDING.** This is the backstop that makes a skip audible instead of
+silent, and it is why this release is not just documentation: the gate now enforces the rule
+the humans forgot.
+
+### 5. `dispatch-slice` carries the pass as a checklist step
+
+A section before "Review and cleanup": ordering, the read-only/writing split (the lead reads,
+the executor runs writing tools — FW-036), and behaviour-preserving scope with the parallel-
+fork scar spelled out.
+
+## Upgrade notes
+
+Doc-and-contract only. No script, launcher, or protocol change; nothing to re-install beyond
+syncing the five files. Running slices are unaffected — role contracts load as system prompts
+at spawn, so **the change applies at the NEXT dispatch and must never be retro-applied to a
+live slice**.
+
+## What this release does not claim
+
+It does not make the simplify pass find more. It makes it **run**, at a diff size where it can
+see, and it makes NOT running it visible to someone other than the person who forgot.
+
 # Astraler Harness 0.12.1
 
 ## Release intent

@@ -25,7 +25,16 @@ Full method: `docs/governance/working-method.md` §3–§4, §7 + `docs/governan
   isolated `claude -p`; unavailable → `NOT RUN`, owner accepts. Mechanics:
   `/codex-gate`; review ≠ rescue.
 - **Branch → PR → review, always.** Slice branch off `main` → build → repo-root full
-  typecheck + tests green → findings applied → docs-sync → PR → Rin gate → merge.
+  typecheck + tests green → findings applied → **SIMPLIFY** → docs-sync → PR → Rin gate →
+  merge.
+  **The simplify pass is MANDATORY for every product-code slice** (`working-method.md` owns
+  it) and it runs ONCE on the WHOLE slice diff **BEFORE the first Rin round** — so the gate
+  reviews the tree that will actually merge. Behaviour-preserving only; anything that would
+  change behaviour is a finding for Thomas, not a change. **Dan applies the lens READ-ONLY
+  and James runs any writing tool** (FW-036). It is named here because a consuming project
+  SKIPPED it through five gate rounds: it lived only in load-on-demand docs, never in the
+  always-on rule or the dispatch checklist, so nobody saw it until the owner asked. **A rule
+  that is not present where it must be remembered does not exist.**
   **Never commit product code straight to `main`.** Doc-only governance diffs: ONE
   cross-vendor pass + human accept (rules §7).
 - **Long-running work:** epic `STATUS.md` in `.scratch/<slug>/` is the resume contract;

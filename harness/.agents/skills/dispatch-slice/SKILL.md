@@ -478,6 +478,29 @@ not use it to cross slice boundaries either; a new slice gets a fresh slice tab 
 sessions) and worktree. `/clear` is not cwd, branch, worktree, process, or lifecycle
 cleanup.
 
+## Before the first gate round — the SIMPLIFY pass (mandatory, easy to skip)
+
+**Every product-code slice runs ONE simplify pass on the WHOLE slice diff, AFTER the build is
+green and BEFORE the first gate round.** Doc-only or test-only slices may skip it, and the skip
+is NAMED in the PR.
+
+Order matters: run it BEFORE the gate, not after. Gate first and the pass either never happens
+(measured: five rounds went by and nobody noticed until the owner asked) or it lands on a tree
+the reviewer has already judged — so what merges is not what was gated.
+
+- **The lead applies the lens READ-ONLY** (findings, file:line, suggested fix). **The executor
+  runs any tool that WRITES**, and the lead reviews the resulting diff (FW-036). Serial, one
+  worktree. Scar behind this: four parallel `/simplify` forks once shared the lead's real
+  checkout, two `reset --hard`ed over his working tree and a third fabricated a handback SHA.
+- **Behaviour-preserving ONLY.** Dead code and orphans left by fix rounds, duplication that
+  appeared because two rounds touched one seam, wrong-altitude fixes written under gate
+  pressure, and comments that no longer describe the code. Anything that would change
+  behaviour is a finding for the orchestrator, never a change — and a cleanup that would touch
+  a floor item's construction line is left alone and reported.
+
+The orchestrator verifies it happened BY ARTIFACT before dispatching the gate, and the gate's
+PR checklist carries it as an item, so a skip becomes a finding instead of silence.
+
 ## Review and cleanup
 
 James pushes on Dan's approval; Dan returns the artifact. The root leader (Thomas on

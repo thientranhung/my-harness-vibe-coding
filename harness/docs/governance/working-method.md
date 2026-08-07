@@ -208,7 +208,11 @@ gitignored; tracking it deliberately means applying `no-secrets-in-exports`).
 Required fields: (a) mode + reviewed head SHA + base (or plan path + base); (b) the
 independent verdict; (c) for `mode=code-review`, the 8-item PR checklist — Spec/AC,
 Correctness, Tests, Reuse/simplify, frontend, doc, codemap, Safety floors — every item
-ticked or N/A, silence is not a tick; (d) **which vendor ran the cross-vendor arm** — the
+ticked or N/A, silence is not a tick. **"Reuse/simplify" asks TWO things and both must be
+answered: did the mandatory simplify pass actually RUN on this slice (check the ARTIFACT, not
+the record), and is the diff clean by the lens.** An unrun pass is a FINDING; in a consuming
+project it was skipped through five gate rounds and surfaced only because the owner asked, so
+the reviewer is the backstop that makes a skip audible; (d) **which vendor ran the cross-vendor arm** — the
 ONE field that is not a round's to fill: the arm fires only after the loop converges, so it
 is **blank in every round's report** and recorded ONCE by the dispatcher in the converged
 outcome. A reviewer never fills it and never claims a pass. Its converged value is a vendor
